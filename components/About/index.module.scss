@@ -1,0 +1,15 @@
+@import '../../styles/variables';
+
+.aboutContainer{
+  position: relative;
+  width: 50vw;
+  border-left: 1px black solid;
+  height: 100vh;
+}
+
+.aboutBottom{
+  position: absolute;
+  top: 200px;
+  left: 0;
+  right: 0;
+}

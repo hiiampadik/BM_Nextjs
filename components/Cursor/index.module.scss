@@ -1,0 +1,9 @@
+@import '../../styles/variables';
+
+.cursorContainer{
+  position: fixed;
+  top: 0;
+  left: 0;
+  image-rendering: auto;
+  pointer-events: none;
+}
