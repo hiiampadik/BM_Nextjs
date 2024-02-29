@@ -1,6 +1,29 @@
 @import '../../../styles/variables';
 
-.marqueeContainer{
-  border-top: 1px currentColor solid;
-  height: 3rem;
+.marqueeContactContainer{
+  gap: 10px;
+  margin-top: 20px;
+
+  .marqueeContactInner{
+    display: flex;
+    gap: 8px;
+    margin: 0 30px;
+
+    .marqueeContactBlock{
+      background-color: black;
+      color: white;
+      border-radius: 20px;
+      height: 30px;
+      padding: 0 10px;
+      line-height: 30px;
+    }
+  }
+}
+
+.marqueeNameBlock {
+  height: 10vh * 1.5;
+  width: 50vh * 1.5;
+  background: url('../../../public/BM.svg') no-repeat center center;
+  background-size: contain;
+  margin-right: -1vh;
 }

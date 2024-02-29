@@ -1,0 +1,19 @@
+@import '../../styles/_variables.scss';
+
+.action {
+    width: 100%;
+    max-width: 600px;
+    border-left: 2px black solid;
+    padding-left: $lh;
+    padding-top: $lh;
+    padding-bottom: $lh;
+
+    a {
+        text-decoration: underline;
+        font-size: $medium;
+    }
+
+
+
+
+  }

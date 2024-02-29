@@ -3,6 +3,7 @@ import React, {FunctionComponent, useState} from 'react';
 import styles from './index.module.scss';
 import {CursorType} from '@/components/Cursor/Cursor';
 import {classNames} from '@/utils/classNames';
+import Link from 'next/link';
 
 
 interface FunProps {
@@ -36,6 +37,13 @@ const Fun: FunctionComponent<FunProps> = ({handleCursorSize, handleCursorType, c
                 {cursorSize === 2 &&
                     "Go HOME"
                 }
+            </div>
+
+            <div className={styles.noFunContainer}>
+                <Link target={'_blank'} href="https://www.wikihow.com/Accept-That-You-Have-No-Sense-of-Humor" className={styles.noFunLink}>
+                    <div className={styles.noFunLogo} />
+                    <p>{`I don't like fun`}</p>
+                </Link>
             </div>
 
         </div>

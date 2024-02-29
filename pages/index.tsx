@@ -6,7 +6,7 @@ import Cursor, {CursorType} from '@/components/Cursor/Cursor';
 import React, {useState} from 'react';
 import Layout from '@/components/Layout';
 import Filter from '@/components/Filter';
-import client from '@/client';
+import {useFetchProjects} from '@/utils/useSanityData';
 
 export default function Home() {
 
@@ -18,25 +18,25 @@ export default function Home() {
         setCursorSize(newSize)
     }
 
-    const [projects, setProjects] = useState<any[] | undefined>()
-
-    client.fetch(`*[_type == "projects"]  | order(order asc)`, undefined).then(setProjects)
+    const {data: projects, loading} = useFetchProjects()
 
     return (
         <Layout>
-            <About handleCursorSize={() => handleCursorSize()} cursorSize={cursorSize} handleCursorType={setCursorType}/>
-            <Cursor cursorSize={50 + cursorSize * 400} cursorType={cursorType}/>
+            {!loading &&
+                <>
+                    <About handleCursorSize={() => handleCursorSize()} cursorSize={cursorSize} handleCursorType={setCursorType}/>
+                    <Cursor cursorSize={50 + cursorSize * 400} cursorType={cursorType}/>
 
-            <div className={styles.rightContainer}>
-                {projects &&
-                    <>
-                        <Filter projects={projects} handleFilter={() => {}}/>
-                        <Projects projects={projects} />
-                    </>
-                }
-            </div>
+                    <div className={styles.rightContainer}>
+                        {projects &&
+                            <>
+                                <Filter projects={projects} handleFilter={() => {}}/>
+                                <Projects projects={projects} />
+                            </>
+                        }
+                    </div>
+                </>
+            }
         </Layout>
     );
 }
-
-
