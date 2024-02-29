@@ -3,13 +3,13 @@
 .aboutContainer{
   position: relative;
   width: 50vw;
-  border-left: 1px black solid;
+  border-right: 1px black solid;
   height: 100vh;
 }
 
 .aboutBottom{
   position: absolute;
-  top: 200px;
+  bottom: 0;
   left: 0;
   right: 0;
 }

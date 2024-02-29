@@ -14,11 +14,9 @@ const About: FunctionComponent<AboutProps> = ({handleCursorSize, handleCursorTyp
 
     return (
         <div className={styles.aboutContainer}>
-            About
-
             <div className={styles.aboutBottom}>
+                {/*<MarqueeStrip />*/}
                 <Fun handleCursorSize={handleCursorSize} handleCursorType={handleCursorType} cursorSize={cursorSize} />
-                <MarqueeStrip />
             </div>
         </div>
     );
