@@ -1,6 +1,8 @@
-import React, {FunctionComponent} from 'react';
+'use client'
+import React, {FunctionComponent, useState} from 'react';
 import styles from './index.module.scss';
 import {CursorType} from '@/components/Cursor/Cursor';
+import {classNames} from '@/utils/classNames';
 
 
 interface FunProps {
@@ -12,22 +14,30 @@ interface FunProps {
 const Fun: FunctionComponent<FunProps> = ({handleCursorSize, handleCursorType, cursorSize}) => {
 
     return (
-        <div className={styles.funContainer}
-             onClick={handleCursorSize}
-             onMouseEnter={() => handleCursorType(CursorType.EYES)}
-             onMouseLeave={() => handleCursorType(CursorType.DEFAULT)}
-        >
-            {cursorSize === 0 &&
-                "Go BIG!"
-            }
+        <div className={styles.funContainer}>
+            <div className={styles.funHeader}>
+                <div className={styles.funLogo} />
+                <p>Fun Zone</p>
+            </div>
 
-            {cursorSize === 1 &&
-                "Go BIGGER!"
-            }
+            <div className={styles.funCursor}
+                 onClick={handleCursorSize}
+                 onMouseEnter={() => handleCursorType(CursorType.EYES)}
+                 onMouseLeave={() => handleCursorType(CursorType.DEFAULT)}
+            >
+                {cursorSize === 0 &&
+                    "Go BIG!"
+                }
 
-            {cursorSize === 2 &&
-                "Go HOME"
-            }
+                {cursorSize === 1 &&
+                    "Go BIGGER!"
+                }
+
+                {cursorSize === 2 &&
+                    "Go HOME"
+                }
+            </div>
+
         </div>
     );
 };

@@ -3,6 +3,7 @@ import styles from './index.module.scss';
 import MarqueeStrip from '@/components/About/Marquee';
 import Fun from '@/components/About/Fun';
 import {CursorType} from '@/components/Cursor/Cursor';
+import Link from 'next/link';
 
 interface AboutProps {
     readonly handleCursorSize: () => void;
@@ -14,10 +15,14 @@ const About: FunctionComponent<AboutProps> = ({handleCursorSize, handleCursorTyp
 
     return (
         <div className={styles.aboutContainer}>
-            <div className={styles.aboutBottom}>
-                {/*<MarqueeStrip />*/}
-                <Fun handleCursorSize={handleCursorSize} handleCursorType={handleCursorType} cursorSize={cursorSize} />
-            </div>
+            <Link href="/" className={styles.aboutTitle}>
+                <div className={styles.aboutLogo} />
+                Bronislav Musil
+            </Link>
+
+            {/*<MarqueeStrip />*/}
+
+            <Fun handleCursorSize={handleCursorSize} handleCursorType={handleCursorType} cursorSize={cursorSize} />
         </div>
     );
 };

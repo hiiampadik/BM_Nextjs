@@ -5,6 +5,8 @@ import styles from './page.module.scss';
 import Cursor, {CursorType} from '@/components/Cursor/Cursor';
 import React, {useState} from 'react';
 import Layout from '@/components/Layout';
+import Filter from '@/components/Filter';
+import client from '@/client';
 
 export default function Home() {
 
@@ -15,16 +17,26 @@ export default function Home() {
         const newSize = (cursorSize + 1) % 3
         setCursorSize(newSize)
     }
-  return (
-      <Layout>
-        <div className={styles.homepageContainer}>
-            <About handleCursorSize={() => handleCursorSize()} cursorSize={cursorSize} handleCursorType={setCursorType}/>
-            <Projects />
 
+    const [projects, setProjects] = useState<any[] | undefined>()
+
+    client.fetch(`*[_type == "projects"]  | order(order asc)`, undefined).then(setProjects)
+
+    return (
+        <Layout>
+            <About handleCursorSize={() => handleCursorSize()} cursorSize={cursorSize} handleCursorType={setCursorType}/>
             <Cursor cursorSize={50 + cursorSize * 400} cursorType={cursorType}/>
-        </div>
-      </Layout>
-  );
+
+            <div className={styles.rightContainer}>
+                {projects &&
+                    <>
+                        <Filter projects={projects} handleFilter={() => {}}/>
+                        <Projects projects={projects} />
+                    </>
+                }
+            </div>
+        </Layout>
+    );
 }
 
 

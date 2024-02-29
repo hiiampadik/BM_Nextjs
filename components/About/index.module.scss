@@ -1,15 +1,35 @@
 @import '../../styles/variables';
 
 .aboutContainer{
-  position: relative;
-  width: 50vw;
-  border-right: 1px black solid;
-  height: 100vh;
-}
-
-.aboutBottom{
-  position: absolute;
-  bottom: 0;
+  position: fixed;
   left: 0;
-  right: 0;
+  top: 0;
+  width: 50vw;
+  height: 100vh;
+  background-color: white;
+  border-top-right-radius: 1rem;
+  overflow: hidden;
+
+  @media (hover: none) {
+    /* behaviour for touch browsers */
+    border-bottom-right-radius: 1rem;
+  }
+
+  .aboutTitle{
+    position: absolute;
+    top: 1rem;
+    left: 1rem;
+    padding-left: 3rem;
+    height: 2rem;
+    display: flex;
+    align-items: center;
+    .aboutLogo{
+      position: absolute;
+      left: 0;
+      background: url('../../public/logo.svg') no-repeat center center;
+      background-size: contain;
+      width: 2.2rem;
+      height: 2.2rem;
+    }
+  }
 }

@@ -1,5 +1,14 @@
 @import '../../styles/variables';
 
 .projectsContainer{
-  width: 50vw;
+  background-color: white;
+  border-radius: 1rem 0 0 1rem;
+  padding: 1rem;
+  border-left: 1px black solid;
+
+
+}
+
+.projectsContainerItem {
+  height: 5rem;
 }

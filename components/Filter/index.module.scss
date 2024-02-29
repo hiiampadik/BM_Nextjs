@@ -1,0 +1,9 @@
+@import '../../styles/variables';
+
+.filterContainer{
+  background-color: white;
+  border-bottom: 1px currentColor solid;
+  border-left: 1px currentColor solid;
+  border-radius: 1rem 0 0 1rem;
+  padding: 1rem;
+}
