@@ -20,11 +20,6 @@ const components = {
         <Action value={value} />
       )
     },
-    gallery: ({ value }) => {
-      return (
-        <GalleryBlock images={value.images} arrows={false} cover={true} />
-      )
-    },
     image: ({ value }) => {
       return (
         <figure>

@@ -4,13 +4,12 @@
     width: 100%;
     max-width: 600px;
     border-left: 2px black solid;
-    padding-left: $lh;
-    padding-top: $lh;
-    padding-bottom: $lh;
+    padding-left: $padding;
+    padding-top: $padding;
+    padding-bottom: $padding;
 
     a {
         text-decoration: underline;
-        font-size: $medium;
     }
 
 
