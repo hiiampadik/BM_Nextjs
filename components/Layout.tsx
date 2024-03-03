@@ -1,6 +1,7 @@
 import '../styles/globals.scss'
-import React, {FunctionComponent, PropsWithChildren} from 'react';
+import React, {FunctionComponent, PropsWithChildren, useMemo} from 'react';
 import Head from "next/head";
+import Cursor from '@/components/Cursor/Cursor';
 
 interface LayoutProps {
     readonly title?: string
@@ -26,7 +27,9 @@ const Layout: FunctionComponent<PropsWithChildren<LayoutProps>> = (
               />
               <link rel="stylesheet" href="https://use.typekit.net/pjp5dtl.css" />
           </Head>
-          <main>{children}</main>
+          <Cursor>
+            <main>{children}</main>
+          </Cursor>
       </>
     );
 }

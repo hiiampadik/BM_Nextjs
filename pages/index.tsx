@@ -10,23 +10,13 @@ import {useFetchProjects} from '@/utils/useSanityData';
 import Language from '@/components/Language';
 
 export default function Home() {
-
-    const [cursorSize, setCursorSize] = useState(0)
-    const [cursorType, setCursorType] = useState<CursorType>(CursorType.DEFAULT)
-
-    const handleCursorSize = () => {
-        const newSize = (cursorSize + 1) % 3
-        setCursorSize(newSize)
-    }
-
     const {data: projects, loading} = useFetchProjects()
 
     return (
         <Layout>
             {!loading &&
                 <>
-                    <About handleCursorSize={() => handleCursorSize()} cursorSize={cursorSize} handleCursorType={setCursorType}/>
-                    <Cursor cursorSize={50 + cursorSize * 400} cursorType={cursorType}/>
+                    <About />
 
                     <div className={styles.rightContainer}>
                         {projects &&

@@ -1,18 +1,19 @@
 'use client'
-import React, {FunctionComponent, useState} from 'react';
+import React, {FunctionComponent, useContext, useState} from 'react';
 import styles from './index.module.scss';
-import {CursorType} from '@/components/Cursor/Cursor';
+import {CursorContext, CursorType} from '@/components/Cursor/Cursor';
 import {classNames} from '@/utils/classNames';
 import Link from 'next/link';
 
 
-interface FunProps {
-    readonly handleCursorSize: () => void;
-    readonly handleCursorType: (value: CursorType) => void;
-    readonly cursorSize: number
-}
 
-const Fun: FunctionComponent<FunProps> = ({handleCursorSize, handleCursorType, cursorSize}) => {
+const Fun: FunctionComponent = () => {
+
+    const {cursorSize, setCursorSize, setCursorType } = useContext(CursorContext);
+    const handleCursorSize = () => {
+        const newSize = (cursorSize + 1) % 3
+        setCursorSize(newSize)
+    }
 
     return (
         <div className={styles.funContainer}>
@@ -23,8 +24,8 @@ const Fun: FunctionComponent<FunProps> = ({handleCursorSize, handleCursorType, c
 
             <div className={styles.funCursor}
                  onClick={handleCursorSize}
-                 onMouseEnter={() => handleCursorType(CursorType.EYES)}
-                 onMouseLeave={() => handleCursorType(CursorType.DEFAULT)}
+                 onMouseEnter={() => setCursorType(CursorType.EYES)}
+                 onMouseLeave={() => setCursorType(CursorType.DEFAULT)}
             >
                 {cursorSize === 0 &&
                     "Go BIG!"
@@ -40,7 +41,12 @@ const Fun: FunctionComponent<FunProps> = ({handleCursorSize, handleCursorType, c
             </div>
 
             <div className={styles.noFunContainer}>
-                <Link target={'_blank'} href="https://www.wikihow.com/Accept-That-You-Have-No-Sense-of-Humor" className={styles.noFunLink}>
+                <Link target={'_blank'}
+                      href="https://www.wikihow.com/Accept-That-You-Have-No-Sense-of-Humor"
+                      className={styles.noFunLink}
+                      onMouseEnter={() => setCursorType(CursorType.EYES)}
+                      onMouseLeave={() => setCursorType(CursorType.DEFAULT)}
+                >
                     <div className={styles.noFunLogo} />
                     <p>{`I don't like fun`}</p>
                 </Link>

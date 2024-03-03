@@ -1,7 +1,6 @@
 'use client'
-import React, {FunctionComponent, useState} from 'react';
+import React, {FunctionComponent} from 'react';
 import styles from './index.module.scss'
-import client from '@/client';
 
 interface ProjectsProps {
     readonly projects: any[];
