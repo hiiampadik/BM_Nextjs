@@ -28,6 +28,7 @@ const Layout: FunctionComponent<PropsWithChildren<LayoutProps>> = (
               <link rel="stylesheet" href="https://use.typekit.net/pjp5dtl.css" />
           </Head>
           <Cursor>
+              <div className={'overlayColor'}></div>
             <main>{children}</main>
           </Cursor>
       </>
