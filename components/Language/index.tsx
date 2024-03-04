@@ -3,7 +3,7 @@ import React, {FunctionComponent, useContext} from 'react';
 import styles from './index.module.scss';
 import Link from 'next/link';
 import {useRouter} from 'next/router';
-import {CursorContext, CursorType} from '@/components/Cursor/Cursor';
+import {CursorContext, CursorType} from '@/components/CustomStyles';
 
 const Language: FunctionComponent = () => {
     const router = useRouter();

@@ -1,15 +1,18 @@
 import React, {FunctionComponent} from 'react';
 import styles from './index.module.scss';
 import {MarqueeContact, MarqueeName} from '@/components/About/Marquee';
-import Fun from '@/components/About/Fun';
+import Fun from '../Fun';
 import Link from 'next/link';
-import {useFetchAbout} from '@/utils/useSanityData';
 import {useRouter} from 'next/router';
 import BlockContent from '@/utils/sanity/BlockContent';
 
-const About: FunctionComponent = () => {
+
+interface AboutProps {
+    readonly data?: any;
+}
+
+const About: FunctionComponent<AboutProps> = ({data}) => {
     const router = useRouter();
-    const {data: aboutData} = useFetchAbout();
 
     return (
         <div className={styles.aboutContainer}>
@@ -19,14 +22,14 @@ const About: FunctionComponent = () => {
             </Link>
 
             <div className={styles.aboutFocus}>
-                <BlockContent blocks={aboutData?.focus} />
+                <BlockContent blocks={data?.focus} />
             </div>
 
             <MarqueeName />
             <MarqueeContact />
 
             <div className={styles.aboutStudies}>
-                <BlockContent blocks={aboutData?.studies} />
+                <BlockContent blocks={data?.studies} />
             </div>
 
             <Fun />

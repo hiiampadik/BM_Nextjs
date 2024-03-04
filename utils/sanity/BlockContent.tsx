@@ -10,7 +10,7 @@ import Figure from './Figure'
 import styles from './Blocks.module.scss'
 
 import { useRouter } from "next/router";
-import {CursorType} from '@/components/Cursor/Cursor';
+import {CursorType} from '@/components/CustomStyles/Cursor';
 import {FunctionComponent} from 'react';
 
 const components = {

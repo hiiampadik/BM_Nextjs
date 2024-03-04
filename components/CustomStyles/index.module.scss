@@ -3,12 +3,13 @@
 .cursorContainer{
   position: fixed;
   top: 0;
-  left: 0;
+  left: -5px;
   bottom: 0;
   right: 0;
   z-index: 1;
   image-rendering: auto;
   pointer-events: none;
+  //mix-blend-mode: difference;
   img {
     filter: drop-shadow(0 0 10px white);
   }
