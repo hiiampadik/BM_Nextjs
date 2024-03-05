@@ -2,16 +2,16 @@
 import useMousePosition from '@/components/CustomStyles/useMousePosition';
 import Image from 'next/image'
 import styles from './index.module.scss'
-import cursorDefault from '../../public/cursor.svg'
-import cursorEyes from '../../public/cursor2.svg'
-import cursorPointer from '../../public/cursor3.svg'
+import cursorEyes from '../../public/cursorEyes.svg'
+import cursorPointer from '../../public/cursorPointer.svg'
+import cursorGrab from '../../public/cursorGrab.svg'
 import React, {createContext, FunctionComponent, PropsWithChildren, useMemo, useState} from 'react';
 import {useLocalStorage} from 'usehooks-ts';
 
 export enum CursorType {
-    DEFAULT = 'DEFAULT',
-    EYES = 'EYES',
-    POINTER = 'POINTER',
+    EYES = cursorEyes,
+    POINTER = cursorPointer,
+    GRAB = cursorGrab,
 }
 
 export const CursorContext = createContext<{
@@ -36,7 +36,7 @@ const CustomStylesContext: FunctionComponent<PropsWithChildren> = ({children}) =
     const [showCustomCursor, setShowCustomCursor] = useLocalStorage<boolean>('showCustomCursor', false)
 
     const [cursorSize, setCursorSize] = useLocalStorage<0 | 1 | 2>('cursorSize', 0)
-    const [cursorType, setCursorType] = useState<CursorType>(CursorType.DEFAULT)
+    const [cursorType, setCursorType] = useState<CursorType | undefined>(undefined)
 
     const value = {
         showCustomCursor,
@@ -49,18 +49,18 @@ const CustomStylesContext: FunctionComponent<PropsWithChildren> = ({children}) =
 
     return (
         <CursorContext.Provider value={value} >
-            <div className={styles.cursorContainer}
-                 style={{transform: `translate(${x}px, ${y}px)`}}
-            >
-                {(x !== null && y !== null)&&
+            {showCustomCursor && cursorType !== undefined &&
+                <div className={styles.cursorContainer}
+                     style={{transform: `translate(${x - (100 + cursorSize * 400) / 2}px, ${y - (100 + cursorSize * 400) / 2}px)`}}
+                >
                     <Image
-                        src={cursorType === CursorType.DEFAULT ? cursorDefault : cursorPointer}
+                        src={cursorType}
                         alt={'cursor image'}
-                        width={50 + cursorSize * 400}
-                        height={50 + cursorSize * 400}
+                        width={100 + cursorSize * 400}
+                        height={100 + cursorSize * 400}
                     />
-                }
-            </div>
+                </div>
+            }
             {children}
         </CursorContext.Provider>
     );

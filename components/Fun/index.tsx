@@ -28,19 +28,25 @@ const Fun: FunctionComponent = () => {
                 <p>Fun Zone</p>
             </div>
 
-            <label className={styles.toggleContainer}>
-                <input
-                    type="checkbox"
-                    checked={showCustomCursor}
-                    onChange={(event) => setShowCustomCursor(event.currentTarget.checked)} />
-                <span />
-            </label>
+            <div className={styles.funHeader}>
+                <p>Cursor</p>
+                <label className={styles.toggleContainer}
+                       onMouseEnter={() => setCursorType(CursorType.EYES)}
+                       onMouseLeave={() => setCursorType(undefined)}
+                >
+                    <input
+                        type="checkbox"
+                        checked={showCustomCursor}
+                        onChange={(event) => setShowCustomCursor(event.currentTarget.checked)} />
+                    <span />
+                </label>
+            </div>
 
             {showCustomCursor &&
-                <div className={styles.funCursor}
+                <button className={styles.funCursor}
                      onClick={handleCursorSize}
                      onMouseEnter={() => setCursorType(CursorType.EYES)}
-                     onMouseLeave={() => setCursorType(CursorType.DEFAULT)}
+                     onMouseLeave={() => setCursorType(undefined)}
                 >
                     {cursorSize === 0 &&
                         "Go BIG!"
@@ -53,12 +59,13 @@ const Fun: FunctionComponent = () => {
                     {cursorSize === 2 &&
                         "Go HOME"
                     }
-                </div>
+                </button>
             }
 
 
-            <div className={styles.sliderContainer}>
-                <Slider className={styles.slider} />
+            <div className={styles.sliderContainer} onMouseEnter={() => setCursorType(CursorType.GRAB)}
+                 onMouseLeave={() => setCursorType(undefined)} >
+                <Slider className={styles.slider} vertical={true}/>
             </div>
 
             <div className={styles.noFunContainer}>
