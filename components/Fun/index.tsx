@@ -2,7 +2,7 @@
 import React, {FunctionComponent, useContext, useState} from 'react';
 import styles from './index.module.scss';
 import Link from 'next/link';
-import {CursorContext, CursorType} from '@/components/CustomStyles';
+import {CursorContext, CursorSVG} from '@/components/CustomStyles';
 import Slider from 'rc-slider';
 import 'rc-slider/assets/index.css';
 
@@ -17,7 +17,7 @@ const Fun: FunctionComponent = () => {
     } = useContext(CursorContext);
 
     const handleCursorSize = () => {
-        const newSize = (cursorSize + 1) % 3
+        const newSize = (cursorSize + 400) % 1200
         setCursorSize(newSize)
     }
 
@@ -31,7 +31,7 @@ const Fun: FunctionComponent = () => {
             <div className={styles.funHeader}>
                 <p>Cursor</p>
                 <label className={styles.toggleContainer}
-                       onMouseEnter={() => setCursorType(CursorType.EYES)}
+                       onMouseEnter={() => setCursorType(CursorSVG.EYES)}
                        onMouseLeave={() => setCursorType(undefined)}
                 >
                     <input
@@ -45,25 +45,25 @@ const Fun: FunctionComponent = () => {
             {showCustomCursor &&
                 <button className={styles.funCursor}
                      onClick={handleCursorSize}
-                     onMouseEnter={() => setCursorType(CursorType.EYES)}
+                     onMouseEnter={() => setCursorType(CursorSVG.EYES)}
                      onMouseLeave={() => setCursorType(undefined)}
                 >
-                    {cursorSize === 0 &&
+                    {cursorSize === 100 &&
                         "Go BIG!"
                     }
 
-                    {cursorSize === 1 &&
+                    {cursorSize === 500 &&
                         "Go BIGGER!"
                     }
 
-                    {cursorSize === 2 &&
+                    {cursorSize === 900 &&
                         "Go HOME"
                     }
                 </button>
             }
 
 
-            <div className={styles.sliderContainer} onMouseEnter={() => setCursorType(CursorType.GRAB)}
+            <div className={styles.sliderContainer} onMouseEnter={() => setCursorType(CursorSVG.GRAB)}
                  onMouseLeave={() => setCursorType(undefined)} >
                 <Slider className={styles.slider} vertical={true}/>
             </div>
@@ -72,8 +72,8 @@ const Fun: FunctionComponent = () => {
                 <Link target={'_blank'}
                       href="https://www.wikihow.com/Accept-That-You-Have-No-Sense-of-Humor"
                       className={styles.noFunLink}
-                      onMouseEnter={() => setCursorType(CursorType.EYES)}
-                      onMouseLeave={() => setCursorType(CursorType.DEFAULT)}
+                      onMouseEnter={() => setCursorType(CursorSVG.EYES)}
+                      onMouseLeave={() => setCursorType(undefined)}
                 >
                     <div className={styles.noFunLogo} />
                     <p>{`I don't like fun`}</p>

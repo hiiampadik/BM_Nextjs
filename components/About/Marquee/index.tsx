@@ -2,7 +2,7 @@ import React, {FunctionComponent, useContext} from 'react';
 import Marquee from "react-fast-marquee";
 import styles from './index.module.scss';
 import Link from 'next/link';
-import {CursorContext, CursorType} from '@/components/CustomStyles';
+import {CursorContext, CursorSVG, CursorText} from '@/components/CustomStyles';
 
 
 export const MarqueeContact: FunctionComponent = () => {
@@ -13,26 +13,26 @@ export const MarqueeContact: FunctionComponent = () => {
         <Marquee speed={30} className={styles.marqueeContactContainer} direction={'left'} >
             <div className={styles.marqueeContactInner}>
                 <Link href="tel:+420 721 290 235" className={styles.marqueeContactBlock}
-                      onMouseEnter={() => setCursorType(CursorType.EYES)}
-                      onMouseLeave={() => setCursorType(CursorType.DEFAULT)}>
+                      onMouseEnter={() => setCursorType(CursorText.WORKINGHOURS)}
+                      onMouseLeave={() => setCursorType(undefined)}>
                     +420 721 290 235
                 </Link>
 
                 <Link href="mailto:brona.musil@gmail.com" className={styles.marqueeContactBlock}
-                      onMouseEnter={() => setCursorType(CursorType.EYES)}
-                      onMouseLeave={() => setCursorType(CursorType.DEFAULT)}>
+                      onMouseEnter={() => setCursorType(CursorText.TEXT)}
+                      onMouseLeave={() => setCursorType(undefined)}>
                     brona.musil@gmail.com
                 </Link>
 
                 <Link href="https://www.instagram.com/hiiampadik/" className={styles.marqueeContactBlock}
-                      onMouseEnter={() => setCursorType(CursorType.EYES)}
-                      onMouseLeave={() => setCursorType(CursorType.DEFAULT)}>
+                      onMouseEnter={() => setCursorType(CursorSVG.POINTER)}
+                      onMouseLeave={() => setCursorType(undefined)}>
                     Instagram
                 </Link>
 
                 <Link href="https://www.linkedin.com/in/bronislav-musil-2879b2150/" className={styles.marqueeContactBlock}
-                      onMouseEnter={() => setCursorType(CursorType.EYES)}
-                      onMouseLeave={() => setCursorType(CursorType.DEFAULT)}>
+                      onMouseEnter={() => setCursorType(CursorSVG.POINTER)}
+                      onMouseLeave={() => setCursorType(undefined)}>
                     LinkedIn
                 </Link>
             </div>

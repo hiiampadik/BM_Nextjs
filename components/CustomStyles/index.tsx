@@ -5,38 +5,47 @@ import styles from './index.module.scss'
 import cursorEyes from '../../public/cursorEyes.svg'
 import cursorPointer from '../../public/cursorPointer.svg'
 import cursorGrab from '../../public/cursorGrab.svg'
+import cursorWorking from '../../public/cursorWorking.svg'
+import cursorText from '../../public/cursorText.svg'
 import React, {createContext, FunctionComponent, PropsWithChildren, useMemo, useState} from 'react';
 import {useLocalStorage} from 'usehooks-ts';
 
-export enum CursorType {
+export enum CursorSVG {
     EYES = cursorEyes,
     POINTER = cursorPointer,
     GRAB = cursorGrab,
 }
+
+
+export enum CursorText {
+    WORKINGHOURS = 'WORKINGHOURS',
+    TEXT = 'TEXT',
+}
+
 
 export const CursorContext = createContext<{
     showCustomCursor: boolean,
     setShowCustomCursor: any,
     cursorSize: number,
     setCursorSize: any,
-    cursorType: CursorType,
+    cursorType: undefined | CursorSVG | CursorText,
     setCursorType: any,
 }>({
     showCustomCursor: false,
     setShowCustomCursor: () => {},
     cursorSize: 50,
     setCursorSize: () => {},
-    cursorType: CursorType.DEFAULT,
+    cursorType: undefined,
     setCursorType: () => {},
 });
 
 const CustomStylesContext: FunctionComponent<PropsWithChildren> = ({children}) => {
     const {x, y} = useMousePosition()
 
-    const [showCustomCursor, setShowCustomCursor] = useLocalStorage<boolean>('showCustomCursor', false)
+    const [showCustomCursor, setShowCustomCursor] = useLocalStorage<boolean>('showCustomCursor', true)
 
-    const [cursorSize, setCursorSize] = useLocalStorage<0 | 1 | 2>('cursorSize', 0)
-    const [cursorType, setCursorType] = useState<CursorType | undefined>(undefined)
+    const [cursorSize, setCursorSize] = useLocalStorage<number>('cursorSize', 100)
+    const [cursorType, setCursorType] = useState<CursorSVG | CursorText | undefined>(undefined)
 
     const value = {
         showCustomCursor,
@@ -47,19 +56,36 @@ const CustomStylesContext: FunctionComponent<PropsWithChildren> = ({children}) =
         setCursorType
     };
 
+
     return (
         <CursorContext.Provider value={value} >
+
+
             {showCustomCursor && cursorType !== undefined &&
-                <div className={styles.cursorContainer}
-                     style={{transform: `translate(${x - (100 + cursorSize * 400) / 2}px, ${y - (100 + cursorSize * 400) / 2}px)`}}
-                >
-                    <Image
-                        src={cursorType}
-                        alt={'cursor image'}
-                        width={100 + cursorSize * 400}
-                        height={100 + cursorSize * 400}
-                    />
-                </div>
+                <>
+                    {Object.values(CursorSVG).includes(cursorType) ?
+                        <div className={styles.cursorContainer}
+                             style={{transform: `translate(${x - (cursorSize) / 2}px, ${y - (cursorSize) / 2}px)`}}
+                        >
+                            <Image
+                                src={cursorType}
+                                alt={'cursor image'}
+                                width={cursorSize}
+                                height={cursorSize}
+                            />
+                        </div>
+                    :
+                        <div className={styles.cursorTextContainer}
+                             style={{transform: `translate(${x}px, ${y}px)`}}
+                        >
+                            <div className={styles.cursorTextInner}
+                                 style={{transform: `scale(${cursorSize / 100}) translate(-50%, -50%)`}}
+                            >
+                                AA
+                            </div>
+                        </div>
+                    }
+                </>
             }
             {children}
         </CursorContext.Provider>

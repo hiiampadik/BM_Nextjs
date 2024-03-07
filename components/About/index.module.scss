@@ -7,7 +7,7 @@
   width: 50vw;
   height: 100dvh;
   background-color: white;
-  border-top-right-radius: 16px;
+  border-top-right-radius: 20px;
   overflow: hidden;
 
   animation-duration: 0.7s;
@@ -18,7 +18,7 @@
 
   @media (hover: none) {
     /* behaviour for touch browsers */
-    border-bottom-right-radius: 16px;
+    border-bottom-right-radius: 20px;
   }
 
   display: flex;

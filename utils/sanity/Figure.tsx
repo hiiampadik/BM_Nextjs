@@ -6,18 +6,14 @@ const builder = imageUrlBuilder(client);
 
 export default function Figure(props) {
   const getWidth = () => {
-    if (typeof props.width !== "undefined" && props.width !== null) {
-      return props.width;
-    } else {
-      return 600;
-    }
+    return props.width ?? 600;
   };
 
   const getHeight = () => {
-    if (typeof props.height !== "undefined" && props.height !== null) {
+    if (props.height) {
       return props.height;
     } else {
-      if (typeof props.image.metadata?.dimensions.aspectRatio !== "undefined") {
+      if (props.image.metadata?.dimensions.aspectRatio !== undefined) {
         return 600 / props.image.metadata.dimensions.aspectRatio;
       } else {
         return (600 / 16) * 9;
@@ -28,7 +24,7 @@ export default function Figure(props) {
   return (
     // eslint-disable-next-line @next/next/no-img-element
     <img
-      className={props.class !== null ? props.class : ""}
+      className={props.class}
       width={getWidth()}
       height={getHeight()}
       src={builder.image(props.image).auto("format").width(getWidth()).url()}

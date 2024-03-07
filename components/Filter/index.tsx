@@ -31,9 +31,6 @@ const Filter: FunctionComponent<FilterProps> = ({projects, handleFilter}) => {
 
         const filteredArray = result.filter(obj => !obj.value.startsWith('w/'));
 
-        console.log(tagCount)
-        console.log(result)
-
         setCategories(filteredArray)
 
     }, [projects])

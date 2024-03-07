@@ -7,7 +7,7 @@ import React, {useState} from 'react';
 import Layout from '@/components/Layout';
 import Filter from '@/components/Filter';
 import {useFetchAbout, useFetchProjects} from '@/utils/useSanityData';
-import Language from '@/components/Language';
+import Language from '../components/Languages';
 import Loading from '@/components/Loading';
 
 export default function Home() {
@@ -23,10 +23,9 @@ export default function Home() {
                     <div className={styles.rightContainer}>
                         {projects &&
                             <>
-                                <div className={styles.rightContainerTop}>
-                                    <Filter projects={projects} handleFilter={() => {}}/>
-                                    <Language />
-                                </div>
+                                <Filter projects={projects} handleFilter={() => {}}/>
+                                <Language />
+
                                 <Projects projects={projects} />
                             </>
 
