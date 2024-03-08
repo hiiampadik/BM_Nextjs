@@ -34,12 +34,46 @@
   }
 }
 
-.marqueeNameBlock {
-  height: 10vh * 1.5;
-  width: 50vh * 1.5;
-  background: url('../../../public/BM.svg') no-repeat center center;
-  background-size: contain;
-  margin-right: -1vh;
-  //filter: drop-shadow(0 0 20px black);
+.marqueeNameContainer{
+  height: 15vw;
+  width: 50vw;
+  position: relative;
+}
 
+.marqueeName{
+  position: absolute;
+  z-index: 10;
+  top: 0;
+  left: 0;
+  height: 100%;
+  width: 100%;
+}
+
+.marqueeNameBlock {
+  height: 15vw;
+  width: 50vw;
+  background: url('../../../public/BM/1.svg') no-repeat center center;
+  background-size: contain;
+}
+
+.marqueeNameFront{
+  position: absolute;
+  z-index: 11;
+  top: 0;
+  left: 0;
+  height: 100%;
+  width: 100%;
+  background: url('../../../public/BM/2.svg') no-repeat center center;
+  background-size: contain;
+}
+
+.marqueeNameBack{
+  position: absolute;
+  z-index: 9;
+  top: 0;
+  left: 0;
+  height: 100%;
+  width: 100%;
+  background: url('../../../public/BM/3.svg') no-repeat center center;
+  background-size: contain;
 }
