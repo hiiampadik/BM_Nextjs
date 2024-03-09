@@ -35,7 +35,6 @@
 
 
 .category{
-  background-color: black;
   color: white;
   border-radius: $radius3;
   height: $radius3 * 2;
@@ -44,43 +43,56 @@
   position: relative;
   font-family: ibm-plex-mono, sans-serif;
   font-size: 14px;
-  border: 1px black solid;
-  transition: 0.4s ease;
   text-align: center;
+  background-color: black;
 
+  &::before{
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 1;
+    border-radius: $radius3;
+    mix-blend-mode: difference;
+
+    background: linear-gradient(90deg,
+            black 0%,
+            black 55%,
+            white 55%,
+            white 60%,
+            black 75%,
+            black 100%);
+    background-size: 200% 100%;
+    background-position: 0%;
+  }
 
   @media (hover: hover) {
     &:hover {
-      //padding: 0 35px 0 35px;
+      &::before{
+        background-position: 150%;
+        transition: 1s ease;
+      }
     }
   }
 
 
+
+
   &.categoryWithCount{
     padding: 0 15px 0 40px;
-
-    //@media (hover: hover) {
-    //  &:hover {
-    //    padding: 0 35px 0 60px;
-    //  }
-    //}
   }
 
   &.categoryClose{
     padding: 0 15px 0 40px;
     background-color: black;
     color: white;
-    border: 1px black solid;
-    //@media (hover: hover) {
-    //  &:hover {
-    //    padding: 0 35px 0 60px;
-    //  }
-    //}
   }
 
   .count, .close {
     position: absolute;
-    left: $radius3 * 0.2 - 1;
+    left: $radius3 * 0.2 + 1;
     top: 50%;
     transform: translateY(-50%);
 
@@ -88,12 +100,8 @@
     align-items: center;
     justify-content: center;
     border-radius: 10px;
-    height: $radius3 * 1.6;
+    height: $radius3 * 1.6 - 2;
     width: 30px;
-
-    p {
-      font-weight: bold;
-    }
   }
 
   .count{
