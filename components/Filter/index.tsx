@@ -2,6 +2,7 @@
 import React, {FunctionComponent, useMemo, useState} from 'react';
 import styles from './index.module.scss';
 import Tag from '@/components/Filter/Tag';
+import Link from 'next/link';
 
 interface FilterProps {
     readonly projects: any[];
@@ -39,10 +40,13 @@ const Filter: FunctionComponent<FilterProps> = ({projects, handleFilter}) => {
     return (
         <div className={styles.filterContainer}>
             {categories?.map((category) => (
-                <Tag key={category.value}
-                     value={category.value}
-                     count={category.count}
-                />
+                <Link key={category.value}
+                      href={{ pathname: '/', query: { filter: category.value } }}>
+                    <Tag key={category.value}
+                         value={category.value}
+                         count={category.count}
+                    />
+                </Link>
             ))}
         </div>
     );

@@ -3,7 +3,7 @@
 .projectsContainer{
   background-color: white;
   border-radius: $radius 0 0 $radius;
-  padding: $padding;
+  padding: $padding*2 $padding $padding;
   border-left: 1px black solid;
 
   position: relative;
@@ -33,11 +33,16 @@
   flex-direction: column;
   align-items: stretch;
   position: relative;
-  //border-bottom: 1px black solid;
-  margin-bottom: 8px;
-  &:last-of-type{
-    border: none;
-    margin-bottom: 0;
+
+  &:not(:last-of-type){
+    &::after{
+      position: absolute;
+      content: '';
+      bottom: -$padding;
+      left: 0;
+      right: 0;
+      border-bottom: 1px black solid;
+    }
   }
 
   .projectTags{
