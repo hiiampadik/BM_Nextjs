@@ -14,11 +14,16 @@
     .marqueeContactBlock{
       background-color: black;
       color: white;
-      border-radius: $radius;
-      height: 30px;
-      padding: 0 15px;
-      line-height: 30px;
-      transition: 0.3s;
+      border-radius: $radius3;
+      height: $radius3 * 2;
+      padding: 0 15px 0 15px;
+      line-height: $radius3 * 2;
+      position: relative;
+      font-family: ibm-plex-mono, sans-serif;
+      font-size: 14px;
+      border: 1px black solid;
+      transition: 0.4s ease;
+      text-align: center;
 
       //font-family: ibm-plex-mono, sans-serif;
       //font-weight: bold;
@@ -28,14 +33,14 @@
 
     @media (hover: hover) {
       .marqueeContactBlock:hover{
-        padding: 0 40px;
+        padding: 0 35px;
       }
     }
   }
 }
 
 .marqueeNameContainer{
-  height: 15vw;
+  height: 10vw;
   width: 50vw;
   position: relative;
 }
@@ -50,31 +55,8 @@
 }
 
 .marqueeNameBlock {
-  height: 15vw;
+  height: 10vw;
   width: 50vw;
-  background: url('../../../public/BM/1.svg') no-repeat center center;
-  background-size: contain;
-}
-
-.marqueeNameFront{
-  position: absolute;
-  z-index: 11;
-  top: 0;
-  left: 0;
-  height: 100%;
-  width: 100%;
-  background: url('../../../public/BM/2.svg') no-repeat center center;
-  background-size: contain;
-
-}
-
-.marqueeNameBack{
-  position: absolute;
-  z-index: 9;
-  top: 0;
-  left: 0;
-  height: 100%;
-  width: 100%;
-  background: url('../../../public/BM/3.svg') no-repeat center center;
+  background: url('../../../public/BM.svg') no-repeat center center;
   background-size: contain;
 }

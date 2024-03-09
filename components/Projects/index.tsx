@@ -1,23 +1,43 @@
 'use client'
-import React, {FunctionComponent, useContext} from 'react';
+import React, {FunctionComponent, useContext, useMemo} from 'react';
 import styles from './index.module.scss'
 import Link from 'next/link';
 import Figure from '@/utils/sanity/Figure';
 import {CursorContext, CursorSVG} from '@/components/CustomStyles';
 import {useRouter} from 'next/router';
 import Tag from '@/components/Filter/Tag';
+import {useSearchParams} from 'next/navigation';
+import {Project} from '@/components/Projects/Project';
 
 interface ProjectsProps {
-    readonly projects: any[];
+    readonly projects: Project[];
 }
 
 const Projects: FunctionComponent<ProjectsProps> = ({projects}) => {
     const router = useRouter();
     const {setCursorType } = useContext(CursorContext);
 
+    const searchParams = useSearchParams()
+    const filter = searchParams?.get('filter')
+
+    const filteredProjects = useMemo(() => {
+        if (!filter){
+            return projects
+        }
+        let filteredProjects = [];
+        for (let project of projects){
+            if (project.myTags.some(tag => tag.value === filter)){
+                filteredProjects.push(project)
+            }
+        }
+        return filteredProjects
+
+    }, [projects, filter])
+
+
     return (
         <div className={styles.projectsContainer}>
-            {projects.map((project, index) => {
+            {filteredProjects.map((project, index) => {
                 const slug = project._id ? project.slug?.current : "";
                 return (
                     <div key={index} className={styles.projectsContainerItem}>
@@ -31,7 +51,7 @@ const Projects: FunctionComponent<ProjectsProps> = ({projects}) => {
                                    {router.locale === "cs" ?
                                        project.title.cs
                                        : project.title.en
-                                   }
+                                   }{" — "}{project.date}
                                </h1>
                            </div>
                            <div className={styles.projectCover}>
@@ -42,12 +62,12 @@ const Projects: FunctionComponent<ProjectsProps> = ({projects}) => {
                            </div>
                         </Link>
                         <div className={styles.projectTags}>
-                            {project.myTags.map((tag: {value: string, count: number}) => {
+                            {project.myTags.map(tag => {
                                 return (
-                                    <Link key={tag.value}
-                                          href={{ pathname: '/', query: { filter: tag.value } }}>
-                                        <Tag value={tag.value} />
-                                    </Link>
+                                    <Tag key={tag.value}
+                                         value={tag.value}
+                                         href={{ pathname: '/', query: { filter: tag.value } }}
+                                    />
                                 );
                             })}
                         </div>

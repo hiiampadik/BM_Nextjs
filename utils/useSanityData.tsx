@@ -1,9 +1,10 @@
 'use client'
 import {useEffect, useState} from 'react';
 import client from '@/client';
+import {Project} from '@/components/Projects/Project';
 
 export const useFetchProjects = () => {
-    const [data, setData] = useState<any>(null);
+    const [data, setData] = useState<Project[] | null>(null);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<Error | null>(null);
 

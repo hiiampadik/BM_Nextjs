@@ -6,16 +6,20 @@
   border-left: 1px currentColor solid;
   border-radius: $radius 0 0 $radius;
   padding: $padding*2 70px $padding*2 $padding;
+  //padding: $padding*2 70px $padding*2 $padding;
   display: flex;
   gap: 5px;
   flex-wrap: wrap;
+  justify-content: stretch;
 
   animation-duration: 0.7s;
   animation-fill-mode: forwards;
   animation-timing-function: ease-in-out;
   animation-name: topAppear;
 
+  transition: 0.3s;
 }
+
 
 @keyframes topAppear {
   from {
@@ -28,6 +32,7 @@
   }
 }
 
+
 .category{
   background-color: black;
   color: white;
@@ -38,14 +43,43 @@
   position: relative;
   font-family: ibm-plex-mono, sans-serif;
   font-size: 14px;
+  border: 1px black solid;
+  transition: 0.4s ease;
+  text-align: center;
+
+
+  @media (hover: hover) {
+    &:hover {
+      padding: 0 35px 0 35px;
+    }
+  }
+
 
   &.categoryWithCount{
     padding: 0 15px 0 40px;
+
+    //@media (hover: hover) {
+    //  &:hover {
+    //    padding: 0 35px 0 60px;
+    //  }
+    //}
   }
 
-  .categoryCount {
+  &.categoryClose{
+    padding: 0 15px 0 40px;
+    background-color: black;
+    color: white;
+    border: 1px black solid;
+    //@media (hover: hover) {
+    //  &:hover {
+    //    padding: 0 35px 0 60px;
+    //  }
+    //}
+  }
+
+  .count, .close {
     position: absolute;
-    left: $radius3 * 0.2;
+    left: $radius3 * 0.2 - 1;
     top: 50%;
     transform: translateY(-50%);
 
@@ -53,8 +87,6 @@
     align-items: center;
     justify-content: center;
     border-radius: 10px;
-    background-color: white;
-    color: black;
     height: $radius3 * 1.6;
     width: 30px;
 
@@ -62,5 +94,16 @@
       font-weight: bold;
     }
   }
+
+  .count{
+    background-color: white;
+    color: black;
+  }
+  .close{
+    background-color: #ff3c59;
+    color: white;
+  }
+
+
 }
 

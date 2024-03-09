@@ -45,11 +45,9 @@ export const MarqueeName: FunctionComponent = () => {
 
     return (
         <div className={styles.marqueeNameContainer}>
-            {/*<div className={styles.marqueeNameFront} />*/}
             <Marquee speed={30} direction={'right'} className={styles.marqueeName}>
                 <div className={styles.marqueeNameBlock} />
             </Marquee>
-            {/*<div className={styles.marqueeNameBack} />*/}
         </div>
     );
 };

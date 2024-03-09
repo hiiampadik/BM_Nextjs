@@ -2,18 +2,19 @@
 import React, {FunctionComponent, useMemo, useState} from 'react';
 import styles from './index.module.scss';
 import Tag from '@/components/Filter/Tag';
-import Link from 'next/link';
+import {Project} from '@/components/Projects/Project';
+import {useSearchParams} from 'next/navigation';
 
 interface FilterProps {
-    readonly projects: any[];
-    readonly handleFilter: (key: string) => void
+    readonly projects: Project[];
 }
 
-const Filter: FunctionComponent<FilterProps> = ({projects, handleFilter}) => {
+const Filter: FunctionComponent<FilterProps> = ({projects}) => {
 
-    const [categories, setCategories] = useState<{value: string, count: number}[]>()
+    const searchParams = useSearchParams()
+    const filter = searchParams?.get('filter')
 
-    useMemo(() => {
+    const categories = useMemo(() => {
         let tags = [];
         for (let project of projects) {
             for (let myTag of project.myTags) {
@@ -21,32 +22,39 @@ const Filter: FunctionComponent<FilterProps> = ({projects, handleFilter}) => {
             }
         }
 
-        const tagCount = tags.reduce((obj, str) => {
-            obj[str] = obj[str] ? obj[str] + 1 : 1;
-            return obj;
-        }, {});
+        const tagCount: { [name: string]: number } = {};
+        tags.forEach(tag => {
+            tagCount[tag] = (tagCount[tag] || 0) + 1;
+        });
 
         const result = Object.keys(tagCount).map((str) => ({
             value: str,
             count: tagCount[str],
         }));
 
-        const filteredArray = result.filter(obj => !obj.value.startsWith('w/'));
-
-        setCategories(filteredArray)
+        return result.filter(obj => !obj.value.startsWith('w/'));
 
     }, [projects])
 
     return (
         <div className={styles.filterContainer}>
             {categories?.map((category) => (
-                <Link key={category.value}
-                      href={{ pathname: '/', query: { filter: category.value } }}>
-                    <Tag key={category.value}
-                         value={category.value}
-                         count={category.count}
-                    />
-                </Link>
+                <>
+                    {filter === category.value ?
+                            <Tag key={category.value}
+                                 value={category.value}
+                                 close={true}
+
+                                 href={{ pathname: '/'}}
+                            />
+                        :
+                            <Tag key={category.value}
+                                 value={category.value}
+                                 count={category.count}
+                                 href={{ pathname: '/', query: { filter: category.value } }}
+                            />
+                    }
+                </>
             ))}
         </div>
     );
