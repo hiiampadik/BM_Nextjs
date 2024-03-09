@@ -5,10 +5,11 @@
   border-bottom: 1px currentColor solid;
   border-left: 1px currentColor solid;
   border-radius: $radius 0 0 $radius;
-  padding: $padding*2 70px $padding*2 $padding;
+  padding: $padding*2 70px $padding*2 $padding*2;
   //padding: $padding*2 70px $padding*2 $padding;
   display: flex;
-  gap: 5px;
+  column-gap: 5px;
+  row-gap: 4px;
   flex-wrap: wrap;
   justify-content: stretch;
 
@@ -50,7 +51,7 @@
 
   @media (hover: hover) {
     &:hover {
-      padding: 0 35px 0 35px;
+      //padding: 0 35px 0 35px;
     }
   }
 
