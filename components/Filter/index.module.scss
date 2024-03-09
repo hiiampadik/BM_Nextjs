@@ -4,9 +4,8 @@
   background-color: white;
   border-bottom: 1px currentColor solid;
   border-left: 1px currentColor solid;
-  border-radius: 20px 0 0 20px;
-  padding: $padding;
-  padding-right: 70px;
+  border-radius: $radius 0 0 $radius;
+  padding: $padding*2 70px $padding*2 $padding;
   display: flex;
   gap: 5px;
   flex-wrap: wrap;
@@ -32,17 +31,21 @@
 .category{
   background-color: black;
   color: white;
-  border-radius: 15px;
-  height: 30px;
-  padding: 0 15px 0 40px;
-  line-height: 30px;
+  border-radius: $radius3;
+  height: $radius3 * 2;
+  padding: 0 15px 0 15px;
+  line-height: $radius3 * 2;
   position: relative;
   font-family: ibm-plex-mono, sans-serif;
   font-size: 14px;
 
+  &.categoryWithCount{
+    padding: 0 15px 0 40px;
+  }
+
   .categoryCount {
     position: absolute;
-    left: 5px;
+    left: $radius3 * 0.2;
     top: 50%;
     transform: translateY(-50%);
 
@@ -52,7 +55,7 @@
     border-radius: 10px;
     background-color: white;
     color: black;
-    height: 20px;
+    height: $radius3 * 1.6;
     width: 30px;
 
     p {

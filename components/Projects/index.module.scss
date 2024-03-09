@@ -2,7 +2,7 @@
 
 .projectsContainer{
   background-color: white;
-  border-radius: 20px 0 0 20px;
+  border-radius: $radius 0 0 $radius;
   padding: $padding;
   border-left: 1px black solid;
 
@@ -32,21 +32,40 @@
   display: flex;
   flex-direction: column;
   align-items: stretch;
-  padding-bottom: 8px;
-  border-bottom: 1px black solid;
   position: relative;
-
-  h1 {
-    font-size: 1rem;
-    margin-bottom: 8px;
+  //border-bottom: 1px black solid;
+  margin-bottom: 8px;
+  &:last-of-type{
+    border: none;
+    margin-bottom: 0;
   }
 
-  .projectCover{
+  .projectTags{
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    display: flex;
+    gap: 5px;
+    justify-content: flex-start;
+    align-items: flex-end;
+    padding: $padding;
+  }
+
+  .projectItem{
+    .projectHeader{
+    h1 {
+      font-size: 1rem;
+    }
+    padding-bottom: $padding;
+  }
+
+    .projectCover{
     object-fit: cover;
     position: relative;
     max-width: 100%;
     height: 100%;
-    border-radius: 15px;
+    border-radius: $radius2;
     border: 1px black solid;
     display: flex;
     overflow: hidden;
@@ -57,19 +76,15 @@
       height: 100%;
     }
   }
-}
 
-.projectsContainerItem:last-of-type{
-  border: none;
-  padding-bottom: 0;
-}
-
-@media (hover: hover) {
-  .projectsContainerItem:hover{
-    .projectCover {
-      img {
-        transform: scale(1.05);
+    @media (hover: hover) {
+      &:hover {
+        img {
+          transform: scale(1.05);
+        }
       }
     }
   }
 }
+
+

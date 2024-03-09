@@ -1,6 +1,7 @@
 'use client'
 import React, {FunctionComponent, useMemo, useState} from 'react';
 import styles from './index.module.scss';
+import Tag from '@/components/Filter/Tag';
 
 interface FilterProps {
     readonly projects: any[];
@@ -38,17 +39,15 @@ const Filter: FunctionComponent<FilterProps> = ({projects, handleFilter}) => {
     return (
         <div className={styles.filterContainer}>
             {categories?.map((category) => (
-                <div key={category.value} className={styles.category}>
-                    <div className={styles.categoryCount}>
-                        <p>{category.count}</p>
-                    </div>
-                    <p>
-                        {category.value}
-                    </p>
-                </div>
+                <Tag key={category.value}
+                     value={category.value}
+                     count={category.count}
+                />
             ))}
         </div>
     );
 };
 
 export default Filter;
+
+

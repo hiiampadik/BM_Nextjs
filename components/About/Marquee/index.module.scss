@@ -14,7 +14,7 @@
     .marqueeContactBlock{
       background-color: black;
       color: white;
-      border-radius: 20px;
+      border-radius: $radius;
       height: 30px;
       padding: 0 15px;
       line-height: 30px;
@@ -65,6 +65,7 @@
   width: 100%;
   background: url('../../../public/BM/2.svg') no-repeat center center;
   background-size: contain;
+
 }
 
 .marqueeNameBack{
