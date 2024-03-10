@@ -1,0 +1,81 @@
+@import '../../styles/variables';
+
+.projectContainer{
+  background-color: white;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.projectContent{
+  position: fixed;
+  left: 0;
+  top: 0;
+  height: 100dvh;
+  width: 50vw;
+  padding: $padding * 2;
+  background-color: white;
+
+  .projectTitleContainer{
+    margin-top: 80px;
+    h1 {
+      font-size: 32px;
+      margin-bottom: 10px;
+
+    }
+    p{
+      font-size: 16px;
+      max-width: 400px;
+      line-height: 1.2;
+      font-weight: 400;
+    }
+  }
+
+  .projectTags{
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+}
+
+
+
+.projectBlock {
+  position: relative;
+  z-index: 10;
+  margin-left: 50vw;
+  width: 50vw;
+  //padding: $padding * 2;
+  border-left: 1px currentColor solid;
+  //background-color: black;
+
+  img {
+
+  }
+  figure {
+    margin: 0 !important;
+    margin-bottom: 4px !important;
+    display: flex;
+    //border-radius: $radius2;
+    overflow: hidden;
+  }
+  .projectVideos{
+    margin-bottom: 4px !important;
+  }
+  .projectVideos > div {
+    width: auto !important; // Reset width
+    height: auto !important;; // Reset height
+    padding-top: 56.25%;
+    position: relative;
+    //border-radius: $radius2;
+    overflow: hidden;
+  }
+  .projectVideos > div > div {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    top: 0;
+  }
+}

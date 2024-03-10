@@ -32,7 +32,7 @@ export const useFetchProjects = () => {
 };
 
 export const useFetchProject = (slug: string | undefined) => {
-    const [data, setData] = useState<any>(null);
+    const [data, setData] = useState<Project | null>(null);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<Error | null>(null);
 
@@ -44,7 +44,7 @@ export const useFetchProject = (slug: string | undefined) => {
                         `{"project": *[_type == "projects" && slug.current == $slug] | order(_updatedAt desc) [0] {...}}`,
                         { slug: slug}
                     );
-                    setData(result);
+                    setData(result.project);
                 } catch (error) {
                     setError(error as Error);
                 } finally {

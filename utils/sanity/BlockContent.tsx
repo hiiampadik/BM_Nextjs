@@ -22,7 +22,7 @@ const components = {
     },
     image: ({ value }) => {
       return (
-        <figure>
+        <figure >
           <Figure image={value.asset} alt={value.caption} width={'100%'} height={'100%'}/>
           {value.caption != null ?
                     <figcaption>{value.caption}</figcaption>

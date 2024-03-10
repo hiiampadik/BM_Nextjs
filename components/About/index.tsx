@@ -25,14 +25,17 @@ const About: FunctionComponent<AboutProps> = ({data}) => {
                 <BlockContent blocks={data?.focus} />
             </div>
 
-            <MarqueeName />
+
+
             <MarqueeContact />
+            <MarqueeName />
 
             <div className={styles.aboutStudies}>
                 <BlockContent blocks={data?.studies} />
             </div>
 
-            <Fun />
+
+            {/*<Fun />*/}
         </div>
     );
 };

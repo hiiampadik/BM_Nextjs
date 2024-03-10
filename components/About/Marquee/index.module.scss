@@ -1,14 +1,30 @@
 @import '../../../styles/variables';
 
 .marqueeContactContainer{
-  gap: 10px;
-  margin-top: 3px;
+  margin-bottom: $padding;
 
   .marqueeContactInner{
     display: flex;
-    gap: 5px;
+    gap: 4px;
     justify-content: center;
-    width: 650px;
+    width: 690px;
+
+    .fillFirst{
+      border-radius: 0 $radius3 $radius3 0;
+      border: 1px black solid;
+      border-left: none;
+      flex: 1 1 auto;
+      background-color: white;
+    }
+
+    .fillLast{
+      border-radius: $radius3 0 0 $radius3;
+      border: 1px black solid;
+      border-right: none;
+      flex: 1 1 auto;
+      margin-right: -1px;
+      background-color: white;
+    }
 
 
     .marqueeContactBlock{
@@ -33,6 +49,7 @@
     @media (hover: hover) {
       .marqueeContactBlock:hover{
         padding: 0 35px;
+        border-radius: 3px;
       }
     }
   }
@@ -42,6 +59,7 @@
   height: 10vw;
   width: 50vw;
   position: relative;
+  margin-bottom: $padding;
 }
 
 .marqueeName{

@@ -5,15 +5,13 @@
   text-size-adjust: 100%;
 
   font-family: neue-haas-unica, -apple-system, 'Helvetica Neue', 'Arial', sans-serif;
+  //font-family: 'Uncut Sans', 'Arial', sans-serif;
+  //font-family: 'PP Fraktion', sans-serif;
 
   font-size: 16px;
   text-rendering: optimizeLegibility;
   line-height: 1.38;
   /* font-smoothing: antialiased; */
-
-  @media only screen and (max-width: $breakpoint-mobile-max) {
-    font-size: 16px;
-  }
 
   background-color: #010101;
   color: #010101
