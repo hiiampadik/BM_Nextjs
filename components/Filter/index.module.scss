@@ -16,20 +16,18 @@
   animation-duration: 0.7s;
   animation-fill-mode: forwards;
   animation-timing-function: ease-in-out;
-  animation-name: topAppear;
+  animation-name: appear;
 
   transition: 0.3s;
 }
 
 
-@keyframes topAppear {
+@keyframes appear {
   from {
     opacity: 0;
-    transform: translateY(-50%);
   }
   to {
     opacity: 1;
-    transform: translateX(0);
   }
 }
 

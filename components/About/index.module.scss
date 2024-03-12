@@ -13,7 +13,7 @@
   animation-duration: 0.7s;
   animation-fill-mode: forwards;
   animation-timing-function: ease-in-out;
-  animation-name: bottomAppear;
+  animation-name: appear;
 
 
   @media (hover: none) {
@@ -26,14 +26,12 @@
   justify-content: flex-end;
 }
 
-@keyframes bottomAppear {
+@keyframes appear {
   from {
     opacity: 0;
-    transform: translateY(10dvh);
   }
   to {
     opacity: 1;
-    transform: translateY(0dvh);
   }
 }
 

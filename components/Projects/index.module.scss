@@ -10,21 +10,19 @@
   animation-duration: 0.7s;
   animation-fill-mode: forwards;
   animation-timing-function: ease-in-out;
-  animation-name: rightAppear;
+  animation-name: appear;
 
   display: flex;
   flex-direction: column;
   gap: 24px;
 }
 
-@keyframes rightAppear {
+@keyframes appear {
   from {
     opacity: 0;
-    transform: translateX(20%);
   }
   to {
     opacity: 1;
-    transform: translateX(0);
   }
 }
 
