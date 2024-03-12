@@ -61,12 +61,12 @@ export default function Project() {
 
   return (
       <Layout title={localize(project.title)}>
-        {nextProject && <Link  href="/projects/[slug]"
-                               as={`/projects/${nextProject.slug.current}`}
-                               className={styles.forw} />}
         <div className={styles.projectContainer}>
           <div className={styles.projectContent}>
             <Link href="/" className={styles.back} />
+            {nextProject && <Link  href="/projects/[slug]"
+                                   as={`/projects/${nextProject.slug.current}`}
+                                   className={styles.forw} />}
 
             <div className={styles.projectTitleContainer}>
               <h1>{localize(project.title)}</h1>
