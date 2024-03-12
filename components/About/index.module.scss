@@ -38,39 +38,38 @@
 }
 
 .name{
-  position: absolute;
-  top: 1rem;
-  left: 1rem;
-  padding-left: 2.7rem;
-  height: 2rem;
+  position: fixed;
+  top: $padding * 2;
+  left: $padding * 2;
   display: flex;
   align-items: center;
-
-  .nameLogo{
-    position: absolute;
-    left: 0;
-    background: url('../../public/logo.svg') no-repeat center center;
-    background-size: contain;
-    width: 2rem;
-    height: 2rem;
-  }
+  //font-family: "PP Editorial New";
+  font-size: 38px;
+  width: 50vw;
+  line-height: 1;
 }
 
 
 .aboutFocus{
   position: absolute;
   left: 50%;
-  top: $padding;
+  top: $padding * 8;
   padding-right: $padding;
+  font-family: ibm-plex-mono, monospace;
+  font-size: 14px;
 }
 
 .aboutStudies{
   padding: $padding * 2;
   padding-bottom: 3rem;
   h1{
+    //font-family: ibm-plex-mono, monospace;
+    //font-size: 14px;
     font-size: 1rem;
   }
   p {
     margin-bottom: 1rem;
+    //font-family: ibm-plex-mono, monospace;
+    //font-size: 14px;
   }
 }

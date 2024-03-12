@@ -4,6 +4,7 @@ export class Project {
 		public readonly cover: any,
 		public readonly date: string,
 		public readonly gallery: any[],
+		public readonly galleryArray: any[] | undefined,
 		public readonly videos: any,
 		public readonly myTags: {label: string, value: string}[],
 		public readonly order: number,

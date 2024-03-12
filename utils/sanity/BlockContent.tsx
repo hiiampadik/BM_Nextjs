@@ -3,7 +3,7 @@
 
 // import PortableText from '@sanity/block-content-to-react'
 import { PortableText } from '@portabletext/react'
-import GalleryBlock from './GalleryBlock'
+import Gallery from './Gallery'
 import Action from './Action'
 
 import Figure from './Figure'
@@ -30,11 +30,11 @@ const components = {
           }
         </figure>
       )
-    }
+    },
   },
   block: {
-    small: ({children}) => <p className={styles.small}>{children}</p>,
-  }
+    small: ({children}) => <div className={styles.small}>{children}</div>,
+  },
 }
 
 interface BlockContentProps {
@@ -62,11 +62,11 @@ const BlockContent: FunctionComponent<BlockContentProps> = (
       return ""
     }
   }
-
   
   return (
     <div>
-      <PortableText value={getValue()} components={components} />
+      <PortableText value={getValue()} components={components}
+      />
     </div>
   )
 }

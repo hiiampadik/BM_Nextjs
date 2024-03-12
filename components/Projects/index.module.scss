@@ -14,7 +14,7 @@
 
   display: flex;
   flex-direction: column;
-  gap: 32px;
+  gap: 24px;
 }
 
 @keyframes rightAppear {
@@ -41,7 +41,7 @@
       bottom: -$padding;
       left: 0;
       right: 0;
-      border-bottom: 1px black solid;
+      //border-bottom: 1px black solid;
     }
   }
 
@@ -63,6 +63,7 @@
       padding-bottom: $padding;
       h1 {
         font-size: 1rem;
+        padding-left: $padding + 3px;
       }
     }
 

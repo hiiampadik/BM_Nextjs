@@ -1,29 +1,29 @@
 @import '../../../styles/variables';
 
+
 .marqueeContactContainer{
   margin-bottom: $padding;
+
 
   .marqueeContactInner{
     display: flex;
     gap: 4px;
     justify-content: center;
-    width: 690px;
+    width: 665px;
 
     .fillFirst{
       border-radius: 0 $radius3 $radius3 0;
-      border: 1px black solid;
       border-left: none;
       flex: 1 1 auto;
-      background-color: white;
+      background-color: black;
     }
 
     .fillLast{
       border-radius: $radius3 0 0 $radius3;
-      border: 1px black solid;
       border-right: none;
       flex: 1 1 auto;
       margin-right: -1px;
-      background-color: white;
+      background-color: black;
     }
 
 
@@ -35,12 +35,12 @@
       padding: 0 15px 0 15px;
       line-height: $radius3 * 2;
       position: relative;
-      font-family: ibm-plex-mono, sans-serif;
+      font-family: ibm-plex-mono, monospace;
       font-size: 14px;
       transition: 0.4s ease;
       text-align: center;
 
-      //font-family: ibm-plex-mono, sans-serif;
+      //font-family: ibm-plex-mono, monospace;
       //font-weight: bold;
       //font-size: 14px;
 

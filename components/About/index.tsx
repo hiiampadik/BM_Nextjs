@@ -17,7 +17,6 @@ const About: FunctionComponent<AboutProps> = ({data}) => {
     return (
         <div className={styles.aboutContainer}>
             <Link href="/" className={styles.name}>
-                <div className={styles.nameLogo} />
                 Bronislav Musil
             </Link>
 
@@ -27,12 +26,14 @@ const About: FunctionComponent<AboutProps> = ({data}) => {
 
 
 
-            <MarqueeContact />
-            <MarqueeName />
+
 
             <div className={styles.aboutStudies}>
                 <BlockContent blocks={data?.studies} />
             </div>
+
+            {/*<MarqueeContact />*/}
+            {/*<MarqueeName />*/}
 
 
             {/*<Fun />*/}

@@ -5,15 +5,24 @@ import styles from './index.module.scss'
 import cursorEyes from '../../public/cursorEyes.svg'
 import cursorPointer from '../../public/cursorPointer.svg'
 import cursorGrab from '../../public/cursorGrab.svg'
+import cursorNext from '../../public/cursorNext.svg'
+import cursorPrev from '../../public/cursorPrev.svg'
+
+
 import cursorWorking from '../../public/cursorWorking.svg'
 import cursorText from '../../public/cursorText.svg'
 import React, {createContext, FunctionComponent, PropsWithChildren, useMemo, useState} from 'react';
 import {useLocalStorage} from 'usehooks-ts';
+import router, {useRouter} from "next/router";
+import cs from '@/components/Languages/cs';
+import en from '@/components/Languages/en';
 
 export enum CursorSVG {
     EYES = cursorEyes,
     POINTER = cursorPointer,
     GRAB = cursorGrab,
+    NEXT = cursorNext,
+    PREV = cursorPrev,
 }
 
 
@@ -57,11 +66,23 @@ const CustomStylesContext: FunctionComponent<PropsWithChildren> = ({children}) =
     };
 
 
+    const getText = () => {
+        // switch (cursorType){
+        //     case cursorText.BACK:
+        //         t['back']
+        //     case cursorText.FORW:
+        //         t['forw']
+        // }
+        // if (cursorType){
+        //  return t[cursorType]
+        // }
+    }
+
     return (
         <CursorContext.Provider value={value} >
 
 
-            {showCustomCursor && cursorType !== undefined &&
+            {showCustomCursor && cursorType !== undefined && x && y &&
                 <>
                     {Object.values(CursorSVG).includes(cursorType) ?
                         <div className={styles.cursorContainer}
@@ -81,7 +102,7 @@ const CustomStylesContext: FunctionComponent<PropsWithChildren> = ({children}) =
                             <div className={styles.cursorTextInner}
                                  style={{transform: `scale(${cursorSize / 100}) translate(-50%, -50%)`}}
                             >
-                                AA
+                                {/*{getText()}*/}
                             </div>
                         </div>
                     }

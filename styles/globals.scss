@@ -14,7 +14,8 @@
   /* font-smoothing: antialiased; */
 
   background-color: #010101;
-  color: #010101
+  color: #010101;
+
 }
 
 html,
@@ -25,7 +26,11 @@ body {
   margin: 0;
 
   //cursor: none;
-  color: #010101
+  color: #010101;
+
+
+  //filter:  brightness(110%) blur(0.6px) grayscale(100%) contrast(2000%);
+
 }
 
 

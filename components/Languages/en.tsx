@@ -23,8 +23,8 @@ export default {
      Client: "Client",
      Photographer: "Photographer",
      Collaboration: "Collaboration",
-     Back: "BACK",
      Filter: 'Filter',
 
      Touch: 'Get in Touch!',
+
 };
