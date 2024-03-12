@@ -11,19 +11,8 @@
     justify-content: center;
     width: 665px;
 
-    .fillFirst{
-      border-radius: 0 $radius3 $radius3 0;
-      border-left: none;
+    .fillFirst, .fillLast{
       flex: 1 1 auto;
-      background-color: black;
-    }
-
-    .fillLast{
-      border-radius: $radius3 0 0 $radius3;
-      border-right: none;
-      flex: 1 1 auto;
-      margin-right: -1px;
-      background-color: black;
     }
 
 
@@ -39,6 +28,7 @@
       font-size: 14px;
       transition: 0.4s ease;
       text-align: center;
+      cursor: pointer;
 
       //font-family: ibm-plex-mono, monospace;
       //font-weight: bold;
@@ -56,7 +46,7 @@
 }
 
 .marqueeNameContainer{
-  height: 10vw;
+  height: 10vh;
   width: 50vw;
   position: relative;
   margin-bottom: $padding;
@@ -72,8 +62,9 @@
 }
 
 .marqueeNameBlock {
-  height: 10vw;
-  width: 50vw;
+  height: 10vh;
+  width: 50vh;
+  //margin-right: 20px;
   background: url('../../../public/BM.svg') no-repeat center center;
   background-size: contain;
 }

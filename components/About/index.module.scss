@@ -41,10 +41,10 @@
   left: $padding * 2;
   display: flex;
   align-items: center;
-  //font-family: "PP Editorial New";
   font-size: 38px;
   width: 50vw;
   line-height: 1;
+
 }
 
 
@@ -57,17 +57,32 @@
   font-size: 14px;
 }
 
+.aboutBottom{
+  display: flex;
+  gap: $padding *2;
+  padding: $padding *2;
+
+}
+
 .aboutStudies{
-  padding: $padding * 2;
-  padding-bottom: 3rem;
+  //height: 35px;
+  overflow: hidden;
+
+  .header{
+    font-family: ibm-plex-mono, monospace;
+    font-size: 14px;
+    cursor: pointer;
+    padding: $padding 0;
+    margin-bottom: 14px;
+  }
+
   h1{
-    //font-family: ibm-plex-mono, monospace;
-    //font-size: 14px;
-    font-size: 1rem;
+    font-size: 14px;
+    //font-weight: 700;
   }
   p {
-    margin-bottom: 1rem;
-    //font-family: ibm-plex-mono, monospace;
-    //font-size: 14px;
+    margin-bottom: 14px;
+    font-family: ibm-plex-mono, monospace;
+    font-size: 14px;
   }
 }

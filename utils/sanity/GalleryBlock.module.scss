@@ -6,7 +6,7 @@
   height: 100vh;
   overflow: hidden;
   img{
-    object-fit: scale-down;
+    object-fit: contain;
     object-position: left top;
     max-height: calc(100vh - $padding * 2);
   }

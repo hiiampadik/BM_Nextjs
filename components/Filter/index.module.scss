@@ -2,11 +2,13 @@
 
 .filterContainer{
   background-color: white;
-  border-bottom: 1px currentColor solid;
   border-left: 1px currentColor solid;
-  //border-radius: $radius 0 0 $radius;
-  padding: $padding*2 70px $padding*2 $padding*2;
-  //padding: $padding*2 70px $padding*2 $padding;
+
+  //border-radius: $radius;
+  //margin: $padding;
+  //margin-bottom: 0;
+
+  padding: $padding*2 90px $padding*2 $padding*2;
   display: flex;
   column-gap: 4px;
   row-gap: 3px;

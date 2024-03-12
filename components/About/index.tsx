@@ -1,4 +1,7 @@
-import React, {FunctionComponent} from 'react';
+import {classNames} from '@/utils/classNames';
+
+'useClient'
+import React, {FunctionComponent, useState} from 'react';
 import styles from './index.module.scss';
 import {MarqueeContact, MarqueeName} from '@/components/About/Marquee';
 import Fun from '../Fun';
@@ -14,6 +17,8 @@ interface AboutProps {
 const About: FunctionComponent<AboutProps> = ({data}) => {
     const router = useRouter();
 
+    const [studiesCollapsed, setStudiesCollapsed] = useState(false)
+
     return (
         <div className={styles.aboutContainer}>
             <Link href="/" className={styles.name}>
@@ -27,13 +32,15 @@ const About: FunctionComponent<AboutProps> = ({data}) => {
 
 
 
+            <MarqueeName />
+            <MarqueeContact />
 
-            <div className={styles.aboutStudies}>
-                <BlockContent blocks={data?.studies} />
+
+            <div className={styles.aboutBottom}>
+                <div className={classNames([styles.aboutStudies])}>
+                    <BlockContent blocks={data?.studies} />
+                </div>
             </div>
-
-            {/*<MarqueeContact />*/}
-            {/*<MarqueeName />*/}
 
 
             {/*<Fun />*/}

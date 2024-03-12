@@ -20,20 +20,35 @@ export const MarqueeContactInner: FunctionComponent = () => {
 
     const {setCursorType } = useContext(CursorContext);
 
+    const copyToClipboard = async (value: string) => {
+        if (navigator.clipboard.writeText) {
+            try {
+                await navigator.clipboard.writeText(value);
+                return;
+            } catch (error) {
+                // probably no permissions, fall back to code below
+            }
+        }
+    };
+
     return (
             <div className={styles.marqueeContactInner}>
                 <div className={styles.fillFirst} />
-                <Link href="tel:+420 721 290 235" className={styles.marqueeContactBlock}
+                <div className={styles.marqueeContactBlock}
                       // onMouseEnter={() => setCursorType(CursorText.WORKINGHOURS)}
-                      onMouseLeave={() => setCursorType(undefined)}>
+                      onMouseLeave={() => setCursorType(undefined)}
+                     onClick={() => copyToClipboard('+420 721 290 235')}
+                >
                     +420 721 290 235
-                </Link>
+                </div>
 
-                <Link href="mailto:brona.musil@gmail.com" className={styles.marqueeContactBlock}
+                <div className={styles.marqueeContactBlock}
                       // onMouseEnter={() => setCursorType(CursorText.TEXT)}
-                      onMouseLeave={() => setCursorType(undefined)}>
+                      onMouseLeave={() => setCursorType(undefined)}
+                     onClick={() => copyToClipboard('brona.musil@gmail.com')}
+                >
                     brona.musil@gmail.com
-                </Link>
+                </div>
 
                 <Link href="https://www.instagram.com/hiiampadik/" className={styles.marqueeContactBlock}
                       // onMouseEnter={() => setCursorType(CursorSVG.POINTER)}
@@ -57,6 +72,7 @@ export const MarqueeName: FunctionComponent = () => {
     return (
         <div className={styles.marqueeNameContainer}>
             <Marquee speed={30} direction={'right'} className={styles.marqueeName}>
+                <div className={styles.marqueeNameBlock} />
                 <div className={styles.marqueeNameBlock} />
             </Marquee>
         </div>

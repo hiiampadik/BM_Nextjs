@@ -3,11 +3,11 @@
 .languageContainer{
   position: fixed;
   z-index: 100;
-  right: 8px;
-  top: 8px;
+  right: $padding * 2;
+  top: $padding * 2;
   width: 60px;
   height: 60px;
-  border-radius: 50%;
+  border-radius: 30px;
   background-color: #010101;
   display: flex;
   align-items: center;
@@ -16,11 +16,12 @@
   text-align: center;
 
 
-  transition: transform 1s ease;
+  transition: 0.3s ease;
 
   @media (hover: hover) {
     &:hover{
-      transform: translateX( -1px ) rotateY( 180deg );
+      //transform: translateX( -1px ) rotateY( 180deg );
+      border-radius: $radius3;
     }
   }
 }
