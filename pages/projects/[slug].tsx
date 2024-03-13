@@ -61,7 +61,7 @@ export default function Project() {
 
   return (
       <Layout title={localize(project.title)}>
-        <div className={styles.projectContainer}>
+        <div>
           <div className={styles.projectContent}>
             <Link href="/" className={styles.back} />
             {nextProject && <Link  href="/projects/[slug]"
@@ -111,7 +111,6 @@ export default function Project() {
             </div>
 
           </div>
-
           <div className={styles.projectGallery}>
 
             {project.galleryArray ?
