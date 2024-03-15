@@ -1,25 +1,16 @@
 // @ts-nocheck
 // todo
 
-// import PortableText from '@sanity/block-content-to-react'
 import { PortableText } from '@portabletext/react'
-import Gallery from './Gallery'
-import Action from './Action'
 
 import Figure from './Figure'
 import styles from './Blocks.module.scss'
 
 import { useRouter } from "next/router";
-import {CursorType} from '@/components/CustomStyles/Cursor';
 import {FunctionComponent} from 'react';
 
 const components = {
   types: {
-    action: ({ value }) => {
-      return (
-        <Action value={value} />
-      )
-    },
     image: ({ value }) => {
       return (
         <figure >
