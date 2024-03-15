@@ -26,22 +26,6 @@ export default function Project() {
     return router.locale === "cs" ? text.cs : text.en
   };
 
-  const [nextProject, setNextProject] = useState<ProjectType | undefined>(undefined);
-
-  useEffect(() => {
-    if (projects && project) {
-      for (let i = 0; i < projects.length; i++) {
-        if (projects[i]._id === project._id) {
-          if (i < projects.length - 1) {
-            setNextProject(projects[i + 1]);
-          } else {
-            setNextProject(projects[0]);
-          }
-        }
-      }
-    }
-  }, [projects, project]);
-
   const getInfo = (title: string, value: any[] | undefined) => {
     if (value) {
       return (
@@ -63,11 +47,6 @@ export default function Project() {
       <Layout title={localize(project.title)}>
         <div>
           <div className={styles.projectContent}>
-            <Link href="/" className={styles.back} />
-            {nextProject && <Link  href="/projects/[slug]"
-                                   as={`/projects/${nextProject.slug.current}`}
-                                   className={styles.forw} />}
-
             <div className={styles.projectTitleContainer}>
               <h1>{localize(project.title)}</h1>
             </div>

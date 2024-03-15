@@ -7,7 +7,6 @@ import {CursorContext, CursorSVG, CursorText} from '@/components/CustomStyles';
 
 export const MarqueeContact: FunctionComponent = () => {
 
-
     return (
         <Marquee speed={30} className={styles.marqueeContactContainer} direction={'left'}>
             <MarqueeContactInner />

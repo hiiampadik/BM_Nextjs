@@ -1,55 +1,5 @@
 @import '../../styles/variables';
 
-.back{
-  position: fixed;
-  z-index: 100;
-  background-image: url("../../public/back.svg");
-  transition: 0.3s;
-}
-
-.forw{
-  background-image: url("../../public/back.svg");
-  transition: 0.3s;
-
-  @media only screen and (min-width: $breakpoint-smallscreen-min) {
-    position: fixed;
-    z-index: 100;
-  }
-
-  @media only screen and (max-width: $breakpoint-largetablet-max) {
-    display: none;
-  }
-}
-
-
-
-
-.back{
-  height: 30px;
-  width: 30px;
-  top: $padding * 2;
-  left: $padding * 2;
-  @media (hover: hover) {
-    &:hover{
-      transform: translateX(- $padding);
-    }
-  }
-}
-
-.forw{
-  height: 30px;
-  width: 30px;
-  bottom: $padding * 2;
-  right: calc($padding * 2 + 50vw);
-  transform: rotate(180deg);
-  @media (hover: hover) {
-    &:hover{
-      transform: rotate(180deg) translateX(- $padding);
-    }
-  }
-}
-
-
 .projectContent{
   flex: 0 0 50vw;
   padding: $padding * 2;

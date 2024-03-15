@@ -13,6 +13,12 @@
   animation-fill-mode: forwards;
   animation-timing-function: ease-in-out;
   animation-name: appear;
+
+  @media only screen and (max-width: $breakpoint-largetablet-max) {
+    margin-left: 0;
+    border-left: none;
+    padding-top: 200px;
+  }
 }
 
 
