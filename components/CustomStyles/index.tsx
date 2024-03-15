@@ -2,29 +2,29 @@
 import useMousePosition from '@/components/CustomStyles/useMousePosition';
 import Image from 'next/image'
 import styles from './index.module.scss'
-import cursorEyes from '@/public/cursorEyes.svg'
-import cursorPointer from '@/public/cursorPointer.svg'
-import cursorGrab from '@/public/cursorGrab.svg'
-import cursorNext from '@/public/cursorNext.svg'
-import cursorPrev from '@/public/cursorPrev.svg'
 
-
-import cursorWorking from '/cursorWorking.svg'
-import cursorText from '/cursorText.svg'
 import React, {createContext, FunctionComponent, PropsWithChildren, useMemo, useState} from 'react';
 import {useLocalStorage} from 'usehooks-ts';
 import router, {useRouter} from "next/router";
 import cs from '@/components/Languages/cs';
 import en from '@/components/Languages/en';
 
-export enum CursorSVG {
-    EYES = cursorEyes,
-    POINTER = cursorPointer,
-    GRAB = cursorGrab,
-    NEXT = cursorNext,
-    PREV = cursorPrev,
+
+export enum CursorSVGurl {
+    EYES = '/cursorEyes.svg',
+    POINTER = '/cursorPointer.svg',
+    GRAB = '/cursorGrab.svg',
+    NEXT = '/cursorNext.svg',
+    PREV = '/cursorPrev.svg',
 }
 
+export enum CursorSVG {
+    EYES = 'EYES',
+    POINTER = 'POINTER',
+    GRAB = 'GRAB',
+    NEXT = 'NEXT',
+    PREV = 'PREV'
+}
 
 export enum CursorText {
     WORKINGHOURS = 'WORKINGHOURS',
@@ -78,22 +78,23 @@ const CustomStylesContext: FunctionComponent<PropsWithChildren> = ({children}) =
         // }
     }
 
+
     return (
         <CursorContext.Provider value={value} >
 
 
             {showCustomCursor && cursorType !== undefined && x && y &&
                 <>
-                    {Object.values(CursorSVG).includes(cursorType) ?
+                    {Object.keys(CursorSVG).includes(cursorType) ?
                         <div className={styles.cursorContainer}
                              style={{transform: `translate(${x - (cursorSize) / 2}px, ${y - (cursorSize) / 2}px)`}}
                         >
-                            <Image
-                                src={cursorType as string}
-                                alt={'cursor image'}
-                                width={cursorSize}
-                                height={cursorSize}
-                            />
+                            {/*<Image*/}
+                            {/*    src={CursorSVGurl[cursorType as string] as string}*/}
+                            {/*    alt={'cursor image'}*/}
+                            {/*    width={cursorSize}*/}
+                            {/*    height={cursorSize}*/}
+                            {/*/>*/}
                         </div>
                     :
                         <div className={styles.cursorTextContainer}
