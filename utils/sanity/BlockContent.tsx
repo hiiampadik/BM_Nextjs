@@ -2,10 +2,8 @@
 // todo
 
 import { PortableText } from '@portabletext/react'
-
 import Figure from './Figure'
 import styles from './Blocks.module.scss'
-
 import { useRouter } from "next/router";
 import {FunctionComponent} from 'react';
 

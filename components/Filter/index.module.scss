@@ -6,7 +6,6 @@
   column-gap: 4px;
   row-gap: 3px;
   flex-wrap: wrap;
-  justify-content: stretch;
 
   animation-duration: 0.7s;
   animation-fill-mode: forwards;
@@ -14,6 +13,13 @@
   animation-name: appear;
 
   transition: 0.3s;
+
+  @media only screen and (max-width: $breakpoint-largetablet-max) {
+    padding: $padding*2;
+    max-width: 550px;
+    justify-content: center;
+    margin: 100px auto 30px auto;
+  }
 }
 
 

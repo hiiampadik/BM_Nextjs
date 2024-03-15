@@ -1,5 +1,5 @@
 'use client'
-import React, {FunctionComponent, useMemo, useState} from 'react';
+import React, {FunctionComponent, useMemo} from 'react';
 import styles from './index.module.scss';
 import Tag from '../../components/Filter/Tag';
 import {Project} from '../Projects/Project';
@@ -44,7 +44,6 @@ const Filter: FunctionComponent<FilterProps> = ({projects}) => {
                             <Tag key={category.value}
                                  value={category.value}
                                  close={true}
-
                                  href={{ pathname: '/'}}
                             />
                         :

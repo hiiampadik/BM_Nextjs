@@ -43,7 +43,11 @@ const Layout: FunctionComponent<PropsWithChildren<LayoutProps>> = (
                         <Loading />
                         :
                         <>
-                            <Navigation handleShowAbout={() => setShowAboutContainer(e => !e)} showAbout={showAboutContainer} />
+                            <Navigation
+                                handleShowAbout={() => setShowAboutContainer(e => !e)}
+                                handleNameClick={() => setShowAboutContainer(false)}
+                                showAbout={showAboutContainer} />
+
                             <About data={about} showAboutContainer={showAboutContainer} />
                             {children}
                         </>
