@@ -7,6 +7,8 @@ import {useParams, usePathname} from 'next/navigation';
 import {classNames} from '@/utils/classNames';
 import {Project as ProjectType} from '@/components/Projects/Project';
 import {useFetchProject, useFetchProjects} from '@/utils/useSanityData';
+import Image from 'next/image'
+
 
 interface NavigationProps {
     readonly handleShowAbout: () => void;
@@ -58,10 +60,15 @@ const Navigation: FunctionComponent<NavigationProps> = ({handleShowAbout, showAb
                </>
                :
                <>
-                   <Link href="/" className={styles.back} />
+                   <Link href="/" className={styles.back} >
+                       <Image src={`/back.svg`} alt={'s'} width="30" height="30" />
+                   </Link>
                    {nextProject && <Link  href="/projects/[slug]"
                                           as={`/projects/${nextProject.slug.current}`}
-                                          className={styles.forw} />}
+                                          className={styles.forw} >
+                       <Image src={`/back.svg`} alt={'s'} width="30" height="30" />
+
+                   </Link> }
                </>
            }
 

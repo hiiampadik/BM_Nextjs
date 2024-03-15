@@ -49,8 +49,6 @@
 }
 
 .marqueeNameContainer{
-  height: 10vh;
-  width: 50vw;
   position: relative;
   margin-bottom: $padding;
 
@@ -66,12 +64,4 @@
   left: 0;
   height: 100%;
   width: 100%;
-}
-
-.marqueeNameBlock {
-  height: 10vh;
-  width: 50vh;
-  //margin-right: 20px;
-  background: url(../../../public/BM.svg) no-repeat center center;
-  background-size: contain;
 }

@@ -3,6 +3,7 @@ import Marquee from "react-fast-marquee";
 import styles from './index.module.scss';
 import Link from 'next/link';
 import {CursorContext, CursorSVG, CursorText} from '@/components/CustomStyles';
+import Image from 'next/image';
 
 
 export const MarqueeContact: FunctionComponent = () => {
@@ -71,8 +72,8 @@ export const MarqueeName: FunctionComponent = () => {
     return (
         <div className={styles.marqueeNameContainer}>
             <Marquee speed={30} direction={'right'} className={styles.marqueeName}>
-                <div className={styles.marqueeNameBlock} />
-                <div className={styles.marqueeNameBlock} />
+                    <Image src={`/BM.svg`} alt={'s'} width={'500'} height={'100'} objectFit={'contain'}/>
+                    <Image src={`/BM.svg`} alt={'s'} width={'500'} height={'100'} objectFit={'contain'}/>
             </Marquee>
         </div>
     );
