@@ -13,6 +13,7 @@ interface ProjectsProps {
     readonly projects: Project[];
 }
 
+
 const Projects: FunctionComponent<ProjectsProps> = ({projects}) => {
     const router = useRouter();
     const {setCursorType } = useContext(CursorContext);
