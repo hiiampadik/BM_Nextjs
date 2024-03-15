@@ -2,15 +2,15 @@
 import useMousePosition from '@/components/CustomStyles/useMousePosition';
 import Image from 'next/image'
 import styles from './index.module.scss'
-import cursorEyes from './cursorEyes.svg'
-import cursorPointer from './cursorPointer.svg'
-import cursorGrab from './cursorGrab.svg'
-import cursorNext from './cursorNext.svg'
-import cursorPrev from './cursorPrev.svg'
+import cursorEyes from '@/public/cursorEyes.svg'
+import cursorPointer from '@/public/cursorPointer.svg'
+import cursorGrab from '@/public/cursorGrab.svg'
+import cursorNext from '@/public/cursorNext.svg'
+import cursorPrev from '@/public/cursorPrev.svg'
 
 
-import cursorWorking from './cursorWorking.svg'
-import cursorText from './cursorText.svg'
+import cursorWorking from '/cursorWorking.svg'
+import cursorText from '/cursorText.svg'
 import React, {createContext, FunctionComponent, PropsWithChildren, useMemo, useState} from 'react';
 import {useLocalStorage} from 'usehooks-ts';
 import router, {useRouter} from "next/router";
