@@ -1,5 +1,4 @@
 'use client'
-// import '../styles/globals.scss'
 import React, {FunctionComponent, PropsWithChildren, useState} from 'react';
 import Head from "next/head";
 import CustomStylesContext from '../components/CustomStyles';
