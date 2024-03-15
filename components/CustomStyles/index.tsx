@@ -89,7 +89,7 @@ const CustomStylesContext: FunctionComponent<PropsWithChildren> = ({children}) =
                              style={{transform: `translate(${x - (cursorSize) / 2}px, ${y - (cursorSize) / 2}px)`}}
                         >
                             <Image
-                                src={cursorType}
+                                src={cursorType as string}
                                 alt={'cursor image'}
                                 width={cursorSize}
                                 height={cursorSize}
