@@ -1,9 +1,10 @@
 'use client'
 import styles from './GalleryBlock.module.scss'
-import React, {useState, FunctionComponent, useContext} from "react";
+import React, {useState, FunctionComponent, useContext, useEffect} from "react";
 
 import BlockContent from '@/utils/sanity/BlockContent';
 import {CursorContext, CursorSVG} from '@/components/CustomStyles';
+import {usePathname} from 'next/navigation';
 
 interface GalleryProps {
   readonly images: any[]
@@ -12,6 +13,11 @@ interface GalleryProps {
 const Gallery: FunctionComponent<GalleryProps> = ({images}) => {
 
     const [index, setIndex] = useState<number>(0)
+    const pathname = usePathname()
+
+    useEffect(() => {
+        setIndex(0)
+    }, [pathname]);
 
     const {setCursorType} = useContext(CursorContext);
 

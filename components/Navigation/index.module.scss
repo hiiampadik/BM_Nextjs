@@ -82,8 +82,21 @@
 
 .languageContainerProject{
   right: calc(50vw + $padding * 2);
+  animation-duration: 0.7s;
+  animation-fill-mode: forwards;
+  animation-timing-function: ease-in-out;
+  animation-name: appear;
   @media only screen and (max-width: $breakpoint-largetablet-max) {
     right: $padding * 2;
+  }
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
   }
 }
 
