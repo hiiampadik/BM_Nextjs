@@ -1,7 +1,7 @@
 'use client'
 import {useEffect, useState} from 'react';
-import client from '@/client';
-import {Project} from '@/components/Projects/Project';
+import client from '../client';
+import {Project} from '../components/Projects/Project';
 
 export const useFetchProjects = () => {
     const [data, setData] = useState<Project[] | null>(null);

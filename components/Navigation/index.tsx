@@ -4,9 +4,9 @@ import styles from './index.module.scss';
 import Link from 'next/link';
 import {useRouter} from 'next/router';
 import {useParams, usePathname} from 'next/navigation';
-import {classNames} from '@/utils/classNames';
-import {Project as ProjectType} from '@/components/Projects/Project';
-import {useFetchProject, useFetchProjects} from '@/utils/useSanityData';
+import {classNames} from '../../utils/classNames';
+import {Project as ProjectType} from '../../components/Projects/Project';
+import {useFetchProject, useFetchProjects} from '../../utils/useSanityData';
 import Image from 'next/image'
 
 

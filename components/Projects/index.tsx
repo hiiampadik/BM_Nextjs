@@ -2,12 +2,12 @@
 import React, {FunctionComponent, useContext, useMemo} from 'react';
 import styles from './index.module.scss'
 import Link from 'next/link';
-import Figure from '@/utils/sanity/Figure';
-import {CursorContext, CursorSVG} from '@/components/CustomStyles';
+import Figure from '../../utils/sanity/Figure';
+import {CursorContext, CursorSVG} from '../CustomStyles';
 import {useRouter} from 'next/router';
-import Tag from '@/components/Filter/Tag';
+import Tag from '../../components/Filter/Tag';
 import {useSearchParams} from 'next/navigation';
-import {Project} from '@/components/Projects/Project';
+import {Project} from './Project';
 
 interface ProjectsProps {
     readonly projects: Project[];
@@ -25,8 +25,9 @@ const Projects: FunctionComponent<ProjectsProps> = ({projects}) => {
             return projects
         }
         let filteredProjects = [];
-        for (let project of projects){
+        for (const project of projects){
             if (project.myTags.some(tag => tag.value === filter)){
+                // @ts-ignore
                 filteredProjects.push(project)
             }
         }

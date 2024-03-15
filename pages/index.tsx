@@ -1,8 +1,8 @@
-import Projects from '@/components/Projects';
+import Projects from '../components/Projects';
 import styles from './page.module.scss';
-import Layout from '@/components/Layout';
-import Filter from '@/components/Filter';
-import { useFetchProjects} from '@/utils/useSanityData';
+import Layout from '../components/Layout';
+import Filter from '../components/Filter';
+import { useFetchProjects} from '../utils/useSanityData';
 export default function Home() {
     const {data: projects} = useFetchProjects()
 

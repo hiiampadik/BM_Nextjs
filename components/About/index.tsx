@@ -3,10 +3,10 @@ import {usePathname} from 'next/navigation';
 'useClient'
 import React, {FunctionComponent, useState} from 'react';
 import styles from './index.module.scss';
-import {MarqueeContact, MarqueeName} from '@/components/About/Marquee';
-import {classNames} from '@/utils/classNames';
+import {MarqueeContact, MarqueeName} from './Marquee';
+import {classNames} from '../../utils/classNames';
 import {useRouter} from 'next/router';
-import BlockContent from '@/utils/sanity/BlockContent';
+import BlockContent from '../../utils/sanity/BlockContent';
 
 
 interface AboutProps {

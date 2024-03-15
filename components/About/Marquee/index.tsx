@@ -2,7 +2,7 @@ import React, {FunctionComponent, useContext} from 'react';
 import Marquee from "react-fast-marquee";
 import styles from './index.module.scss';
 import Link from 'next/link';
-import {CursorContext, CursorSVG, CursorText} from '@/components/CustomStyles';
+import {CursorContext, CursorSVG, CursorText} from '../../CustomStyles';
 import Image from 'next/image';
 
 

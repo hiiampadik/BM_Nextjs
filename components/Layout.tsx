@@ -2,11 +2,11 @@
 import '../styles/globals.scss'
 import React, {FunctionComponent, PropsWithChildren, useState} from 'react';
 import Head from "next/head";
-import CustomStylesContext from '@/components/CustomStyles';
-import Navigation from '@/components/Navigation';
-import About from '@/components/About';
-import {useFetchAbout} from '@/utils/useSanityData';
-import Loading from '@/components/Loading';
+import CustomStylesContext from '../components/CustomStyles';
+import Navigation from '../components/Navigation';
+import About from '../components/About';
+import {useFetchAbout} from '../utils/useSanityData';
+import Loading from '../components/Loading';
 
 interface LayoutProps {
     readonly title?: string

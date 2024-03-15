@@ -1,8 +1,8 @@
 'use client'
 import React, {FunctionComponent, useMemo, useState} from 'react';
 import styles from './index.module.scss';
-import Tag from '@/components/Filter/Tag';
-import {Project} from '@/components/Projects/Project';
+import Tag from '../../components/Filter/Tag';
+import {Project} from '../Projects/Project';
 import {useSearchParams} from 'next/navigation';
 
 interface FilterProps {

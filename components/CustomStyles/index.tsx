@@ -1,14 +1,10 @@
 'use client'
-import useMousePosition from '@/components/CustomStyles/useMousePosition';
+import useMousePosition from '../../components/CustomStyles/useMousePosition';
 import Image from 'next/image'
 import styles from './index.module.scss'
 
 import React, {createContext, FunctionComponent, PropsWithChildren, useMemo, useState} from 'react';
 import {useLocalStorage} from 'usehooks-ts';
-import router, {useRouter} from "next/router";
-import cs from '@/components/Languages/cs';
-import en from '@/components/Languages/en';
-
 
 export enum CursorSVGurl {
     EYES = '/cursorEyes.svg',

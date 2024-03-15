@@ -4,14 +4,13 @@ import Link from "next/link";
 import Layout from "../../components/Layout";
 import React, {useEffect, useState} from "react";
 import ReactPlayer from 'react-player'
-import cs from '@/components/Languages/cs';
-import en from '@/components/Languages/en';
-import BlockContent from '@/utils/sanity/BlockContent';
-import {useFetchProject, useFetchProjects} from '@/utils/useSanityData';
+import cs from '../../components/Languages/cs';
+import en from '../../components/Languages/en';
+import BlockContent from '../../utils/sanity/BlockContent';
+import {useFetchProject, useFetchProjects} from '../../utils/useSanityData';
 import { useParams } from 'next/navigation'
-import Tag from '@/components/Filter/Tag';
-import Gallery from '@/utils/sanity/Gallery';
-import {Project as ProjectType} from '@/components/Projects/Project';
+import Tag from '../../components/Filter/Tag';
+import Gallery from '../../utils/sanity/Gallery';
 
 export default function Project() {
   const params = useParams()

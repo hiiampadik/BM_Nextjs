@@ -2,7 +2,7 @@
 import React, {FunctionComponent, useContext, useState} from 'react';
 import styles from './index.module.scss';
 import Link from 'next/link';
-import {CursorContext, CursorSVG} from '@/components/CustomStyles';
+import {CursorContext, CursorSVG} from '../CustomStyles';
 import Slider from 'rc-slider';
 import 'rc-slider/assets/index.css';
 

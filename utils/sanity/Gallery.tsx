@@ -2,8 +2,8 @@
 import styles from './GalleryBlock.module.scss'
 import React, {useState, FunctionComponent, useContext, useEffect} from "react";
 
-import BlockContent from '@/utils/sanity/BlockContent';
-import {CursorContext, CursorSVG} from '@/components/CustomStyles';
+import BlockContent from '../../utils/sanity/BlockContent';
+import {CursorContext, CursorSVG} from '../../components/CustomStyles';
 import {usePathname} from 'next/navigation';
 
 interface GalleryProps {
