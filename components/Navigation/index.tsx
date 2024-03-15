@@ -10,9 +10,10 @@ import {useFetchProject, useFetchProjects} from '@/utils/useSanityData';
 
 interface NavigationProps {
     readonly handleShowAbout: () => void;
+    readonly showAbout: boolean;
 }
 
-const Navigation: FunctionComponent<NavigationProps> = ({handleShowAbout}) => {
+const Navigation: FunctionComponent<NavigationProps> = ({handleShowAbout, showAbout}) => {
     const router = useRouter();
     const pathname = usePathname()
     const params = useParams()
@@ -52,7 +53,7 @@ const Navigation: FunctionComponent<NavigationProps> = ({handleShowAbout}) => {
                    </Link>
                    {/*todo disable body scroll*/}
                    <button onClick={() => handleShowAbout()} className={styles.aboutButton}>
-                       Info
+                       {showAbout ? 'X' : 'Info'}
                    </button>
                </>
                :
@@ -67,7 +68,7 @@ const Navigation: FunctionComponent<NavigationProps> = ({handleShowAbout}) => {
            <Link
                href={router.asPath}
                locale={languageButton == "EN" ? "en" : "cs"}
-               className={classNames([styles.languageContainer, pathname !==  null && pathname !== '/' && styles.languageContainerProject])}
+               className={classNames([styles.languageContainer, pathname !== '/' && styles.languageContainerProject])}
            >
                {languageButton}
            </Link>
