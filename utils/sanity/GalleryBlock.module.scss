@@ -10,6 +10,12 @@
     object-position: left top;
     max-height: calc(100vh - $padding * 2);
   }
+  @media only screen and (max-width: $breakpoint-largetablet-max) {
+    height: 80dvh;
+    img{
+      max-height: calc(80vh - $padding * 2);
+    }
+  }
 }
 
 .prevButton{

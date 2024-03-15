@@ -68,6 +68,9 @@
     position: fixed;
     z-index: 10;
   }
+  @media only screen and (max-width: $breakpoint-largetablet-max) {
+    padding-bottom: 5vh;
+  }
 
   .projectTitleContainer{
     margin-top: 100px;
@@ -166,6 +169,10 @@
     height: 100dvh;
     position: fixed;
     z-index: 10;
+  }
+
+  @media only screen and (max-width: $breakpoint-largetablet-max) {
+    height: 80dvh;
   }
 
   animation-duration: 0.7s;

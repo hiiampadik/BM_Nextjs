@@ -3,13 +3,6 @@
 .projectsContainer{
   flex: 1 0 auto;
   padding: $padding;
-  //padding-top: $padding * 8;
-
-  //margin: $padding ;
-  //margin-top: 0;
-  //border-radius: $radius;
-
-  //border-left: 1px black solid;
 
   position: relative;
   animation-duration: 0.6s;
@@ -44,7 +37,6 @@
       bottom: -$padding;
       left: 0;
       right: 0;
-      //border-bottom: 1px black solid;
     }
   }
 
