@@ -2,10 +2,11 @@
 
 .aboutContainer{
   position: fixed;
-
   z-index: 10;
   background-color: white;
   overflow: hidden;
+  display: flex;
+  flex-direction: column;
 
   animation-duration: 0.7s;
   animation-fill-mode: forwards;
@@ -16,6 +17,7 @@
     top: 0;
     width: 50vw;
     height: 100dvh;
+    justify-content: flex-end;
 
     animation-name: appearOpacity;
     border-right: 1px black solid;
@@ -28,6 +30,7 @@
     bottom: $padding * 3;
     right: $padding * 3;
     top: $padding * 8;
+    overflow: scroll;
 
     &:not(.showContainer) {
       display: none;
@@ -37,10 +40,6 @@
   @media (hover: none) {
     border-bottom-right-radius: 20px;
   }
-
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-end;
 }
 
 @keyframes appearOpacity {

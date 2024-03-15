@@ -4,15 +4,20 @@ import styles from './index.module.scss';
 import Tag from '../../components/Filter/Tag';
 import {Project} from '../Projects/Project';
 import {useSearchParams} from 'next/navigation';
+import {useRouter} from 'next/router';
+import cs from '@/components/Languages/cs';
+import en from '@/components/Languages/en';
 
 interface FilterProps {
     readonly projects: Project[];
 }
 
 const Filter: FunctionComponent<FilterProps> = ({projects}) => {
-
     const searchParams = useSearchParams()
     const filter = searchParams?.get('filter')
+
+    const router = useRouter();
+    const t = router.locale === "cs" ? cs : en;
 
     const categories = useMemo(() => {
         let tags = [];
@@ -27,14 +32,31 @@ const Filter: FunctionComponent<FilterProps> = ({projects}) => {
             tagCount[tag] = (tagCount[tag] || 0) + 1;
         });
 
-        const result = Object.keys(tagCount).map((str) => ({
+        let result = Object.keys(tagCount).map((str) => ({
             value: str,
             count: tagCount[str],
         }));
 
-        return result.filter(obj => !obj.value.startsWith('w/'));
+        const collabLength = result.filter(obj => obj.value.startsWith('w/')).length;
+        result = result.filter(obj => !obj.value.startsWith('w/'));
 
+        if (collabLength > 0){
+            result.push({value: 'Collaborations', count: collabLength})
+        }
+
+        return result
     }, [projects])
+
+
+    const getValue = (value: string) => {
+        // @ts-ignore
+        let result = t[value.replace(/[^a-zA-Z0-9]+/g, "")];
+        if (result !== undefined) {
+            return result;
+        }
+        return ''
+    };
+
 
     return (
         <div className={styles.filterContainer}>
@@ -42,13 +64,13 @@ const Filter: FunctionComponent<FilterProps> = ({projects}) => {
                 <>
                     {filter === category.value ?
                             <Tag key={category.value}
-                                 value={category.value}
+                                 value={getValue(category.value)}
                                  close={true}
                                  href={{ pathname: '/'}}
                             />
                         :
                             <Tag key={category.value}
-                                 value={category.value}
+                                 value={getValue(category.value)}
                                  count={category.count}
                                  href={{ pathname: '/', query: { filter: category.value } }}
                             />

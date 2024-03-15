@@ -26,10 +26,16 @@ const Projects: FunctionComponent<ProjectsProps> = ({projects}) => {
         }
         let filteredProjects = [];
         for (const project of projects){
-            if (project.myTags.some(tag => tag.value === filter)){
-                // @ts-ignore
-                filteredProjects.push(project)
+            if (filter === 'Collaborations'){
+                if (project.myTags.some(tag => tag.value.startsWith('w/'))){
+                    filteredProjects.push(project)
+                }
+            } else {
+                if (project.myTags.some(tag => tag.value === filter)){
+                    filteredProjects.push(project)
+                }
             }
+
         }
         return filteredProjects
 
@@ -67,7 +73,12 @@ const Projects: FunctionComponent<ProjectsProps> = ({projects}) => {
                                 return (
                                     <Tag key={tag.value}
                                          value={tag.value}
-                                         href={{ pathname: '/', query: { filter: tag.value } }}
+                                         href={{ pathname: '/', query: { filter:
+                                                     tag.value.startsWith('w/') ?
+                                                         'Collaborations'
+                                                         :
+                                                         tag.value
+                                             } }}
                                     />
                                 );
                             })}

@@ -55,7 +55,12 @@ export default function Project() {
                 return (
                     <Tag key={tag.value}
                          value={tag.value}
-                         href={{ pathname: '/', query: { filter: tag.value } }}
+                         href={{ pathname: '/', query: { filter:
+                                 tag.value.startsWith('w/') ?
+                                     'Collaborations'
+                                     :
+                                     tag.value
+                           } }}
                     />
                 );
               })}

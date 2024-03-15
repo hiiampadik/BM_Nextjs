@@ -19,6 +19,7 @@ export default {
      Webdesign: "Webdesign",
      Frontend: "Front-end",
      Concept: 'Concept',
+     Collaborations: 'Collaborations',
 
      Client: "Client",
      Photographer: "Photographer",
