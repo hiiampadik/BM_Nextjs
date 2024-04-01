@@ -37,8 +37,13 @@ const Filter: FunctionComponent<FilterProps> = ({projects}) => {
             count: tagCount[str],
         }));
 
-        const collabLength = result.filter(obj => obj.value.startsWith('w/')).length;
-        result = result.filter(obj => !obj.value.startsWith('w/'));
+        const collabLength = result.reduce(
+            (accumulator, currentValue) => {
+                return currentValue.value.startsWith('w/') ? accumulator += currentValue.count : accumulator
+            },
+            0,
+        );
+
 
         if (collabLength > 0){
             result.push({value: 'Collaborations', count: collabLength})
