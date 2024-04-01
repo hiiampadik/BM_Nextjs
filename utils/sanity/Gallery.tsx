@@ -22,7 +22,7 @@ const Gallery: FunctionComponent<GalleryProps> = ({images}) => {
     const {setCursorType} = useContext(CursorContext);
 
     return (
-        <div className={styles.galleryContainer}>
+        <>
             <button className={styles.prevButton}
                     onMouseEnter={() => setCursorType(CursorSVG.PREV)}
                     onMouseLeave={() => setCursorType(undefined)}
@@ -35,7 +35,7 @@ const Gallery: FunctionComponent<GalleryProps> = ({images}) => {
             />
             <div className={styles.pagination}>{index + 1}{'/'}{images.length}</div>
             <BlockContent blocks={images[index]} key={index} noLanguage />
-        </div>
+        </>
 )}
 
 export default Gallery

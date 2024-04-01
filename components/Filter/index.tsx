@@ -66,21 +66,19 @@ const Filter: FunctionComponent<FilterProps> = ({projects}) => {
     return (
         <div className={styles.filterContainer}>
             {categories?.map((category) => (
-                <>
+                <React.Fragment key={category.value}>
                     {filter === category.value ?
-                            <Tag key={category.value}
-                                 value={getValue(category.value)}
+                            <Tag value={getValue(category.value)}
                                  close={true}
                                  href={{ pathname: '/'}}
                             />
                         :
-                            <Tag key={category.value}
-                                 value={getValue(category.value)}
+                            <Tag value={getValue(category.value)}
                                  count={category.count}
                                  href={{ pathname: '/', query: { filter: category.value } }}
                             />
                     }
-                </>
+                </React.Fragment>
             ))}
         </div>
     );

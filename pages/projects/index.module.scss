@@ -142,6 +142,73 @@
   }
 }
 
+.projectGalleryTabs{
+  margin: 0 $padding;
+  display: flex;
+  align-items: stretch;
+  height: 40px;
+
+  button {
+    width: 50%;
+    cursor: pointer;
+    border: none;
+    background: none;
+    color: white;
+    padding: $padding 0;
+    position: relative;
+    font-family: ibm-plex-mono, monospace;
+    font-size: 14px;
+    text-align: center;
+
+
+     &:not(.selected){
+       border-bottom: 1px white solid;
+     }
+  }
+}
+
+.galleryContainer{
+  margin: $padding;
+  position: relative;
+  overflow: hidden;
+
+  img{
+    object-fit: contain;
+    @media (hover: none) {
+      object-position: center top;
+    }
+    @media (hover: hover) {
+      object-position: left top;
+    }
+  }
+
+  &.hasVideo{
+    height: calc(100vh - 40px);
+    img{
+      max-height: calc(100vh - $padding * 2 - 40px);
+    }
+    @media only screen and (max-width: $breakpoint-largetablet-max) {
+      height: calc(80vh - 40px);
+      img{
+        max-height: calc(80vh - $padding * 2 - 40px);
+      }
+    }
+  }
+  &:not(.hasVideo){
+    height: 100vh;
+    img{
+      max-height: calc(100vh - $padding * 2);
+    }
+    @media only screen and (max-width: $breakpoint-largetablet-max) {
+      height: 80dvh;
+      img{
+        max-height: calc(80vh - $padding * 2);
+      }
+    }
+  }
+}
+
+
 .projectVideos{
   margin-bottom: 4px !important;
 }

@@ -11,12 +11,20 @@ import {useFetchProject, useFetchProjects} from '../../utils/useSanityData';
 import { useParams } from 'next/navigation'
 import Tag from '../../components/Filter/Tag';
 import Gallery from '../../utils/sanity/Gallery';
+import { classNames } from "@/utils/classNames";
 
 export default function Project() {
   const params = useParams()
 
   const {data: projects} = useFetchProjects()
   const {data: project} = useFetchProject(params?.slug as string)
+
+  const [showVideo, setShowVideo] = useState(false);
+  const [hasVideo, setHasVideo] = useState(project?.videos !== undefined && project.videos.length > 0)
+
+  useEffect(() => {
+    setHasVideo(project?.videos !== undefined && project.videos.length > 0)
+  }, [project]);
 
   const router = useRouter();
   const t = router.locale === "cs" ? cs : en;
@@ -79,28 +87,45 @@ export default function Project() {
               <BlockContent blocks={project.text} />
             </div>
 
+          </div>
+          <div className={styles.projectGallery}>
+            {hasVideo &&
+                <div className={styles.projectGalleryTabs}>
+                  <button className={classNames([styles.images, showVideo && styles.selected])}
+                          onClick={() => setShowVideo(e => !e)}
+                  >
+                    Images ({project.galleryArray?.length})
+                  </button>
+                  <button className={classNames([styles.videos, !showVideo && styles.selected])}
+                          onClick={() => setShowVideo(e => !e)}
+                  >
+                    Video ({project.videos.length})
+                  </button>
+                </div>
 
-            {/*todo */}
-            <div className={styles.projectVideos}>
-              {project.videos !== undefined && project.videos.length > 0 &&
+            }
+
+            <div className={classNames([styles.galleryContainer, hasVideo && styles.hasVideo])}>
+              {showVideo ?
+                  <div className={styles.projectVideos}>
+                    {hasVideo &&
+                        <>
+                          {project.videos.map((url: any) => {
+                            return (
+                                <ReactPlayer key={url} url={url} controls={true}/>
+                            )
+                          } )}
+                        </>
+                    }
+                  </div>
+                  :
                   <>
-                    {project.videos.map((url: any) => {
-                      return (
-                          <ReactPlayer key={url} url={url} controls={true}/>
-                      )
-                    } )}
+                    {project.galleryArray !== undefined &&
+                        <Gallery images={project.galleryArray} />
+                    }
                   </>
               }
             </div>
-
-          </div>
-          <div className={styles.projectGallery}>
-
-            {project.galleryArray ?
-                <Gallery images={project.galleryArray} />
-                :
-                <BlockContent blocks={project.gallery} noLanguage={true} />
-            }
           </div>
         </div>
       </Layout>
