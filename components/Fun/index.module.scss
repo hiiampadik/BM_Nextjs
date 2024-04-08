@@ -41,7 +41,7 @@
   gap: 12px;
   align-items: center;
   .funLogo{
-    background: url(../../public/logoWhite.svg) no-repeat center center;
+    background: url('../../public/logoWhite.svg') no-repeat center center;
     background-size: contain;
     width: 36px;
     height: 36px;
@@ -65,7 +65,7 @@
     color: white;
 
     .noFunLogo{
-      background: url(../../public/noFun.svg) no-repeat center center;
+      background: url('../../public/noFun.svg') no-repeat center center;
       background-size: contain;
       width: 2rem;
       height: 2rem;
