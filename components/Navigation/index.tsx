@@ -54,7 +54,6 @@ const Navigation: FunctionComponent<NavigationProps> = ({handleShowAbout, handle
                    </button>
 
                    <Link href="/"
-
                          className={styles.name}
                          onClick={handleNameClick}
                    >

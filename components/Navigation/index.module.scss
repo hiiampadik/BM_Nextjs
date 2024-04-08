@@ -15,23 +15,9 @@
     align-items: center;
     border-top: none;
     border-bottom: 1px black solid;
-
-
-    animation-duration: 0.7s;
-    animation-fill-mode: forwards;
-    animation-timing-function: ease-in-out;
-    animation-name: appearTop;
   }
 }
 
-@keyframes appearTop {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
-}
 
 .name{
   align-items: center;
@@ -41,9 +27,24 @@
     position: fixed;
     top: $padding * 2;
     left: $padding * 2;
-    font-size: 38px;
-    line-height: 1;
+    font-size: 1em;
+    line-height: $radius3 * 2;
     z-index: 100;
+
+    color: black;
+    border-radius: $radius3;
+    height: $radius3 * 2;
+    padding: 0 15px 0 15px;
+    text-align: center;
+    background-color: white;
+    border: 1px black solid;
+    transition: 0.3s ease;
+
+    @media (hover: hover) {
+      &:hover {
+        border-radius: 3px;
+      }
+    }
   }
 
   @media only screen and (max-width: $breakpoint-largetablet-max) {
@@ -127,24 +128,10 @@
   top: $padding * 2;
   z-index: 100;
   right: calc(50vw + $padding * 2);
-  animation-duration: 0.7s;
-  animation-fill-mode: forwards;
-  animation-timing-function: ease-in-out;
-  animation-name: appear;
   @media only screen and (max-width: $breakpoint-largetablet-max) {
     right: $padding * 2;
   }
 }
-
-@keyframes appear {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
-}
-
 
 .back{
   position: fixed;

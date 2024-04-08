@@ -7,11 +7,6 @@
   row-gap: 3px;
   flex-wrap: wrap;
 
-  animation-duration: 0.7s;
-  animation-fill-mode: forwards;
-  animation-timing-function: ease-in-out;
-  animation-name: appear;
-
   transition: 0.3s;
 
   @media only screen and (max-width: $breakpoint-largetablet-max) {
@@ -19,16 +14,6 @@
     max-width: 500px;
     justify-content: center;
     margin: 100px auto 30px auto;
-  }
-}
-
-
-@keyframes appear {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
   }
 }
 

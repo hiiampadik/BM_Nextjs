@@ -10,10 +10,13 @@ export default function Home() {
     return (
         <Layout loading={projects === null}>
             {projects &&
-                <div className={styles.rightContainer}>
-                    <Filter projects={projects}/>
-                    <Projects projects={projects} />
-                </div>
+                <>
+                    <div className={styles.rightContainerBg}/>
+                    <div className={styles.rightContainer}>
+                        <Filter projects={projects}/>
+                        <Projects projects={projects} />
+                    </div>
+                </>
             }
         </Layout>
     );
