@@ -17,7 +17,6 @@ interface AboutProps {
 }
 
 const About: FunctionComponent<AboutProps> = ({data, showAboutContainer}) => {
-    const router = useRouter();
     const pathname = usePathname()
 
     const [clients, setClients] = useState(false)

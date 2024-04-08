@@ -20,10 +20,10 @@ export default function Project() {
   const {data: project} = useFetchProject(params?.slug as string)
 
   const [showVideo, setShowVideo] = useState(false);
-  const [hasVideo, setHasVideo] = useState(project?.videos !== undefined && project.videos.length > 0)
+  const [hasVideo, setHasVideo] = useState(project?.videos?.length > 0)
 
   useEffect(() => {
-    setHasVideo(project?.videos !== undefined && project.videos.length > 0)
+    setHasVideo(project?.videos?.length > 0)
   }, [project]);
 
   const router = useRouter();
@@ -99,7 +99,7 @@ export default function Project() {
                   <button className={classNames([styles.videos, !showVideo && styles.selected])}
                           onClick={() => setShowVideo(e => !e)}
                   >
-                    Video ({project.videos.length})
+                    Video ({project?.videos?.length})
                   </button>
                 </div>
 

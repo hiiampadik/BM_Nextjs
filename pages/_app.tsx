@@ -2,17 +2,18 @@ import "../styles/globals.scss";
 
 import React, {FunctionComponent, useEffect} from "react";
 import Script from "next/script";
-import { useRouter } from "next/router";
+import {NextRouter} from "next/router";
 
 import * as gtag from "../lib/gtag";
+import {AnimatePresence} from 'framer-motion';
 
 interface AppProps {
     readonly Component: any;
+    readonly router: NextRouter
 }
 
-const MyApp: FunctionComponent<AppProps> = ({ Component, ...pageProps}) => {
+const MyApp: FunctionComponent<AppProps> = ({ Component, router, ...pageProps}) => {
 
-  const router = useRouter();
   useEffect(() => {
     const handleRouteChange = (url: string) => {
       gtag.pageview(url);
@@ -40,7 +41,9 @@ const MyApp: FunctionComponent<AppProps> = ({ Component, ...pageProps}) => {
               });
           `}
       </Script>
-      <Component {...pageProps} />
+        <AnimatePresence>
+            <Component key={router.route} {...pageProps} />
+        </AnimatePresence>
     </>
   );
 }
