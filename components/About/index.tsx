@@ -54,7 +54,7 @@ const About: FunctionComponent<AboutProps> = ({data, showAboutContainer}) => {
             <MarqueeContact />
             <MarqueeName />
 
-            {/*<Fun />*/}
+            <Fun />
 
         </div>
     );

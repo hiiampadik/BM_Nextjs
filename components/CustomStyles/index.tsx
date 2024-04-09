@@ -14,6 +14,7 @@ export enum CursorSVGurl {
     PREV = '/cursorPrev.svg',
 }
 
+
 export enum CursorSVG {
     EYES = 'EYES',
     POINTER = 'POINTER',
@@ -74,6 +75,23 @@ const CustomStylesContext: FunctionComponent<PropsWithChildren> = ({children}) =
         // }
     }
 
+    const getSrc = (e: CursorSVG | CursorText) => {
+        switch (e){
+            case CursorSVG.EYES:
+                return '/cursorEyes.svg';
+            case CursorSVG.POINTER:
+                return '/cursorPointer.svg';
+            case CursorSVG.GRAB:
+                return '/cursorGrab.svg';
+            case CursorSVG.NEXT:
+                return '/cursorNext.svg';
+            case CursorSVG.PREV:
+                return '/cursorPrev.svg';
+            default:
+                return '';
+        }
+    }
+
 
     return (
         <CursorContext.Provider value={value} >
@@ -85,12 +103,12 @@ const CustomStylesContext: FunctionComponent<PropsWithChildren> = ({children}) =
                         <div className={styles.cursorContainer}
                              style={{transform: `translate(${x - (cursorSize) / 2}px, ${y - (cursorSize) / 2}px)`}}
                         >
-                            {/*<Image*/}
-                            {/*    src={CursorSVGurl[cursorType as string] as string}*/}
-                            {/*    alt={'cursor image'}*/}
-                            {/*    width={cursorSize}*/}
-                            {/*    height={cursorSize}*/}
-                            {/*/>*/}
+                            <Image
+                                src={getSrc(cursorType)}
+                                alt={'cursor image'}
+                                width={cursorSize}
+                                height={cursorSize}
+                            />
                         </div>
                     :
                         <div className={styles.cursorTextContainer}
