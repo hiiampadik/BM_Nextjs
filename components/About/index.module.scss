@@ -80,7 +80,6 @@
 
 .aboutContainer{
   position: fixed;
-  z-index: 10;
   background-color: white;
   //overflow: hidden;
   display: flex;
@@ -92,6 +91,7 @@
     width: 50vw;
     height: 100dvh;
     justify-content: flex-end;
+    z-index: 10;
 
     &::before{
       right: -1px;
@@ -114,6 +114,7 @@
     right: $padding * 3;
     top: $padding * 8;
     overflow: scroll;
+    z-index: 200;
 
     &:not(.showContainer) {
       display: none;
@@ -136,7 +137,7 @@
   padding: 0 $padding *2;
   text-align: center;
   @media only screen and (max-width: $breakpoint-largetablet-max) {
-    padding: 0 $padding * 3;
+    padding: $padding * 3 $padding * 3 0;
     text-align: left;
   }
   h1 {
