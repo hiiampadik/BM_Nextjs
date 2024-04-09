@@ -1,7 +1,7 @@
 @import '../../styles/variables';
 
 
-.navigationContaienr{
+.navigationContainer{
   @media only screen and (max-width: $breakpoint-largetablet-max) {
     top: 0;
     left: -1px;
@@ -20,38 +20,19 @@
 
 
 .name{
-  align-items: center;
-  transition: 0.3s ease;
-
   @media only screen and (min-width: $breakpoint-smallscreen-min) {
-    position: fixed;
-    top: $padding * 2;
-    left: $padding * 2;
-    font-size: 1em;
-    line-height: $radius3 * 2;
-    z-index: 100;
-
-    color: black;
-    border-radius: $radius3;
-    border: 1px black solid;
-    height: $radius3 * 2;
-    padding: 0 15px 0 15px;
-    text-align: center;
-    transition: 0.3s ease;
-
-    @media (hover: hover) {
-      &:hover {
-        border-radius: 3px;
-      }
-    }
+    display: none;
   }
 
   @media only screen and (max-width: $breakpoint-largetablet-max) {
-    font-size: 1rem;
+    align-items: center;
+    transition: 0.3s ease;
+    //font-family: "PP Editorial New", serif;
+
+    //font-size: 1rem;
 
     cursor: pointer;
     display: flex;
-    align-items: center;
     justify-content: center;
     text-align: center;
   }
@@ -131,17 +112,21 @@
   text-align: center;
   transition: 0.3s ease;
 
+  //font-size: 20px;
+  //font-variation-settings: "slnt" 0, "wdth" 80, "wght" 480;
+
+
   @media only screen and (min-width: $breakpoint-smallscreen-min) {
     position: fixed;
     z-index: 100;
-    right: $padding * 2;
-    top: $padding * 2;
-    border-radius: 30px;
+    right: 0;
+    top: 0;
+    border-radius: 0 0 30px 30px;
     height: 60px;
 
     @media (hover: hover) {
       &:hover{
-        border-radius: $radius3;
+        border-radius: 0 0 $radius3 $radius3;
       }
     }
   }
@@ -160,11 +145,13 @@
 
 .languageContainerProject{
   position: fixed;
-  top: $padding * 2;
   z-index: 100;
-  right: calc(50vw + $padding * 2);
+  top: 0;
+  right: calc(50vw + $padding);
+
   @media only screen and (max-width: $breakpoint-largetablet-max) {
     right: $padding * 2;
+    top: $padding;
   }
 }
 

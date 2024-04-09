@@ -19,19 +19,13 @@ interface AboutProps {
 const About: FunctionComponent<AboutProps> = ({data, showAboutContainer}) => {
     const pathname = usePathname()
 
-    const [clients, setClients] = useState(false)
-    const [fun, setFun] = useState(false)
-
     if (pathname === null || pathname !== '/') {
         return <></>
     }
 
     return (
         <div className={classNames([styles.aboutContainer, showAboutContainer && styles.showContainer])}>
-            <div className={styles.aboutFocus}>
-                <BlockContent blocks={data?.focus} />
-            </div>
-
+            <BlockContent blocks={data?.focus} className={styles.aboutFocus} />
 
             <MarqueeContact />
 
@@ -40,46 +34,29 @@ const About: FunctionComponent<AboutProps> = ({data, showAboutContainer}) => {
                     <BlockContent blocks={data?.studies} />
                 </div>
             </div>
-            <div className={styles.aboutTabs}>
-                <div className={classNames([styles.aboutClients])}>
-                    <div className={classNames([styles.inner, clients && styles.expand])}
-                         onMouseEnter={() => setClients(true)}
-                         onMouseLeave={() => setClients(false)}
-                    >
-                        <div className={styles.header}
-                             onClick={() => setClients(e => !e)}
-                        >
-                            <div className={styles.icon}></div>
-                            <h2>Clients</h2>
-                        </div>
-                        <div className={styles.content}>
-                            {data.clients.logos.images.map((image: any, index: number) => {
-                                return (
-                                    <img width={50} key={index} src={image} alt={'logo'}></img>
-                                )
-                            })}
-                        </div>
-
-                    </div>
-                </div>
-                <div className={classNames([styles.aboutFun])}>
-                    <div className={classNames([styles.inner, fun && styles.expand])}
-                         onMouseEnter={() => setFun(true)}
-                         onMouseLeave={() => setFun(false)}
-                    >
-                        <div className={styles.header}
-                             onClick={() => setFun(e => !e)}
-                        >
-                            <div className={styles.icon}></div>
-                            <h2>Fun Zone</h2>
-                        </div>
-                        <Fun />
-                    </div>
-                </div>
-            </div>
 
             <MarqueeName />
 
+            {/*<div className={styles.aboutTabs}>*/}
+            {/*    <div className={classNames([styles.aboutClients])}>*/}
+            {/*        */}
+            {/*            <div*/}
+            {/*            >*/}
+            {/*                <div className={styles.icon}></div>*/}
+            {/*                <h2>Clients</h2>*/}
+            {/*            </div>*/}
+            {/*            <div className={styles.content}>*/}
+            {/*                {data.clients.logos.images.map((image: any, index: number) => {*/}
+            {/*                    return (*/}
+            {/*                        <img width={50} key={index} src={image} alt={'logo'}></img>*/}
+            {/*                    )*/}
+            {/*                })}*/}
+            {/*            </div>*/}
+            {/*        */}
+            {/*    </div>*/}
+            {/*</div>*/}
+
+            {/*<Fun />*/}
 
         </div>
     );

@@ -51,19 +51,77 @@
 
 
 .aboutFocus{
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  column-gap: 6px;
+  row-gap: 3px;
+
+  @media only screen and (max-width: $breakpoint-largetablet-max) {
+    justify-content: flex-start;
+  }
+
+
+  h1 {
+    flex-basis: 100%;
+
+    @media only screen and (max-width: $breakpoint-largetablet-max) {
+      display: none;
+    }
+  }
+  h1, p {
+    font-size: 26px;
+    line-height: 26px;
+    word-break: break-word;
+    text-align: center;
+
+    @media only screen and (max-width: $breakpoint-largetablet-max) {
+      text-align: left;
+    }
+  }
+
+  p {
+    padding-left: 30px;
+    position: relative;
+  }
+
+  p:before{
+    content: '';
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 22px;
+    height: 22px;
+    background-color: black;
+    border-radius: 50%;
+  }
+
+  a {
+    text-decoration: underline;
+    white-space: nowrap;
+  }
+
+  @media (hover: hover) {
+    a:hover{
+      text-decoration: none;
+    }
+  }
+
+
   @media only screen and (min-width: $breakpoint-smallscreen-min) {
     position: absolute;
-    left: 50%;
+    //left: 50%;
+    left: $padding * 2;
     right: $padding;
-    top: $padding * 8;
+    top: $padding * 4;
     z-index: 100;
   }
   @media only screen and (max-width: $breakpoint-largetablet-max) {
     padding: $padding * 3;
   }
 
-  font-family: ibm-plex-mono, monospace;
-  font-size: 14px;
+  //font-family: ibm-plex-mono, monospace;
+  //font-size: 14px;
 }
 
 
@@ -83,6 +141,8 @@
 
   .header{
     font-family: ibm-plex-mono, monospace;
+    font-variation-settings: "slnt" 0, "wdth" 95, "wght" 500;
+
     font-size: 14px;
     cursor: pointer;
     padding: $padding 0;
@@ -90,93 +150,18 @@
   }
 
   h1{
-    font-size: 14px;
+    //font-size: 14px;
     //font-weight: 700;
   }
   p {
     margin-bottom: 14px;
-    font-family: ibm-plex-mono, monospace;
-    font-size: 14px;
+    //font-size: 14px;
+    // font-family: ibm-plex-mono, monospace;
+
+    //font-variation-settings: "slnt" 0, "wdth" 95, "wght" 500;
   }
 }
 
-.aboutTabs{
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: $padding * 2;
-  padding: $padding *2;
-  padding-bottom: 0;
-
-  display: none;
-}
-
-.aboutClients, .aboutFun {
-  height: 50px;
-  position: relative;
-}
-
-.aboutClients{
-  .expand{
-
-  }
-}
-
-.aboutFun{
-  .expand{
-
-  }
-}
-
-.inner {
-  border-top: 1px black solid;
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 50px;
-  transform: translateY(-50px);
-  background-color: white;
-  transition: .3s;
-  padding-bottom: $padding *2;
-
-  &.expand{
-    transform: translateY(-100%);
-    .icon {
-      transform: rotate(180deg);
-    }
-  }
-
-  .header {
-    cursor: pointer;
-    display: flex;
-    gap: 8px;
-    align-items: center;
-    //justify-content: space-between;
-    padding: 4px 0;
-    height: 40px;
-  }
-
-  .content {
-    margin-top: $padding * 2;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 5px;
-
-    img {
-      filter: invert(1);
-    }
-  }
-
-  h2 {
-    font-family: ibm-plex-mono, monospace;
-    font-size: 14px;
-  }
-
-  //.icon {
-  //  height: 25px;
-  //  width: 25px;
-  //  background-size: contain;
-  //  background: url('../../public/iconChevron.svg') no-repeat center center;
-  //}
 
 
-}
+

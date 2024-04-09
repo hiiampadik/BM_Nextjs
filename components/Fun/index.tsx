@@ -28,6 +28,8 @@ const Fun: FunctionComponent = () => {
                 <p>Fun Zone</p>
             </div>
 
+            <div className={styles.devider} />
+
             <div className={styles.funHeader}>
                 <p>Cursor</p>
                 <label className={styles.toggleContainer}
@@ -43,42 +45,27 @@ const Fun: FunctionComponent = () => {
             </div>
 
             {showCustomCursor &&
-                <button className={styles.funCursor}
-                     onClick={handleCursorSize}
-                     onMouseEnter={() => setCursorType(CursorSVG.EYES)}
-                     onMouseLeave={() => setCursorType(undefined)}
-                >
-                    {cursorSize === 100 &&
-                        "Go BIG!"
-                    }
+                <>
+                    {/*<div className={styles.devider} />*/}
+                    <button className={styles.funCursor}
+                         onClick={handleCursorSize}
+                         onMouseEnter={() => setCursorType(CursorSVG.EYES)}
+                         onMouseLeave={() => setCursorType(undefined)}
+                    >
+                        {cursorSize === 100 &&
+                            "Go BIG!"
+                        }
 
-                    {cursorSize === 500 &&
-                        "Go BIGGER!"
-                    }
+                        {cursorSize === 500 &&
+                            "Go BIGGER!"
+                        }
 
-                    {cursorSize === 900 &&
-                        "Go HOME"
-                    }
-                </button>
+                        {cursorSize === 900 &&
+                            "Go HOME"
+                        }
+                    </button>
+                </>
             }
-
-
-            <div className={styles.sliderContainer} onMouseEnter={() => setCursorType(CursorSVG.GRAB)}
-                 onMouseLeave={() => setCursorType(undefined)} >
-                <Slider className={styles.slider} vertical={true}/>
-            </div>
-
-            <div className={styles.noFunContainer}>
-                <Link target={'_blank'}
-                      href="https://www.wikihow.com/Accept-That-You-Have-No-Sense-of-Humor"
-                      className={styles.noFunLink}
-                      onMouseEnter={() => setCursorType(CursorSVG.EYES)}
-                      onMouseLeave={() => setCursorType(undefined)}
-                >
-                    <div className={styles.noFunLogo} />
-                    <p>{`I don't like fun`}</p>
-                </Link>
-            </div>
 
         </div>
     );

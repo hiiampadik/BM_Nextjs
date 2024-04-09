@@ -48,7 +48,7 @@ const Navigation: FunctionComponent<NavigationProps> = ({handleShowAbout, handle
     return (
        <>
            {pathname === '/' ?
-               <div className={styles.navigationContaienr}>
+               <div className={styles.navigationContainer}>
                    <button onClick={() => handleShowAbout()} className={styles.aboutButton}>
                        {showAbout ? 'X' : 'Info'}
                    </button>

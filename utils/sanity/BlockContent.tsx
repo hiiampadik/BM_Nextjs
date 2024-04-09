@@ -53,7 +53,7 @@ const BlockContent: FunctionComponent<BlockContentProps> = (
   }
   
   return (
-    <div>
+    <div className={className}>
       <PortableText value={getValue()} components={components}
       />
     </div>
