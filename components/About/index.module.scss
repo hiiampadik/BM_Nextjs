@@ -77,12 +77,18 @@
 
     @media only screen and (max-width: $breakpoint-largetablet-max) {
       text-align: left;
+      font-size: 1rem;
+      line-height: 1rem;
     }
   }
 
   p {
     padding-left: 30px;
     position: relative;
+
+    @media only screen and (max-width: $breakpoint-largetablet-max) {
+      padding-left: 20px;
+    }
   }
 
   p:before{
@@ -94,6 +100,13 @@
     height: 22px;
     background-color: black;
     border-radius: 50%;
+
+    @media only screen and (max-width: $breakpoint-largetablet-max) {
+      width: 1rem;
+      height: 1rem;
+      top: 0;
+      left: 0;
+    }
   }
 
   a {
@@ -124,13 +137,17 @@
 
 
 .aboutStudies{
-  padding: $padding *2;
+  padding: 0 $padding *2;
   @media only screen and (max-width: $breakpoint-largetablet-max) {
-    padding: $padding * 3;
+    padding: 0 $padding * 3;
   }
   p {
     margin-bottom: 14px;
   }
+}
+
+.aboutContact{
+  padding: $padding 0;
 }
 
 //.aboutClients {

@@ -4,15 +4,13 @@
 .marqueeContactContainer{
   margin-bottom: $padding;
 
-  @media only screen and (max-width: $breakpoint-largetablet-max) {
-    display: none !important;
-  }
+
 
   .marqueeContactInner{
     display: flex;
-    gap: 4px;
+    gap: 6px;
     justify-content: center;
-    width: 665px;
+    //width: 665px;
 
     .fillFirst, .fillLast{
       flex: 1 1 auto;
@@ -21,12 +19,18 @@
 
     .marqueeContactBlock{
       @include blackBoxStyle;
+      padding: 0 25px;
+      user-select: auto !important;
 
-      @media (hover: hover) {
-        &:hover{
-          padding: 0 35px;
-        }
+      @media only screen and (max-width: $breakpoint-smalltablet-max) {
+        padding: 0 15px;
       }
+
+      //@media (hover: hover) {
+      //  &:hover{
+      //    padding: 0 35px;
+      //  }
+      //}
     }
 
 

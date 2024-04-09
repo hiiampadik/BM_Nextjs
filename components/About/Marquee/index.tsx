@@ -9,7 +9,7 @@ import Image from 'next/image';
 export const MarqueeContact: FunctionComponent = () => {
 
     return (
-        <Marquee speed={30} className={styles.marqueeContactContainer} direction={'left'}>
+        <Marquee speed={15} className={styles.marqueeContactContainer} direction={'right'} pauseOnHover={true}>
             <MarqueeContactInner />
             <MarqueeContactInner />
         </Marquee>
@@ -61,7 +61,7 @@ export const MarqueeContactInner: FunctionComponent = () => {
                       onMouseLeave={() => setCursorType(undefined)}>
                     LinkedIn
                 </Link>
-                <div className={styles.fillLast} />
+                {/*<div className={styles.fillLast} />*/}
             </div>
     );
 };
@@ -71,7 +71,7 @@ export const MarqueeName: FunctionComponent = () => {
 
     return (
         <div className={styles.marqueeNameContainer}>
-            <Marquee speed={30} direction={'right'} className={styles.marqueeName}>
+            <Marquee speed={15} direction={'left'} className={styles.marqueeName}>
                     <Image src={`/BM.svg`} alt={'s'} width={'500'} height={'100'} objectFit={'contain'}/>
                     <Image src={`/BM.svg`} alt={'s'} width={'500'} height={'100'} objectFit={'contain'}/>
             </Marquee>

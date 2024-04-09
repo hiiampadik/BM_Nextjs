@@ -30,12 +30,18 @@ const About: FunctionComponent<AboutProps> = ({data, showAboutContainer}) => {
         <div className={classNames([styles.aboutContainer, showAboutContainer && styles.showContainer])}>
             <BlockContent blocks={data?.focus} className={styles.aboutFocus} />
 
-            <MarqueeName />
-            <MarqueeContact />
+            <div className={classNames([styles.aboutContact])}>
+                <MarqueeName />
+                <MarqueeContact />
+            </div>
 
             <div className={classNames([styles.aboutStudies])}>
                 <BlockContent blocks={data?.studies} />
             </div>
+
+
+
+
 
             {/*<div className={styles.aboutClients}>*/}
             {/*    {t.Clients}{' '}*/}
@@ -54,7 +60,7 @@ const About: FunctionComponent<AboutProps> = ({data, showAboutContainer}) => {
             {/*</div>*/}
 
 
-            <Fun />
+            {/*<Fun />*/}
 
         </div>
     );
