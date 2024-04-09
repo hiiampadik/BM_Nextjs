@@ -32,13 +32,13 @@ $breakpoint-4k-min: 3840px;
   padding: 0 15px 0 15px;
   line-height: $radius3 * 2;
   position: relative;
-  font-family: ibm-plex-mono, monospace;
+  font-family: "PPNeueMontrealMono", monospace;
+  font-weight: 500;
   font-size: 14px;
   text-align: center;
   transition: 0.3s ease;
   cursor: pointer;
   user-select: none;
-
 }
 
 @mixin blackBoxStyle {
@@ -56,6 +56,7 @@ $breakpoint-4k-min: 3840px;
 
 @mixin whiteBoxStyle {
   @include boxStyle;
+  text-transform: uppercase;
 
   color: black;
   background-color: white;

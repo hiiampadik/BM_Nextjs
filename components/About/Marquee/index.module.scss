@@ -36,21 +36,3 @@
 
   }
 }
-
-.marqueeNameContainer{
-  position: relative;
-  margin-bottom: $padding;
-
-  @media only screen and (max-width: $breakpoint-largetablet-max) {
-    display: none;
-  }
-}
-
-.marqueeName{
-  position: absolute;
-  z-index: 10;
-  top: 0;
-  left: 0;
-  height: 100%;
-  width: 100%;
-}

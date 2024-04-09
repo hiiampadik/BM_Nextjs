@@ -66,15 +66,3 @@ export const MarqueeContactInner: FunctionComponent = () => {
     );
 };
 
-
-export const MarqueeName: FunctionComponent = () => {
-
-    return (
-        <div className={styles.marqueeNameContainer}>
-            <Marquee speed={15} direction={'left'} className={styles.marqueeName}>
-                    <Image src={`/BM.svg`} alt={'s'} width={'500'} height={'100'} objectFit={'contain'}/>
-                    <Image src={`/BM.svg`} alt={'s'} width={'500'} height={'100'} objectFit={'contain'}/>
-            </Marquee>
-        </div>
-    );
-};
