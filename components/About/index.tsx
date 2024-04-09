@@ -21,7 +21,6 @@ interface AboutProps {
 
 const About: FunctionComponent<AboutProps> = ({data, showAboutContainer}) => {
     const pathname = usePathname()
-    const t = router.locale === "cs" ? cs : en;
 
     if (pathname === null || pathname !== '/') {
         return <></>
