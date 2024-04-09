@@ -27,5 +27,5 @@ export default {
      Filter: 'Filter',
 
      Touch: 'Get in Touch!',
-
+     Clients: 'Clients',
 };

@@ -28,4 +28,5 @@ export default {
      Filter: 'Filtr',
 
      Touch: 'Kontakt',
+     Clients: 'Klienti',
 };

@@ -9,6 +9,9 @@ import {useRouter} from 'next/router';
 import BlockContent from '../../utils/sanity/BlockContent';
 import Figure from '@/utils/sanity/Figure';
 import Fun from '@/components/Fun';
+import cs from '@/components/Languages/cs';
+import en from '@/components/Languages/en';
+import {router} from 'next/client';
 
 
 interface AboutProps {
@@ -18,6 +21,7 @@ interface AboutProps {
 
 const About: FunctionComponent<AboutProps> = ({data, showAboutContainer}) => {
     const pathname = usePathname()
+    const t = router.locale === "cs" ? cs : en;
 
     if (pathname === null || pathname !== '/') {
         return <></>
@@ -27,34 +31,29 @@ const About: FunctionComponent<AboutProps> = ({data, showAboutContainer}) => {
         <div className={classNames([styles.aboutContainer, showAboutContainer && styles.showContainer])}>
             <BlockContent blocks={data?.focus} className={styles.aboutFocus} />
 
-            <MarqueeContact />
 
-            <div className={styles.aboutBottom}>
-                <div className={classNames([styles.aboutStudies])}>
-                    <BlockContent blocks={data?.studies} />
-                </div>
+            <div className={classNames([styles.aboutStudies])}>
+                <BlockContent blocks={data?.studies} />
             </div>
 
-            <MarqueeName />
+            {/*<div className={styles.aboutClients}>*/}
+            {/*    {t.Clients}{' '}*/}
 
-            {/*<div className={styles.aboutTabs}>*/}
-            {/*    <div className={classNames([styles.aboutClients])}>*/}
-            {/*        */}
-            {/*            <div*/}
-            {/*            >*/}
-            {/*                <div className={styles.icon}></div>*/}
-            {/*                <h2>Clients</h2>*/}
-            {/*            </div>*/}
-            {/*            <div className={styles.content}>*/}
-            {/*                {data.clients.logos.images.map((image: any, index: number) => {*/}
-            {/*                    return (*/}
-            {/*                        <img width={50} key={index} src={image} alt={'logo'}></img>*/}
-            {/*                    )*/}
-            {/*                })}*/}
-            {/*            </div>*/}
-            {/*        */}
+            {/*    <div className={styles.aboutClientsImages}>*/}
+            {/*        {data.clients.logos.images.map((image: any, index: number) => {*/}
+            {/*            return (*/}
+            {/*                <Figure*/}
+            {/*                    key={index}*/}
+            {/*                    image={image}*/}
+            {/*                    alt={'logo'}*/}
+            {/*                />*/}
+            {/*            )*/}
+            {/*        })}*/}
             {/*    </div>*/}
             {/*</div>*/}
+
+            <MarqueeContact />
+            <MarqueeName />
 
             {/*<Fun />*/}
 
