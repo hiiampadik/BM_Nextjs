@@ -1,16 +1,12 @@
 import {usePathname} from 'next/navigation';
 
 'useClient'
-import React, {FunctionComponent, useState} from 'react';
+import React, {FunctionComponent} from 'react';
 import styles from './index.module.scss';
 import {MarqueeContact} from './Marquee';
 import {classNames} from '../../utils/classNames';
 import {useRouter} from 'next/router';
 import BlockContent from '../../utils/sanity/BlockContent';
-import Figure from '@/utils/sanity/Figure';
-import Fun from '@/components/Fun';
-import cs from '@/components/Languages/cs';
-import en from '@/components/Languages/en';
 
 
 interface AboutProps {
