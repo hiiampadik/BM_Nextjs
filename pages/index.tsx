@@ -11,7 +11,6 @@ export default function Home() {
         <Layout loading={projects === null}>
             {projects &&
                 <>
-                    <div className={styles.rightContainerBg}/>
                     <div className={styles.rightContainer}>
                         <Filter projects={projects}/>
                         <Projects projects={projects} />

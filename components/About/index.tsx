@@ -32,7 +32,7 @@ const About: FunctionComponent<AboutProps> = ({data, showAboutContainer}) => {
                 <BlockContent blocks={data?.focus} />
             </div>
 
-            <MarqueeName />
+
             <MarqueeContact />
 
             <div className={styles.aboutBottom}>
@@ -77,6 +77,8 @@ const About: FunctionComponent<AboutProps> = ({data, showAboutContainer}) => {
                     </div>
                 </div>
             </div>
+
+            <MarqueeName />
 
 
         </div>

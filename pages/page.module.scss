@@ -6,26 +6,9 @@
   min-height: 100dvh;
   display: flex;
   flex-direction: column;
-  border-radius: 9px;
+  background: white;
 
   @media only screen and (max-width: $breakpoint-largetablet-max) {
     margin-left: 0;
   }
 }
-
-.rightContainerBg{
-  position: fixed;
-  z-index: -1;
-  top: 0;
-  left:50vw;
-  right: 0;
-  bottom: 0;
-  background: white;
-  border-radius: 9px;
-  pointer-events: none;
-
-  @media only screen and (max-width: $breakpoint-largetablet-max) {
-    left: 0;
-  }
-}
-

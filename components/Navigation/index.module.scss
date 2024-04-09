@@ -33,11 +33,10 @@
 
     color: black;
     border-radius: $radius3;
+    border: 1px black solid;
     height: $radius3 * 2;
     padding: 0 15px 0 15px;
     text-align: center;
-    background-color: white;
-    border: 1px black solid;
     transition: 0.3s ease;
 
     @media (hover: hover) {
@@ -56,7 +55,43 @@
     justify-content: center;
     text-align: center;
   }
+  //
+  //&::before{
+  //  content: '';
+  //  position: absolute;
+  //  top: 0;
+  //  left: 0;
+  //  right: 0;
+  //  bottom: 0;
+  //  z-index: 100;
+  //  border-radius: $radius3;
+  //  mix-blend-mode: difference;
+  //
+  //  background: linear-gradient(90deg,
+  //          white 0%,
+  //          white 50%,
+  //
+  //          black 51%,
+  //          white 75%,
+  //          white 100%);
+  //  background-size: 200% 100%;
+  //
+  //
+  //  animation-duration: 0.6s;
+  //  animation-fill-mode: forwards;
+  //  animation-timing-function: ease-in-out;
+  //  animation-name: shift;
+  //}
 }
+
+//@keyframes shift {
+//  from {
+//    background-position: 0;
+//  }
+//  to {
+//    background-position: 150%
+//  }
+//}
 
 .aboutButton{
   font-size: 1rem;
