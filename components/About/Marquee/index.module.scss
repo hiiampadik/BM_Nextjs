@@ -20,27 +20,16 @@
 
 
     .marqueeContactBlock{
-      background-color: black;
-      color: white;
-      border-radius: $radius3;
-      height: $radius3 * 2;
-      padding: 0 15px 0 15px;
-      line-height: $radius3 * 2;
-      position: relative;
-      font-family: ibm-plex-mono, monospace;
-      font-size: 14px;
-      //font-variation-settings: "slnt" 0, "wdth" 90, "wght" 480;
-      transition: 0.4s ease;
-      text-align: center;
-      cursor: pointer;
-    }
+      @include blackBoxStyle;
 
-    @media (hover: hover) {
-      .marqueeContactBlock:hover{
-        padding: 0 35px;
-        border-radius: 3px;
+      @media (hover: hover) {
+        &:hover{
+          padding: 0 35px;
+        }
       }
     }
+
+
   }
 }
 

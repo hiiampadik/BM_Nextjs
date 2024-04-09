@@ -8,9 +8,10 @@ interface TagProps {
     readonly count?: number;
     readonly close?: boolean;
     readonly href: any
+    readonly handleClick?: () => void
 }
 
-const Tag: FunctionComponent<TagProps> = ({value, count, close, href}) => {
+const Tag: FunctionComponent<TagProps> = ({value, count, close, handleClick, href}) => {
     return (
             <Link href={href}
                   className={classNames([
@@ -18,6 +19,7 @@ const Tag: FunctionComponent<TagProps> = ({value, count, close, href}) => {
                       count !== undefined && styles.categoryWithCount,
                       close && styles.categoryClose
                   ])}
+                  onClick={handleClick}
             >
                 {count &&
                     <div className={styles.count}>

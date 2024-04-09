@@ -27,4 +27,44 @@ $breakpoint-2k-max: 3839px;
 
 $breakpoint-4k-min: 3840px;
 
+@mixin boxStyle {
+  height: $radius3 * 2;
+  padding: 0 15px 0 15px;
+  line-height: $radius3 * 2;
+  position: relative;
+  font-family: ibm-plex-mono, monospace;
+  font-size: 14px;
+  text-align: center;
+  transition: 0.3s ease;
+  cursor: pointer;
+  user-select: none;
 
+}
+
+@mixin blackBoxStyle {
+  @include boxStyle;
+  color: white;
+  background-color: black;
+
+  border-radius: $radius3;
+  @media (hover: hover) {
+    &:hover {
+      border-radius: 3px;
+    }
+  }
+}
+
+@mixin whiteBoxStyle {
+  @include boxStyle;
+
+  color: black;
+  background-color: white;
+  border: 1px black solid;
+
+  border-radius: 3px;
+  @media (hover: hover) {
+    &:hover {
+      border-radius: $radius3;
+    }
+  }
+}
