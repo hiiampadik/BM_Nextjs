@@ -44,6 +44,14 @@ export default function Project() {
     }
   };
 
+  const getValue = (value: string) => {
+    // @ts-ignore
+    let result = t[value.replace(/[^a-zA-Z0-9]+/g, "")];
+    if (result !== undefined) {
+      return result;
+    }
+    return ''
+  };
 
 
   if (!project || !projects){
@@ -62,7 +70,7 @@ export default function Project() {
               {project.myTags?.map((tag) => {
                 return (
                     <Tag key={tag.value}
-                         value={tag.value}
+                         value={getValue(tag.value)}
                          href={{ pathname: '/', query: { filter:
                                  tag.value.startsWith('w/') ?
                                      'Collaborations'
