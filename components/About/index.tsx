@@ -23,12 +23,7 @@ const About: FunctionComponent<AboutProps> = ({data, showAboutContainer}) => {
     const router = useRouter();
     const t = router.locale === "cs" ? cs : en;
 
-    const [time, setTime] = useState({
-        minutes: '00',
-        hours: '00',
-        seconds: '00',
-    })
-
+    const [time, setTime] = useState<undefined | string>(undefined)
     const [working, setWorking] = useState (false);
 
     const convertToTwoDigit = (number: number) => {
@@ -47,11 +42,13 @@ const About: FunctionComponent<AboutProps> = ({data, showAboutContainer}) => {
                 setWorking(false);
             }
 
-            setTime({
-                minutes: convertToTwoDigit(date.minute()),
-                hours: convertToTwoDigit(date.hour()),
-                seconds: convertToTwoDigit(date.second())
-            })
+            const minutes = convertToTwoDigit(date.minute());
+            const hours = convertToTwoDigit(date.hour());
+            const seconds = convertToTwoDigit(date.second());
+
+
+
+            setTime(`${minutes}:${hours}:${seconds}`)
         }, 1000)
 
         return () => clearInterval(intervalId);
@@ -98,22 +95,26 @@ const About: FunctionComponent<AboutProps> = ({data, showAboutContainer}) => {
 
             <div className={styles.aboutTimeContainer}>
                 <div className={styles.aboutWorking}>
-                    {working ?
+                    {time &&
                         <>
-                            {t.Working}
-                        </>
-                        :
-                        <>
-                            {t.NotWorking}<br/>
-                            {t.NotWorkingWait}
+                            {working ?
+                                <>
+                                    <br/>{t.Working}
+                                </>
+                                :
+                                <>
+                                    {t.NotWorking}<br/>
+                                    {t.NotWorkingWait}
+                                </>
+                            }
                         </>
                     }
                 </div>
                 <div className={styles.aboutTimeBarcode}>
-                    <Barcode value={`${time.hours}:${time.minutes}:${time.seconds}`} displayValue={false} />
+                    <Barcode value={time ?? '00:00:00'} displayValue={false} />
                 </div>
                 <div className={styles.aboutTime}>
-                    {time.hours}{':'}{time.minutes}{':'}{time.seconds}
+                    {time}
                 </div>
             </div>
 
