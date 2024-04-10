@@ -102,7 +102,7 @@ export default function Project() {
                   <button className={classNames([styles.images, showVideo && styles.selected])}
                           onClick={() => setShowVideo(e => !e)}
                   >
-                    Images ({project.galleryArray?.length})
+                    {t.gallery} ({project.galleryArray?.length})
                   </button>
                   <button className={classNames([styles.videos, !showVideo && styles.selected])}
                           onClick={() => setShowVideo(e => !e)}

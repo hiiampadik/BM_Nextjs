@@ -3,6 +3,7 @@ export default {
      projects: 'Projekty',
      languageSwitch: 'En',
      download: 'Ke Stažení',
+     gallery: 'Galerie',
 
      Arduino: 'Arduino',
      InteractiveInstalation: 'Interaktivní Instalace',
