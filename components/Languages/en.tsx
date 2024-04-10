@@ -28,4 +28,9 @@ export default {
 
      Touch: 'Get in Touch!',
      Clients: 'Clients',
+
+     Prague: 'Prague',
+     Working: 'WORKING NOW',
+     NotWorking: 'NOT WORKING',
+     NotWorkingWait: '(wait until 9 am)',
 };

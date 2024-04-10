@@ -29,4 +29,9 @@ export default {
 
      Touch: 'Kontakt',
      Clients: 'Klienti',
+
+     Prague: 'Praha',
+     Working: 'PRACUJI',
+     NotWorking: 'NEPRACUJI',
+     NotWorkingWait: '(počkejte do 9)',
 };

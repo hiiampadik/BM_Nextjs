@@ -1,27 +1,65 @@
 @import '../../styles/variables';
 
+.aboutContainer{
+  position: fixed;
+  background-color: white;
+  display: flex;
+  flex-direction: column;
+  gap: $padding;
+  padding: $padding * 2 0;
+
+  @media only screen and (min-width: $breakpoint-smallscreen-min) {
+    left: 0;
+    top: 0;
+    width: 50vw;
+    height: 100dvh;
+    justify-content: space-between;
+    z-index: 10;
+
+    &::before{
+      right: -1px;
+      top: $padding;
+      bottom: $padding;
+      position: absolute;
+      content: '';
+      border-right: 1px black solid;
+      width: 1px;
+      z-index: 100;
+    }
+  }
+
+  @media only screen and (max-width: $breakpoint-largetablet-max) {
+    border: 1px black solid;
+    border-radius: $radius;
+    left: $padding * 3;
+    bottom: $padding * 3;
+    right: $padding * 3;
+    top: $padding * 8;
+    overflow: scroll;
+    z-index: 200;
+
+    &:not(.showContainer) {
+      display: none;
+    }
+  }
+}
+
+
 .aboutHeader{
   display: flex;
   flex-direction: column;
   align-items: center;
-  margin-top: $padding * 5;
-  position: fixed;
-  left: 0;
-  right: 50vw;
-  top: $padding * 4;
-  width: 50vw;
-
-  @media only screen and (max-width: $breakpoint-largetablet-max) {
-    display: none;
-  }
+  gap: $padding;
+  padding: $padding * 2 0;
 
   .aboutName{
     background-image: url("../../public/BM2.svg");
     background-repeat: no-repeat;
     background-position: center;
     width: 100%;
-    height: 11vw;
-    margin-bottom: $padding * 2;
+    height: 15vh;
+    max-height: 200px;
+    min-height: 100px;
   }
 
   .aboutFocus{
@@ -36,6 +74,10 @@
     text-align: center;
     position: relative;
     max-width: 700px;
+
+    @media only screen and (max-width: $breakpoint-largetablet-max) {
+      display: none;
+    }
 
     div {
       display: flex;
@@ -77,60 +119,14 @@
   }
 }
 
-
-.aboutContainer{
-  position: fixed;
-  background-color: white;
-  //overflow: hidden;
-  display: flex;
-  flex-direction: column;
-
-  @media only screen and (min-width: $breakpoint-smallscreen-min) {
-    left: 0;
-    top: 0;
-    width: 50vw;
-    height: 100dvh;
-    justify-content: flex-end;
-    z-index: 10;
-
-    &::before{
-      right: -1px;
-      top: $padding;
-      bottom: $padding;
-      position: absolute;
-      content: '';
-      border-right: 1px black solid;
-      width: 1px;
-      z-index: 100;
-
-    }
-  }
-
-  @media only screen and (max-width: $breakpoint-largetablet-max) {
-    border: 1px black solid;
-    border-radius: $radius;
-    left: $padding * 3;
-    bottom: $padding * 3;
-    right: $padding * 3;
-    top: $padding * 8;
-    overflow: scroll;
-    z-index: 200;
-
-    &:not(.showContainer) {
-      display: none;
-    }
-  }
-}
-
 .aboutBio{
   background-image: url("../../public/Bio.svg");
   background-repeat: no-repeat;
   background-position: center;
   margin: 0 $padding * 2;
-  height: 11vw;
-  @media only screen and (max-width: $breakpoint-largetablet-max) {
-    display: none;
-  }
+  height: 15vh;
+  max-height: 200px;
+  min-height: 100px;
 }
 
 .aboutStudies{
@@ -145,17 +141,33 @@
     font-weight: 500;
   }
   p {
-    margin-bottom: 14px;
+    &:not(:last-of-type){
+      margin-bottom: 14px;
+    }
   }
 }
 
-.aboutContact{
-  padding: $padding 0;
-  @media only screen and (min-width: $breakpoint-smallscreen-min) {
-    position: fixed;
-    top: $padding;
-    left: 0;
-    right: 50vw;
+
+.aboutTimeContainer{
+  display: flex;
+  flex-direction: column;
+  align-self: center;
+
+  .aboutTimeBarcode {
+    display: contents;
+    svg {
+      height: 10vh;
+      max-height: 120px;
+      min-height: 60px;
+    }
+  }
+
+  .aboutTime, .aboutWorking {
+    font-family: "PPNeueMontrealMono", monospace;
+    font-weight: 500;
+    font-size: 16px;
+    line-height: 20px;
+    text-align: center;
   }
 }
 

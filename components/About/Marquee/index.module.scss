@@ -1,38 +1,30 @@
 @import '../../../styles/variables';
 
+.marqueeContactContainer {
+    flex-shrink: 0;
+  overflow-y: hidden;
+}
 
-.marqueeContactContainer{
-  margin-bottom: $padding;
+.marqueeContactInner{
+  display: flex;
+  gap: 6px;
+  justify-content: center;
+  //width: 665px;
 
-
-
-  .marqueeContactInner{
-    display: flex;
-    gap: 6px;
-    justify-content: center;
-    //width: 665px;
-
-    .fillFirst, .fillLast{
-      flex: 1 1 auto;
-    }
-
-
-    .marqueeContactBlock{
-      @include whiteBoxStyle;
-      padding: 0 25px;
-      user-select: auto !important;
-
-      @media only screen and (max-width: $breakpoint-smalltablet-max) {
-        padding: 0 15px;
-      }
-
-      //@media (hover: hover) {
-      //  &:hover{
-      //    padding: 0 35px;
-      //  }
-      //}
-    }
-
-
+  .fillFirst, .fillLast{
+    flex: 1 1 auto;
   }
+
+
+  .marqueeContactBlock{
+    @include whiteBoxStyle;
+    padding: 0 25px;
+    user-select: auto !important;
+
+    @media only screen and (max-width: $breakpoint-smalltablet-max) {
+      padding: 0 15px;
+    }
+  }
+
+
 }

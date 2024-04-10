@@ -9,6 +9,8 @@
     "lint": "next lint"
   },
   "dependencies": {
+    "@js-joda/core": "^5.6.2",
+    "@js-joda/timezone": "^2.18.3",
     "@portabletext/react": "^3.0.11",
     "@sanity/client": "^6.14.3",
     "@sanity/image-url": "^1.0.2",
@@ -16,6 +18,7 @@
     "next": "14.1.0",
     "rc-slider": "^10.5.0",
     "react": "^18",
+    "react-barcode": "^1.5.1",
     "react-dom": "^18",
     "react-fast-marquee": "^1.6.4",
     "react-player": "^2.15.1",

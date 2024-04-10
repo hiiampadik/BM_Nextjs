@@ -9,7 +9,7 @@ import Image from 'next/image';
 export const MarqueeContact: FunctionComponent = () => {
 
     return (
-        <Marquee speed={15} className={styles.marqueeContactContainer} direction={'right'} pauseOnHover={true}>
+        <Marquee speed={15} className={styles.marqueeContactContainer} direction={'left'} pauseOnHover={true}>
             <MarqueeContactInner />
             <MarqueeContactInner />
         </Marquee>
