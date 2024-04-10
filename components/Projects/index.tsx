@@ -8,6 +8,8 @@ import {useRouter} from 'next/router';
 import Tag from '../../components/Filter/Tag';
 import {useSearchParams} from 'next/navigation';
 import {Project} from './Project';
+import cs from '@/components/Languages/cs';
+import en from '@/components/Languages/en';
 
 interface ProjectsProps {
     readonly projects: Project[];
@@ -41,6 +43,16 @@ const Projects: FunctionComponent<ProjectsProps> = ({projects}) => {
 
     }, [projects, filter])
 
+    const t = router.locale === "cs" ? cs : en;
+
+    const getValue = (value: string) => {
+        // @ts-ignore
+        let result = t[value.replace(/[^a-zA-Z0-9]+/g, "")];
+        if (result !== undefined) {
+            return result;
+        }
+        return ''
+    };
 
     return (
         <div className={styles.projectsContainer}>
@@ -72,7 +84,7 @@ const Projects: FunctionComponent<ProjectsProps> = ({projects}) => {
                             {project.myTags.map(tag => {
                                 return (
                                     <Tag key={tag.value}
-                                         value={tag.value}
+                                         value={getValue(tag.value)}
                                          href={{ pathname: '/', query: { filter:
                                                      tag.value.startsWith('w/') ?
                                                          'Collaborations'
