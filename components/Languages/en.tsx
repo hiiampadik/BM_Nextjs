@@ -30,7 +30,7 @@ export default {
      Clients: 'Clients',
 
      Prague: 'Prague',
-     Working: 'WORKING NOW',
-     NotWorking: 'NOT WORKING',
-     NotWorkingWait: '(wait until 9 am)',
+     Working: 'WORKING',
+     NotWorking: 'OUT OF OFFICE',
+     NotWorkingWait: '(until 9 am)',
 };

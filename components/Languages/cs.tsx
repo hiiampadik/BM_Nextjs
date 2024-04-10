@@ -33,5 +33,5 @@ export default {
      Prague: 'Praha',
      Working: 'PRACUJI',
      NotWorking: 'NEPRACUJI',
-     NotWorkingWait: '(počkejte do 9)',
+     NotWorkingWait: '(do 9h)',
 };
