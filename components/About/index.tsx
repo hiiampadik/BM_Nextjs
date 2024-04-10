@@ -46,9 +46,8 @@ const About: FunctionComponent<AboutProps> = ({data, showAboutContainer}) => {
             const hours = convertToTwoDigit(date.hour());
             const seconds = convertToTwoDigit(date.second());
 
+            setTime(`${hours}:${minutes}:${seconds}`)
 
-
-            setTime(`${minutes}:${hours}:${seconds}`)
         }, 1000)
 
         return () => clearInterval(intervalId);
