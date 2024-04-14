@@ -105,7 +105,7 @@ const CustomStylesContext: FunctionComponent<PropsWithChildren> = ({children}) =
                         >
                             <Image
                                 src={getSrc(cursorType)}
-                                alt={'cursor image'}
+                                alt={''}
                                 width={cursorSize}
                                 height={cursorSize}
                             />
