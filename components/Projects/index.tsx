@@ -85,11 +85,7 @@ const Projects: FunctionComponent<ProjectsProps> = ({projects}) => {
                                 return (
                                     <Tag key={tag.value}
                                          value={getValue(tag.value)}
-                                         href={{ pathname: '/', query: { filter:
-                                                     tag.value.startsWith('w/') ?
-                                                         'Collaborations'
-                                                         :
-                                                         tag.value
+                                         href={{ pathname: '/', query: { filter: tag.value
                                              } }}
                                     />
                                 );
