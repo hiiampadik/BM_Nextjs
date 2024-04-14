@@ -11,7 +11,7 @@ export const useFetchProjects = () => {
     useEffect(() => {
         const fetchData = async () => {
             try {
-                const result = await client.fetch(`*[_type == "projects"] | order(order asc)`);
+                const result = await client.fetch(`*[_type == "projects"] | order(orderRank)`);
                 setData(result);
             } catch (error) {
                 setError(error as Error);

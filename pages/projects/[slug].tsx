@@ -92,7 +92,7 @@ export default function Project() {
             }
 
             <div className={styles.projectText}>
-              <BlockContent blocks={project.text} />
+              <BlockContent xblocks={project.text} />
             </div>
 
           </div>
