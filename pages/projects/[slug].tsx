@@ -27,6 +27,7 @@ export default function Project() {
   useEffect(() => {
     setHasVideo(project?.videos?.length > 0)
     setHasInstagram(project?.instagram?.length > 0)
+    setActiveTab(0)
   }, [project]);
 
   const router = useRouter();
@@ -168,9 +169,9 @@ export default function Project() {
 
               {activeTab === 2 &&
                   <div className={styles.projectIG}>
-                      {project.instagram?.map((url: any) => {
+                      {project.instagram?.map((url: any, index: number) => {
                         return (
-                            <div>
+                            <div key={index}>
                               <InstagramEmbed url={url} width={400}/>
                             </div>
                         )
