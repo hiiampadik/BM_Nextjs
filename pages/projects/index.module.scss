@@ -11,6 +11,7 @@
     width: 50vw;
     height: 100dvh;
     position: fixed;
+    overflow-y: scroll;
     z-index: 10;
   }
   @media only screen and (max-width: $breakpoint-largetablet-max) {
@@ -146,7 +147,7 @@
     text-align: center;
 
 
-     &:not(.selected){
+     &.selected{
        border-bottom: 1px white solid;
      }
   }
@@ -167,7 +168,7 @@
     }
   }
 
-  &.hasVideo{
+  &.hasTabs{
     height: calc(100vh - 40px);
     img{
       max-height: calc(100vh - $padding * 2 - 40px);
@@ -179,7 +180,7 @@
       }
     }
   }
-  &:not(.hasVideo){
+  &:not(.hasTabs){
     height: 100vh;
     img{
       max-height: calc(100vh - $padding * 2);
@@ -190,6 +191,13 @@
         max-height: calc(80vh - $padding * 2);
       }
     }
+  }
+
+  &.overflowScroll{
+    display: flex;
+    flex-direction: column;
+    gap: $padding;
+    overflow-y: scroll;
   }
 }
 
@@ -211,4 +219,12 @@
   left: 0;
   right: 0;
   top: 0;
+}
+
+.projectIG {
+  iframe{
+    border-radius: 0 !important;
+    border: none !important;
+    width: 100% !important;
+  }
 }

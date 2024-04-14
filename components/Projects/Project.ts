@@ -6,6 +6,7 @@ export class Project {
 		public readonly gallery: any[],
 		public readonly galleryArray: any[] | undefined,
 		public readonly videos: any,
+		public readonly instagram: any,
 		public readonly myTags: {label: string, value: string}[],
 		public readonly order: number,
 		public readonly slug: {current: string, _type: string},
