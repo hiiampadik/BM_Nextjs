@@ -96,7 +96,6 @@ const CustomStylesContext: FunctionComponent<PropsWithChildren> = ({children}) =
     return (
         <CursorContext.Provider value={value} >
 
-
             {showCustomCursor && cursorType !== undefined && x && y &&
                 <>
                     {Object.keys(CursorSVG).includes(cursorType) ?
