@@ -39,23 +39,34 @@ const Layout: FunctionComponent<PropsWithChildren<LayoutProps>> = (
                 <link rel="stylesheet" href="https://use.typekit.net/pjp5dtl.css" />
 
             </Head>
-            <CustomStylesContext >
-                    <main>
-                        {loading || about === null?
-                            <Loading />
-                            :
-                            <div>
-                                <Navigation
-                                    handleShowAbout={() => setShowAboutContainer(e => !e)}
-                                    handleNameClick={() => setShowAboutContainer(false)}
-                                    showAbout={showAboutContainer} />
+            {/*<CustomStylesContext >*/}
+            {/*        <main>*/}
+            {/*            {loading || about === null?*/}
+            {/*                <Loading />*/}
+            {/*                :*/}
+            {/*                <div>*/}
+            {/*                    <Navigation*/}
+            {/*                        handleShowAbout={() => setShowAboutContainer(e => !e)}*/}
+            {/*                        handleNameClick={() => setShowAboutContainer(false)}*/}
+            {/*                        showAbout={showAboutContainer} />*/}
 
-                                <About data={about} showAboutContainer={showAboutContainer} />
-                                {children}
-                            </div>
-                        }
-                    </main>
-            </CustomStylesContext>
+            {/*                    <About data={about} showAboutContainer={showAboutContainer} />*/}
+            {/*                    {children}*/}
+            {/*                </div>*/}
+            {/*            }*/}
+            {/*        </main>*/}
+            {/*</CustomStylesContext>*/}
+            <main>
+                <div>
+                    <Navigation
+                        handleShowAbout={() => setShowAboutContainer(e => !e)}
+                        handleNameClick={() => setShowAboutContainer(false)}
+                        showAbout={showAboutContainer} />
+
+                    <About data={about} showAboutContainer={showAboutContainer} />
+                    {children}
+                </div>
+            </main>
         </>
     );
 }

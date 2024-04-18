@@ -64,7 +64,6 @@ export default function Project() {
 
   return (
       <Layout title={localize(project.title)}>
-        <div className={styles.projectContainer}>
           <div className={styles.projectContent}>
             <div className={styles.projectTitleContainer}>
               <h1>{localize(project.title)}</h1>
@@ -175,7 +174,6 @@ export default function Project() {
               }
             </div>
           </div>
-        </div>
       </Layout>
   )
 }
