@@ -58,6 +58,6 @@ const Layout: FunctionComponent<PropsWithChildren<LayoutProps>> = (
             </CustomStylesContext>
         </>
     );
-}
+};
 
 export default Layout
