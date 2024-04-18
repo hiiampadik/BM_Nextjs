@@ -39,7 +39,7 @@ const Layout: FunctionComponent<PropsWithChildren<LayoutProps>> = (
                 <link rel="stylesheet" href="https://use.typekit.net/pjp5dtl.css" />
 
             </Head>
-            {/*<CustomStylesContext >*/}
+            <CustomStylesContext >
                     <main>
                         {loading || about === null?
                             <Loading />
@@ -55,7 +55,7 @@ const Layout: FunctionComponent<PropsWithChildren<LayoutProps>> = (
                             </div>
                         }
                     </main>
-            {/*</CustomStylesContext>*/}
+            </CustomStylesContext>
         </>
     );
 }
