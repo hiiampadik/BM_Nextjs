@@ -7,6 +7,7 @@ import About from '../components/About';
 import {useFetchAbout} from '../utils/useSanityData';
 import Loading from '../components/Loading';
 import { motion } from "framer-motion"
+import {inDevEnvironment} from '@/utils/env';
 
 interface LayoutProps {
     readonly title?: string
@@ -41,9 +42,7 @@ const Layout: FunctionComponent<PropsWithChildren<LayoutProps>> = (
             </Head>
             <CustomStylesContext >
                     <main>
-                        {loading || about === null?
-                            <Loading />
-                            :
+                        {inDevEnvironment ?
                             <div>
                                 <Navigation
                                     handleShowAbout={() => setShowAboutContainer(e => !e)}
@@ -53,6 +52,22 @@ const Layout: FunctionComponent<PropsWithChildren<LayoutProps>> = (
                                 <About data={about} showAboutContainer={showAboutContainer} />
                                 {children}
                             </div>
+                            :
+                            <>
+                                {loading || about === null ?
+                                    <Loading />
+                                    :
+                                    <div>
+                                        <Navigation
+                                            handleShowAbout={() => setShowAboutContainer(e => !e)}
+                                            handleNameClick={() => setShowAboutContainer(false)}
+                                            showAbout={showAboutContainer} />
+
+                                        <About data={about} showAboutContainer={showAboutContainer} />
+                                        {children}
+                                    </div>
+                                }
+                            </>
                         }
                     </main>
             </CustomStylesContext>
