@@ -37,8 +37,6 @@ const Layout: FunctionComponent<PropsWithChildren<LayoutProps>> = (
                   name="description"
                   content="Bronislav Musil's Portfolio. Graphic Designer and Programmer based in Brno, Czech Republic"
                 />
-                <link rel="stylesheet" href="https://use.typekit.net/pjp5dtl.css" />
-
             </Head>
             <CustomStylesContext >
                     <main>
