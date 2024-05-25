@@ -36,7 +36,8 @@ const About: FunctionComponent<AboutProps> = ({data, showAboutContainer}) => {
         const intervalId = setInterval(() => {
             const date = ZonedDateTime.now(ZoneId.of("Europe/Prague"))
 
-            if (date.hour() >= 9 && date.hour() < 18) {
+            if (date.dayOfWeek().value() < 6 &&
+                date.hour() >= 9 && date.hour() < 18) {
                 setWorking(true);
             } else {
                 setWorking(false);

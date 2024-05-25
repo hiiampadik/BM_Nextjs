@@ -32,7 +32,7 @@ export default {
      Clients: 'Klienti',
 
      Prague: 'Praha',
-     Working: 'PRACUJI',
-     NotWorking: 'NEPRACUJI',
+     Working: 'V PRÁCI',
+     NotWorking: 'MIMO PRÁCI',
      NotWorkingWait: '(do 9h)',
 };
