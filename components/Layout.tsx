@@ -8,6 +8,7 @@ import {useFetchAbout} from '../utils/useSanityData';
 import Loading from '../components/Loading';
 import { motion } from "framer-motion"
 import {inDevEnvironment} from '@/utils/env';
+import {useWorking} from '@/utils/useWorking';
 
 interface LayoutProps {
     readonly title?: string
@@ -23,6 +24,14 @@ const Layout: FunctionComponent<PropsWithChildren<LayoutProps>> = (
     const {data: about} = useFetchAbout()
 
     const [showAboutContainer, setShowAboutContainer] = useState(false)
+
+    const {
+        loading : loadingAbout,
+        time,
+        working,
+        nextWorkingDay,
+        dayOfWeek
+    } = useWorking()
 
     return (
         <>
@@ -40,30 +49,48 @@ const Layout: FunctionComponent<PropsWithChildren<LayoutProps>> = (
             </Head>
             <CustomStylesContext >
                     <main>
-                        {inDevEnvironment ?
-                            <div>
-                                <Navigation
-                                    handleShowAbout={() => setShowAboutContainer(e => !e)}
-                                    handleNameClick={() => setShowAboutContainer(false)}
-                                    showAbout={showAboutContainer} />
-
-                                <About data={about} showAboutContainer={showAboutContainer} />
-                                {children}
-                            </div>
-                            :
+                        {!loadingAbout &&
                             <>
-                                {loading || about === null ?
-                                    <Loading />
-                                    :
+                                {inDevEnvironment ?
                                     <div>
                                         <Navigation
                                             handleShowAbout={() => setShowAboutContainer(e => !e)}
                                             handleNameClick={() => setShowAboutContainer(false)}
                                             showAbout={showAboutContainer} />
 
-                                        <About data={about} showAboutContainer={showAboutContainer} />
+                                        <About
+                                            data={about}
+                                            showAboutContainer={showAboutContainer}
+                                            time={time!}
+                                            working={working!}
+                                            nextWorkingDay={nextWorkingDay!}
+                                            dayOfWeek={dayOfWeek!}
+                                        />
                                         {children}
                                     </div>
+                                    :
+                                    <>
+                                        {loading || about === null ?
+                                            <Loading />
+                                            :
+                                            <div>
+                                                <Navigation
+                                                    handleShowAbout={() => setShowAboutContainer(e => !e)}
+                                                    handleNameClick={() => setShowAboutContainer(false)}
+                                                    showAbout={showAboutContainer} />
+
+                                                <About
+                                                    data={about}
+                                                    showAboutContainer={showAboutContainer}
+                                                    time={time!}
+                                                    working={working!}
+                                                    nextWorkingDay={nextWorkingDay!}
+                                                    dayOfWeek={dayOfWeek!}
+                                                />
+                                                {children}
+                                            </div>
+                                        }
+                                    </>
                                 }
                             </>
                         }

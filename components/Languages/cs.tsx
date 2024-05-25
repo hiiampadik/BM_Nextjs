@@ -32,7 +32,27 @@ export default {
      Clients: 'Klienti',
 
      Prague: 'Praha',
+
+     Until: 'do',
+     WorkingStart: '9h',
+     WorkingEnd: '18h',
+
      Working: 'V PRÁCI',
+     WorkingUntil: 'do 18h',
+
      NotWorking: 'MIMO PRÁCI',
-     NotWorkingWait: '(do 9h)',
+     NotWorkingWait: 'do 9h',
+     Mon: 'Pondělí',
+     Tue: 'Úterý',
+     Wed: 'Středy',
+     Thu: 'Čtvrtku',
+     Fri: 'Pátku',
+
+     ShortMon: 'Po',
+     ShortTue: 'Út',
+     ShortWed: 'St',
+     ShortThu: 'Čt',
+     ShortFri: 'Pá',
+     ShortSat: 'So',
+     ShortSun: 'Ne',
 };

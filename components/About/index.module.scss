@@ -166,15 +166,34 @@
     font-family: "PPNeueMontrealMono", monospace;
     font-weight: 500;
     font-size: 16px;
-    line-height: 20px;
+    line-height: 16px;
     text-align: center;
   }
 
-  .aboutWorking {
-    height: 40px;
+  .aboutWorking{
+    height: 35px;
   }
+
+  .aboutWorkingUntil {
+    margin-top: 3px;
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    align-items: center;
+  }
+
   .aboutTime {
-    height: 20px;
+    height: 16px;
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    align-items: center;
+  }
+
+  .tiny{
+    font-size: 12px;
+    line-height: 12px;
+    align-self: flex-start;
   }
 }
 

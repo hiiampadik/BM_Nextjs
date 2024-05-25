@@ -12,47 +12,28 @@ import '@js-joda/timezone'
 import Barcode from 'react-barcode';
 import cs from '@/components/Languages/cs';
 import en from '@/components/Languages/en';
+import {CursorSVG} from '@/components/CustomStyles';
 
 interface AboutProps {
     readonly data?: any;
     readonly showAboutContainer: boolean;
+    readonly time: string
+    readonly working: boolean
+    readonly nextWorkingDay: string
+    readonly dayOfWeek: string
 }
 
-const About: FunctionComponent<AboutProps> = ({data, showAboutContainer}) => {
+const About: FunctionComponent<AboutProps> = (
+    {data,
+        showAboutContainer,
+        time,
+        working,
+        nextWorkingDay,
+        dayOfWeek
+    }) => {
     const pathname = usePathname()
     const router = useRouter();
     const t = router.locale === "cs" ? cs : en;
-
-    const [time, setTime] = useState<undefined | string>(undefined)
-    const [working, setWorking] = useState (false);
-
-    const convertToTwoDigit = (number: number) => {
-        return number.toLocaleString('en-US', {
-            minimumIntegerDigits: 2
-        })
-    }
-
-    useEffect(() => {
-        const intervalId = setInterval(() => {
-            const date = ZonedDateTime.now(ZoneId.of("Europe/Prague"))
-
-            if (date.dayOfWeek().value() < 6 &&
-                date.hour() >= 9 && date.hour() < 18) {
-                setWorking(true);
-            } else {
-                setWorking(false);
-            }
-
-            const minutes = convertToTwoDigit(date.minute());
-            const hours = convertToTwoDigit(date.hour());
-            const seconds = convertToTwoDigit(date.second());
-
-            setTime(`${hours}:${minutes}:${seconds}`)
-
-        }, 1000)
-
-        return () => clearInterval(intervalId);
-    }, [])
 
     if (pathname === null || pathname !== '/') {
         return <></>
@@ -95,29 +76,43 @@ const About: FunctionComponent<AboutProps> = ({data, showAboutContainer}) => {
 
             <div className={styles.aboutTimeContainer}>
                 <div className={styles.aboutWorking}>
-                    {time &&
+                    {working ?
                         <>
-                            {working ?
-                                <>
-                                    <br/>{t.Working}
-                                </>
-                                :
-                                <>
-                                    {t.NotWorking}<br/>
-                                    {t.NotWorkingWait}
-                                </>
-                            }
+                            {t.Working}
+                            <div className={styles.aboutWorkingUntil}>
+                                <div>{t.Until}</div>
+                                <div>{t.WorkingEnd}</div>
+                            </div>
+                        </>
+                        :
+                        <>
+                            {t.NotWorking}
+                            <div className={styles.aboutWorkingUntil}>
+                                <div>{t.Until}</div>
+                                <div>{nextWorkingDay}</div>
+                                <div>{t.WorkingStart}</div>
+                            </div>
                         </>
                     }
                 </div>
                 <div className={styles.aboutTimeBarcode}>
-                    <Barcode value={time ?? '00:00:00'} displayValue={false} />
+                    <Barcode value={'96 02 06'} displayValue={false} />
                 </div>
                 <div className={styles.aboutTime}>
-                    {time}
+                    {working ?
+                        <>
+                            <div>{time}</div>
+                            <div className={styles.tiny}>{t.Prague}</div>
+                        </>
+                        :
+                        <>
+                            <div>{dayOfWeek}</div>
+                            <div>{time}</div>
+                            <div className={styles.tiny}>{t.Prague}</div>
+                        </>
+                    }
                 </div>
             </div>
-
 
             {/*<>{}</>*/}
 
