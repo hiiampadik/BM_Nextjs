@@ -79,41 +79,45 @@
       display: none;
     }
 
-    div {
+    .focusCategory {
       display: flex;
       align-items: center;
       gap: 6px;
-    }
 
-    span {
-      font-family: "PPNeueMontrealMono", monospace;
-      font-weight: 500;
-      font-size: 16px;
-      text-align: center;
-      height: 28px;
-      width: 28px;
-      background: black;
-      color: white;
-      border-radius: 50%;
-      display: inline-block;
-      margin-top: 4px;
-    }
+      div {
+        font-family: "PPNeueMontrealMono", monospace;
+        font-weight: 500;
+        font-size: 16px;
+        text-align: center;
+        height: 28px;
+        width: 28px;
+        background: black;
+        color: white;
+        border-radius: 50%;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        margin-top: 3px;
+      }
 
-    small {
-      font-size: 15px;
-      line-height: 15px;
-      align-self: flex-start;
-      margin-top: 6px;
-    }
+      small {
+        font-size: 15px;
+        line-height: 15px;
+        align-self: flex-start;
+        margin-top: 6px;
+      }
 
-    a {
-      text-decoration: underline;
-      white-space: nowrap;
-    }
+      a {
+        text-decoration: underline;
+        text-decoration-thickness: 1px;
+        text-underline-offset: 2px;
+        white-space: nowrap;
+      }
 
-    @media (hover: hover) {
-      a:hover{
-        text-decoration: none;
+      @media (hover: hover) {
+        a:hover{
+          text-decoration: none;
+        }
       }
     }
   }
@@ -147,32 +151,27 @@
   }
 }
 
+.aboutBarcode {
+  align-self: center;
+  svg {
+    height: 10vh;
+    max-height: 120px;
+    min-height: 60px;
+  }
+}
+
 
 .aboutTimeContainer{
   display: flex;
   flex-direction: column;
   align-self: center;
 
-  .aboutTimeBarcode {
-    display: contents;
-    svg {
-      height: 10vh;
-      max-height: 120px;
-      min-height: 60px;
-    }
-  }
-
-  .aboutTime, .aboutWorking {
-    font-family: "PPNeueMontrealMono", monospace;
-    font-weight: 500;
-    font-size: 16px;
-    line-height: 16px;
-    text-align: center;
-  }
-
-  .aboutWorking{
-    height: 35px;
-  }
+  font-family: "PPNeueMontrealMono", monospace;
+  font-weight: 500;
+  font-size: 16px;
+  line-height: 20px;
+  text-align: center;
+  margin-top: $padding * 2;
 
   .aboutWorkingUntil {
     margin-top: 3px;

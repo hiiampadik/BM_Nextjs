@@ -102,7 +102,7 @@ export const useWorking = () => {
     useEffect(() => {
         const intervalId = setInterval(() => {
             const date = ZonedDateTime.now(ZoneId.of("Europe/Prague"))
-
+            
             // WORKING
             if (date.dayOfWeek().value() < 6 &&
                 date.hour() >= 9 && date.hour() < 18) {

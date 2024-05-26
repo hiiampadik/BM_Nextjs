@@ -13,6 +13,7 @@ import Barcode from 'react-barcode';
 import cs from '@/components/Languages/cs';
 import en from '@/components/Languages/en';
 import {CursorSVG} from '@/components/CustomStyles';
+import Fun from '@/components/Fun';
 
 interface AboutProps {
     readonly data?: any;
@@ -46,19 +47,37 @@ const About: FunctionComponent<AboutProps> = (
                 <div className={styles.aboutName}/>
                 {router?.locale === "cs" ?
                     <div className={styles.aboutFocus}>
-                        <div><span>1</span>Grafický Design</div>
-                        <div><span>2</span>Web Design</div>
-                        <div><span>3</span>Front‑end <small>(React.js, Next.js, TypeScript)</small></div>
-                        <div><span>4</span>Jedna sedmina{' '}
+                        <div className={styles.focusCategory}>
+                            <div>1</div>
+                            Grafický Design
+                        </div>
+                        <div className={styles.focusCategory}>
+                            <div>2</div>Web Design
+                        </div>
+                        <div className={styles.focusCategory}>
+                            <div>3</div>Front‑end <small>(React.js, Next.js, TypeScript)</small>
+                        </div>
+                        <div className={styles.focusCategory}>
+                            <div>4</div>Jedna sedmina{' '}
                             <a href="https://www.instagram.com/zkrat.kolektiv/">Zkrat Col.</a>
                         </div>
                     </div>
                     :
                     <div className={styles.aboutFocus}>
-                        <div><span>1</span>Graphic Design</div>
-                        <div><span>2</span>Web Design</div>
-                        <div><span>3</span>Front‑end <small>(React.js, Next.js, TypeScript)</small></div>
-                        <div><span>4</span>One Seventh of{' '}
+                        <div className={styles.focusCategory}>
+                            <div>1</div>
+                            Graphic Design
+                        </div>
+                        <div className={styles.focusCategory}>
+                            <div>2</div>Web Design
+                        </div>
+                        <div className={styles.focusCategory}>
+                            <div>3</div>
+                            Front‑end <small>(React.js, Next.js, TypeScript)</small>
+                        </div>
+                        <div className={styles.focusCategory}>
+                            <div>4</div>
+                            One Seventh of{' '}
                             <a href="https://www.instagram.com/zkrat.kolektiv/">Zkrat Col.</a>
                         </div>
                     </div>
@@ -75,29 +94,24 @@ const About: FunctionComponent<AboutProps> = (
             </div>
 
             <div className={styles.aboutTimeContainer}>
-                <div className={styles.aboutWorking}>
-                    {working ?
-                        <>
-                            {t.Working}
-                            <div className={styles.aboutWorkingUntil}>
-                                <div>{t.Until}</div>
-                                <div>{t.WorkingEnd}</div>
-                            </div>
-                        </>
-                        :
-                        <>
-                            {t.NotWorking}
-                            <div className={styles.aboutWorkingUntil}>
-                                <div>{t.Until}</div>
-                                <div>{nextWorkingDay}</div>
-                                <div>{t.WorkingStart}</div>
-                            </div>
-                        </>
-                    }
-                </div>
-                <div className={styles.aboutTimeBarcode}>
+                {working ?
+                        <div className={styles.aboutWorkingUntil}>
+                            <div>{t.Working}</div>
+                            <div>{t.Until}</div>
+                            <div>{t.WorkingEnd}</div>
+                        </div>
+                    :
+                        <div className={styles.aboutWorkingUntil}>
+                            <div>{t.NotWorking}</div>
+                            <div>{t.Until}</div>
+                            <div>{nextWorkingDay}</div>
+                            <div>{t.WorkingStart}</div>
+                        </div>
+                }
+                <div className={styles.aboutBarcode}>
                     <Barcode value={'96 02 06'} displayValue={false} />
                 </div>
+
                 <div className={styles.aboutTime}>
                     {working ?
                         <>
@@ -114,7 +128,8 @@ const About: FunctionComponent<AboutProps> = (
                 </div>
             </div>
 
-            {/*<>{}</>*/}
+
+            <Fun />
 
             {/*<div className={styles.aboutClients}>*/}
             {/*    {t.Clients}{' '}*/}
@@ -132,8 +147,6 @@ const About: FunctionComponent<AboutProps> = (
             {/*    </div>*/}
             {/*</div>*/}
 
-
-            {/*<Fun />*/}
 
         </div>
     );

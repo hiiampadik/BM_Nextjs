@@ -1,138 +1,20 @@
 @import '../../styles/variables';
 
-.funContainer{
-  //border-top: 1px black solid;
-  margin: $padding;
-  padding: $padding;
-  display: flex;
-  justify-content: left;
-  align-items: center;
-  gap: 12px;
+.cursorSize{
+  @include whiteBoxStyle;
 
-  & > * {
-    color: black;
-  }
+  align-self: center;
+
+  position: fixed;
+  transform: rotate(-90deg) translateY(100%);
+  transform-origin: bottom left;
+  bottom: $padding * 2;
+  left: $padding * 2;
+  z-index: 100;
+
 
   @media (hover: none) {
+    /* behaviour for touch browsers */
     display: none;
-  }
-}
-
-.funHeader{
-  display: flex;
-  gap: 12px;
-  align-items: center;
-  .funLogo{
-    background: url('../../public/logo.svg') no-repeat center center;
-    background-size: contain;
-    width: 36px;
-    height: 36px;
-  }
-}
-
-.devider {
-  height: 26px;
-  width: 1px;
-  border-right: 1px black solid;
-}
-
-
-
-.funCursor{
-  @include whiteBoxStyle;
-}
-
-
-.toggleContainer{
-  position: relative;
-  display: inline-block;
-  width: 60px;
-  height: 30px;
-
-  input{
-    opacity: 0;
-    width: 0;
-    height: 0;
-  }
-
-  span {
-    position: absolute;
-    cursor: pointer;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    background: white;
-    stroke-width: 1px;
-    transition: 0.3s;
-    border-radius: 30px;
-    box-shadow: 0 1px 4px 0 rgba(255, 255, 255, 0.06) inset, 0 0 0 1px black inset;
-  }
-
-  span:before {
-    position: absolute;
-    content: "";
-    height: 22px;
-    width: 22px;
-    left: 4px;
-    bottom: 4px;
-    background-color: black;
-    border-radius: 50%;
-    transition: 0.3s;
-  }
-
-  input:checked + span {
-    background-color: black;
-    //box-shadow: 0 1px 4px 0 rgba(0, 0, 0, 0.06) inset, 0 0 0 1px white inset;
-  }
-
-  input:checked + span:before {
-    transform: translateX(29px);
-    background-color: white;
-    height: 24px;
-    width: 24px;
-    bottom: 3px;
-  }
-}
-
-.sliderContainer{
-  position: absolute;
-  top: 60px + 11px + 4px;
-  right: 16px + 11px;
-
-  width: 22px;
-  height: 110px;
-  align-self: stretch;
-  display: flex;
-  align-items: center;
-
-  cursor: grab;
-}
-
-.slider{
-  position: relative;
-  background-color: white;
-  padding: 0 11px !important;
-  width: 22px !important;
-
-  :global{
-    .rc-slider-handle{
-      opacity: 1;
-      border-color: black !important;
-      box-shadow: none !important;
-      height: 22px;
-      width: 22px;
-      margin: 0 !important;
-      transform: translate(-50%, 50%) !important;
-      left: 50%;
-    }
-    .rc-slider-rail{
-      width: 1px !important;
-      left: 50%;
-      transform: translateX(-50%);
-    }
-    .rc-slider-track{
-      display: none;
-    }
   }
 }

@@ -42,11 +42,11 @@ export default {
 
      NotWorking: 'MIMO PRÁCI',
      NotWorkingWait: 'do 9h',
-     Mon: 'Pondělí',
-     Tue: 'Úterý',
-     Wed: 'Středy',
-     Thu: 'Čtvrtku',
-     Fri: 'Pátku',
+     Mon: 'pondělí',
+     Tue: 'úterý',
+     Wed: 'středy',
+     Thu: 'čtvrtku',
+     Fri: 'pátku',
 
      ShortMon: 'Po',
      ShortTue: 'Út',
