@@ -38,12 +38,13 @@
 .cursorTextContainer{
   transform-origin: top left;
 
-  height: 200px;
-  width: 200px;
+  height: 300px;
+  width: 300px;
   display: flex;
   align-items: center;
   justify-content: flex-start;
   flex-wrap: nowrap;
+  pointer-events: none;
 }
 
 .cursorText {

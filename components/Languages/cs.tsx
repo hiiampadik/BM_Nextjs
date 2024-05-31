@@ -55,4 +55,7 @@ export default {
      ShortFri: 'Pá',
      ShortSat: 'So',
      ShortSun: 'Ne',
+
+     // Cursor
+     Copied: 'Zkopírováno do schránky',
 };

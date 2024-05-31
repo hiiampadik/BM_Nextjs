@@ -29,6 +29,7 @@ export enum CursorSVG {
 
 export enum CursorText {
     WORKINGHOURS = 'WORKINGHOURS',
+    COPIED = 'COPIED',
     TEXT = 'TEXT',
 }
 
@@ -81,6 +82,8 @@ const CustomStylesContext: FunctionComponent<PropsWithChildren> = ({children}) =
         switch (cursorType){
             case CursorText.WORKINGHOURS:
                 return working ? `${t.Working} ${t.WorkingUntil}` : `${t.NotWorking}`
+            case CursorText.COPIED:
+                return `${t.Copied}`
             default:
                 return ''
         }
@@ -124,7 +127,7 @@ const CustomStylesContext: FunctionComponent<PropsWithChildren> = ({children}) =
                         </div>
                     :
                         <div className={styles.cursorTextWrapper}
-                             style={{transform: `translate(${x + 20 + cursorSize}px, ${y }px)`}}
+                             style={{transform: `translate(${x + 20 + cursorSize * 1.5}px, ${y }px)`}}
                         >
                             <div className={styles.cursorTextContainer}
                                  style={{transform: `scale(${cursorSize / 100}) translate(-50%, -50%)`}}

@@ -54,4 +54,7 @@ export default {
      ShortFri: 'Fri',
      ShortSat: 'Sat',
      ShortSun: 'Sun',
+
+     // Cursor
+     Copied: 'Copied to clipboard',
 };

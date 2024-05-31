@@ -37,7 +37,10 @@ export const MarqueeContactInner: FunctionComponent = () => {
                 <div className={styles.marqueeContactBlock}
                       onMouseEnter={() => setCursorType(CursorText.WORKINGHOURS)}
                       onMouseLeave={() => setCursorType(undefined)}
-                     onClick={() => copyToClipboard('+420 721 290 235')}
+                     onClick={() => {
+                         copyToClipboard('+420 721 290 235')
+                         setCursorType(CursorText.COPIED)
+                     }}
                 >
                     +420 721 290 235
                 </div>
@@ -45,7 +48,11 @@ export const MarqueeContactInner: FunctionComponent = () => {
                 <div className={styles.marqueeContactBlock}
                       // onMouseEnter={() => setCursorType(CursorText.TEXT)}
                       onMouseLeave={() => setCursorType(undefined)}
-                     onClick={() => copyToClipboard('brona.musil@gmail.com')}
+                     onClick={() => {
+                         copyToClipboard('brona.musil@gmail.com')
+                         setCursorType(CursorText.COPIED)
+                     }}
+
                 >
                     brona.musil@gmail.com
                 </div>
