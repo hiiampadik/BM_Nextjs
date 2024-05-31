@@ -100,7 +100,7 @@ const CustomStylesContext: FunctionComponent<PropsWithChildren> = ({children}) =
                 <>
                     {Object.keys(CursorSVG).includes(cursorType) ?
                         <div className={styles.cursorContainer}
-                             style={{transform: `translate(${x - (cursorSize) / 2}px, ${y - (cursorSize) / 2}px)`}}
+                             style={{transform: `translate(${x + 20}px, ${y - (cursorSize) / 2}px)`}}
                         >
                             <Image
                                 src={getSrc(cursorType)}

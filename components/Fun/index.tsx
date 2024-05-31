@@ -8,8 +8,6 @@ const Fun: FunctionComponent = () => {
     const {cursorSize,
         setCursorSize,
         setCursorType,
-        showCustomCursor,
-        setShowCustomCursor,
     } = useContext(CursorContext);
 
     const handleCursorSize = () => {
