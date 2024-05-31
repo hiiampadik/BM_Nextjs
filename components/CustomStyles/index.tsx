@@ -5,6 +5,10 @@ import styles from './index.module.scss'
 
 import React, {createContext, FunctionComponent, PropsWithChildren, useMemo, useState} from 'react';
 import {useLocalStorage} from 'usehooks-ts';
+import {useWorking} from '@/utils/useWorking';
+import cs from '@/components/Languages/cs';
+import en from '@/components/Languages/en';
+import {useRouter} from 'next/router';
 
 export enum CursorSVGurl {
     EYES = '/cursorEyes.svg',
@@ -46,6 +50,9 @@ export const CursorContext = createContext<{
 });
 
 const CustomStylesContext: FunctionComponent<PropsWithChildren> = ({children}) => {
+    const router = useRouter();
+    const t = router.locale === "cs" ? cs : en;
+
     const {x, y} = useMousePosition()
 
     const [showCustomCursor, setShowCustomCursor] = useLocalStorage<boolean>('showCustomCursor', true)
@@ -62,18 +69,24 @@ const CustomStylesContext: FunctionComponent<PropsWithChildren> = ({children}) =
         setCursorType
     };
 
+    const {
+        loading : loadingAbout,
+        time,
+        working,
+        nextWorkingDay,
+        dayOfWeek
+    } = useWorking()
 
     const getText = () => {
-        // switch (cursorType){
-        //     case cursorText.BACK:
-        //         t['back']
-        //     case cursorText.FORW:
-        //         t['forw']
-        // }
-        // if (cursorType){
-        //  return t[cursorType]
-        // }
+        switch (cursorType){
+            case CursorText.WORKINGHOURS:
+                return working ? `${t.Working} ${t.WorkingUntil}` : `${t.NotWorking}`
+            default:
+                return ''
+        }
     }
+
+
 
     const getSrc = (e: CursorSVG | CursorText) => {
         switch (e){
@@ -110,13 +123,15 @@ const CustomStylesContext: FunctionComponent<PropsWithChildren> = ({children}) =
                             />
                         </div>
                     :
-                        <div className={styles.cursorTextContainer}
-                             style={{transform: `translate(${x}px, ${y}px)`}}
+                        <div className={styles.cursorTextWrapper}
+                             style={{transform: `translate(${x + 20 + cursorSize}px, ${y }px)`}}
                         >
-                            <div className={styles.cursorTextInner}
+                            <div className={styles.cursorTextContainer}
                                  style={{transform: `scale(${cursorSize / 100}) translate(-50%, -50%)`}}
                             >
-                                {/*{getText()}*/}
+                                <div className={styles.cursorText}>
+                                    {getText()}
+                                </div>
                             </div>
                         </div>
                     }

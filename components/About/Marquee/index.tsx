@@ -35,7 +35,7 @@ export const MarqueeContactInner: FunctionComponent = () => {
             <div className={styles.marqueeContactInner}>
                 <div className={styles.fillFirst} />
                 <div className={styles.marqueeContactBlock}
-                      // onMouseEnter={() => setCursorType(CursorText.WORKINGHOURS)}
+                      onMouseEnter={() => setCursorType(CursorText.WORKINGHOURS)}
                       onMouseLeave={() => setCursorType(undefined)}
                      onClick={() => copyToClipboard('+420 721 290 235')}
                 >
