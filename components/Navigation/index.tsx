@@ -1,13 +1,14 @@
 'use client'
-import React, {FunctionComponent, useEffect, useState} from 'react';
+import React, {FunctionComponent, useContext, useEffect, useState} from 'react';
 import styles from './index.module.scss';
-import Link from '@/components/Link';
+import Link from 'next/link';
 import {useRouter} from 'next/router';
 import {useParams, usePathname} from 'next/navigation';
 import {classNames} from '@/utils/classNames';
 import {Project as ProjectType} from '../../components/Projects/Project';
 import {useFetchProject, useFetchProjects} from '@/utils/useSanityData';
 import Image from 'next/image'
+import {CursorContext, CursorSVG} from '@/components/CustomStyles';
 
 
 interface NavigationProps {
@@ -22,7 +23,7 @@ const Navigation: FunctionComponent<NavigationProps> = ({handleShowAbout, handle
     const params = useParams()
     const {data: projects} = useFetchProjects()
     const {data: project} = useFetchProject(params?.slug as string)
-
+    const {setCursorType } = useContext(CursorContext);
     const languageButton = router.locale === "cs" ? "EN" : "CZ";
 
     const [nextProject, setNextProject] = useState<ProjectType | undefined>(undefined);
@@ -77,6 +78,8 @@ const Navigation: FunctionComponent<NavigationProps> = ({handleShowAbout, handle
                    {nextProject && <Link  href="/projects/[slug]"
                                           as={`/projects/${nextProject.slug.current}`}
                                           className={styles.forw}
+                                          onMouseEnter={() => setCursorType(CursorSVG.EYES)}
+                                          onMouseLeave={() => setCursorType(undefined)}
                    >
                        <Image src={`/back.svg`} alt={'s'} width="30" height="30" />
 

@@ -48,53 +48,28 @@ const Layout: FunctionComponent<PropsWithChildren<LayoutProps>> = (
                 />
             </Head>
             <CustomStylesContext >
-                    <main>
-                        {!loadingAbout &&
-                            <>
-                                {inDevEnvironment ?
-                                    <div>
-                                        <Navigation
-                                            handleShowAbout={() => setShowAboutContainer(e => !e)}
-                                            handleNameClick={() => setShowAboutContainer(false)}
-                                            showAbout={showAboutContainer} />
+                <main>
+                    {loadingAbout || loading || about === null ?
+                        <Loading />
+                        :
+                        <div>
+                            <Navigation
+                                handleShowAbout={() => setShowAboutContainer(e => !e)}
+                                handleNameClick={() => setShowAboutContainer(false)}
+                                showAbout={showAboutContainer} />
 
-                                        <About
-                                            data={about}
-                                            showAboutContainer={showAboutContainer}
-                                            time={time!}
-                                            working={working!}
-                                            nextWorkingDay={nextWorkingDay!}
-                                            dayOfWeek={dayOfWeek!}
-                                        />
-                                        {children}
-                                    </div>
-                                    :
-                                    <>
-                                        {loading || about === null ?
-                                            <Loading />
-                                            :
-                                            <div>
-                                                <Navigation
-                                                    handleShowAbout={() => setShowAboutContainer(e => !e)}
-                                                    handleNameClick={() => setShowAboutContainer(false)}
-                                                    showAbout={showAboutContainer} />
-
-                                                <About
-                                                    data={about}
-                                                    showAboutContainer={showAboutContainer}
-                                                    time={time!}
-                                                    working={working!}
-                                                    nextWorkingDay={nextWorkingDay!}
-                                                    dayOfWeek={dayOfWeek!}
-                                                />
-                                                {children}
-                                            </div>
-                                        }
-                                    </>
-                                }
-                            </>
-                        }
-                    </main>
+                            <About
+                                data={about}
+                                showAboutContainer={showAboutContainer}
+                                time={time!}
+                                working={working!}
+                                nextWorkingDay={nextWorkingDay!}
+                                dayOfWeek={dayOfWeek!}
+                            />
+                            {children}
+                        </div>
+                    }
+                </main>
             </CustomStylesContext>
         </>
     );
