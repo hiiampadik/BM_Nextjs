@@ -1,7 +1,7 @@
 'use client'
 import React, {FunctionComponent, useEffect, useState} from 'react';
 import styles from './index.module.scss';
-import Link from 'next/link';
+import Link from '@/components/Link';
 import {useRouter} from 'next/router';
 import {useParams, usePathname} from 'next/navigation';
 import {classNames} from '@/utils/classNames';
@@ -76,7 +76,8 @@ const Navigation: FunctionComponent<NavigationProps> = ({handleShowAbout, handle
 
                    {nextProject && <Link  href="/projects/[slug]"
                                           as={`/projects/${nextProject.slug.current}`}
-                                          className={styles.forw} >
+                                          className={styles.forw}
+                   >
                        <Image src={`/back.svg`} alt={'s'} width="30" height="30" />
 
                    </Link> }

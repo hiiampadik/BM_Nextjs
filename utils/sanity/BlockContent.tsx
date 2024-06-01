@@ -5,7 +5,8 @@ import { PortableText } from '@portabletext/react'
 import Figure from './Figure'
 import styles from './Blocks.module.scss'
 import { useRouter } from "next/router";
-import {FunctionComponent} from 'react';
+import React, {FunctionComponent} from 'react';
+import Link from '@/components/Link';
 
 const components = {
   types: {
@@ -23,6 +24,15 @@ const components = {
   },
   block: {
     small: ({children}) => <div className={styles.small}>{children}</div>,
+  },
+  marks: {
+    link: ({children, value}) => {
+      return (
+      <Link href={value.href} alt={value.alt}>
+        {children}
+      </Link>
+      )
+    },
   },
 }
 

@@ -10,29 +10,58 @@ import cs from '@/components/Languages/cs';
 import en from '@/components/Languages/en';
 import {useRouter} from 'next/router';
 
-export enum CursorSVGurl {
-    EYES = '/cursorEyes.svg',
-    POINTER = '/cursorPointer.svg',
-    GRAB = '/cursorGrab.svg',
-    NEXT = '/cursorNext.svg',
-    PREV = '/cursorPrev.svg',
-}
-
-
 export enum CursorSVG {
     EYES = 'EYES',
-    POINTER = 'POINTER',
-    GRAB = 'GRAB',
     NEXT = 'NEXT',
-    PREV = 'PREV'
+    PREV = 'PREV',
+    FILTER = 'FILTER',
+    LINK = 'LINK',
+    EXPLOSION = 'EXPLOSION',
+}
+
+const getSrc = (e: CursorSVG | CursorText) => {
+    switch (e){
+        case CursorSVG.EYES:
+            return '/cursorEyes.svg';
+        case CursorSVG.NEXT:
+            return '/cursorNext.svg';
+        case CursorSVG.PREV:
+            return '/cursorPrev.svg';
+        case CursorSVG.FILTER:
+            return '/cursorFilter.svg';
+        case CursorSVG.LINK:
+            return '/cursorLink.svg';
+        case CursorSVG.EXPLOSION:
+            return '/cursorExplosion.svg';
+        default:
+            return '';
+    }
 }
 
 export enum CursorText {
     WORKINGHOURS = 'WORKINGHOURS',
+    CLICK = 'CLICK',
     COPIED = 'COPIED',
-    TEXT = 'TEXT',
+    COPY = 'COPY',
+    VISIT = 'VISIT',
 }
 
+const getText = (t: any, cursorType: CursorSVG | CursorText, working?: boolean) => {
+    switch (cursorType){
+        case CursorText.WORKINGHOURS:
+            return working ? `${t.Working} ${t.WorkingUntil}` : `${t.NotWorking}`
+        case CursorText.COPIED:
+            return `${t.Copied}`
+        case CursorText.CLICK:
+            return `${t.Click}`
+        case CursorText.COPY:
+            return `${t.Copy}`
+        case CursorText.VISIT:
+            return `${t.Visit}`
+        default:
+            return ''
+    }
+}
 
 export const CursorContext = createContext<{
     showCustomCursor: boolean,
@@ -78,37 +107,6 @@ const CustomStylesContext: FunctionComponent<PropsWithChildren> = ({children}) =
         dayOfWeek
     } = useWorking()
 
-    const getText = () => {
-        switch (cursorType){
-            case CursorText.WORKINGHOURS:
-                return working ? `${t.Working} ${t.WorkingUntil}` : `${t.NotWorking}`
-            case CursorText.COPIED:
-                return `${t.Copied}`
-            default:
-                return ''
-        }
-    }
-
-
-
-    const getSrc = (e: CursorSVG | CursorText) => {
-        switch (e){
-            case CursorSVG.EYES:
-                return '/cursorEyes.svg';
-            case CursorSVG.POINTER:
-                return '/cursorPointer.svg';
-            case CursorSVG.GRAB:
-                return '/cursorGrab.svg';
-            case CursorSVG.NEXT:
-                return '/cursorNext.svg';
-            case CursorSVG.PREV:
-                return '/cursorPrev.svg';
-            default:
-                return '';
-        }
-    }
-
-
     return (
         <CursorContext.Provider value={value} >
 
@@ -133,7 +131,7 @@ const CustomStylesContext: FunctionComponent<PropsWithChildren> = ({children}) =
                                  style={{transform: `scale(${cursorSize / 100}) translate(-50%, -50%)`}}
                             >
                                 <div className={styles.cursorText}>
-                                    {getText()}
+                                    {getText(t, cursorType, working)}
                                 </div>
                             </div>
                         </div>

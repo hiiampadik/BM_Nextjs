@@ -1,9 +1,8 @@
 import React, {FunctionComponent, useContext} from 'react';
 import Marquee from "react-fast-marquee";
 import styles from './index.module.scss';
-import Link from 'next/link';
+import Link from '@/components/Link';
 import {CursorContext, CursorSVG, CursorText} from '../../CustomStyles';
-import Image from 'next/image';
 
 
 export const MarqueeContact: FunctionComponent = () => {
@@ -46,7 +45,7 @@ export const MarqueeContactInner: FunctionComponent = () => {
                 </div>
 
                 <div className={styles.marqueeContactBlock}
-                      // onMouseEnter={() => setCursorType(CursorText.TEXT)}
+                     onMouseEnter={() => setCursorType(CursorText.COPY)}
                       onMouseLeave={() => setCursorType(undefined)}
                      onClick={() => {
                          copyToClipboard('brona.musil@gmail.com')
@@ -57,15 +56,13 @@ export const MarqueeContactInner: FunctionComponent = () => {
                     brona.musil@gmail.com
                 </div>
 
-                <Link href="https://www.instagram.com/hiiampadik/" className={styles.marqueeContactBlock}
-                      // onMouseEnter={() => setCursorType(CursorSVG.POINTER)}
-                      onMouseLeave={() => setCursorType(undefined)}>
+                <Link href="https://www.instagram.com/hiiampadik/"
+                      className={styles.marqueeContactBlock}>
                     Instagram
                 </Link>
 
-                <Link href="https://www.linkedin.com/in/bronislav-musil-2879b2150/" className={styles.marqueeContactBlock}
-                      // onMouseEnter={() => setCursorType(CursorSVG.POINTER)}
-                      onMouseLeave={() => setCursorType(undefined)}>
+                <Link href="https://www.linkedin.com/in/bronislav-musil-2879b2150/"
+                      className={styles.marqueeContactBlock}>
                     LinkedIn
                 </Link>
                 {/*<div className={styles.fillLast} />*/}

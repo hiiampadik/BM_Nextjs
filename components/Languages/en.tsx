@@ -56,5 +56,8 @@ export default {
      ShortSun: 'Sun',
 
      // Cursor
-     Copied: 'Copied to clipboard',
+     Copied: 'COPIED to CLIPBOARD',
+     Click: 'Click',
+     Copy: 'CLICK to COPY',
+     Visit: 'Visit',
 };

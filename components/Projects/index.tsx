@@ -1,7 +1,7 @@
 'use client'
 import React, {FunctionComponent, useContext, useMemo} from 'react';
 import styles from './index.module.scss'
-import Link from 'next/link';
+import Link from '@/components/Link';
 import Figure from '../../utils/sanity/Figure';
 import {CursorContext, CursorSVG} from '../CustomStyles';
 import {useRouter} from 'next/router';
@@ -61,8 +61,6 @@ const Projects: FunctionComponent<ProjectsProps> = ({projects}) => {
                 return (
                     <div key={index} className={styles.projectsContainerItem}>
                         <Link href="/projects/[slug]" as={`/projects/${slug}`}
-                             onMouseEnter={() => setCursorType(CursorSVG.EYES)}
-                             onMouseLeave={() => setCursorType(undefined)}
                               className={styles.projectItem}
                         >
                            <div className={styles.projectHeader}>

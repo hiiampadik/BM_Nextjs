@@ -1,5 +1,5 @@
 'use client'
-import React, {FunctionComponent, useMemo, useState} from 'react';
+import React, {FunctionComponent, useContext, useMemo, useState} from 'react';
 import styles from './index.module.scss';
 import Tag from '../../components/Filter/Tag';
 import {Project} from '../Projects/Project';
@@ -7,6 +7,7 @@ import {useSearchParams} from 'next/navigation';
 import {useRouter} from 'next/router';
 import cs from '@/components/Languages/cs';
 import en from '@/components/Languages/en';
+import {CursorContext, CursorSVG} from '@/components/CustomStyles';
 
 interface FilterProps {
     readonly projects: Project[];
@@ -64,10 +65,18 @@ const Filter: FunctionComponent<FilterProps> = ({projects}) => {
 
     const [showFilter, setShowFilter] = useState(false)
 
+    const {setCursorType} = useContext(CursorContext);
+
     return (
         <>
             <div className={styles.filterButtonContainer}>
-                <div className={styles.filterButton} onClick={() => setShowFilter(e => !e)}>Filter</div>
+                <div className={styles.filterButton}
+                     onClick={() => setShowFilter(e => !e)}
+                     onMouseEnter={() => setCursorType(CursorSVG.FILTER)}
+                     onMouseLeave={() => setCursorType(undefined)}
+                >
+                    Filter
+                </div>
                 {categories?.map((category) => (
                     <React.Fragment key={category.value}>
                         {filter === category.value &&

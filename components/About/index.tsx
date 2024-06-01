@@ -1,19 +1,19 @@
 import {usePathname} from 'next/navigation';
-
-'useClient'
-import React, {FunctionComponent, useEffect, useState} from 'react';
+import React, {FunctionComponent, useContext} from 'react';
 import styles from './index.module.scss';
 import {MarqueeContact} from './Marquee';
 import {classNames} from '../../utils/classNames';
 import {useRouter} from 'next/router';
 import BlockContent from '../../utils/sanity/BlockContent';
-import {ZonedDateTime, ZoneId} from '@js-joda/core';
 import '@js-joda/timezone'
 import Barcode from 'react-barcode';
 import cs from '@/components/Languages/cs';
 import en from '@/components/Languages/en';
-import {CursorSVG} from '@/components/CustomStyles';
 import Fun from '@/components/Fun';
+import {CursorContext, CursorSVG} from '@/components/CustomStyles';
+import Link from '@/components/Link';
+
+'useClient'
 
 interface AboutProps {
     readonly data?: any;
@@ -34,6 +34,7 @@ const About: FunctionComponent<AboutProps> = (
     }) => {
     const pathname = usePathname()
     const router = useRouter();
+    const {setCursorType } = useContext(CursorContext);
     const t = router.locale === "cs" ? cs : en;
 
     if (pathname === null || pathname !== '/') {
@@ -59,7 +60,9 @@ const About: FunctionComponent<AboutProps> = (
                         </div>
                         <div className={styles.focusCategory}>
                             <div>4</div>Jedna sedmina{' '}
-                            <a href="https://www.instagram.com/zkrat.kolektiv/">Zkrat Col.</a>
+                            <Link href="https://www.instagram.com/zkrat.kolektiv/">
+                                Zkrat Col.
+                            </Link>
                         </div>
                     </div>
                     :
@@ -78,7 +81,9 @@ const About: FunctionComponent<AboutProps> = (
                         <div className={styles.focusCategory}>
                             <div>4</div>
                             One Seventh of{' '}
-                            <a href="https://www.instagram.com/zkrat.kolektiv/">Zkrat Col.</a>
+                            <Link href="https://www.instagram.com/zkrat.kolektiv/">
+                                Zkrat Col.
+                            </Link>
                         </div>
                     </div>
                 }

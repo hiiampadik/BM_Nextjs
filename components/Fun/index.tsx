@@ -10,28 +10,45 @@ const Fun: FunctionComponent = () => {
         setCursorType,
     } = useContext(CursorContext);
 
+    const steps = [100, 300, 500]
+
     const handleCursorSize = () => {
-        const newSize = (cursorSize + 400) % 1200
-        setCursorSize(newSize)
+        switch (cursorSize){
+            case steps[0]:
+                setCursorSize(steps[1])
+                return
+            case steps[1]:
+                setCursorSize(steps[2])
+                return
+            case steps[2]:
+                setCursorSize(steps[0])
+                return
+            default:
+                setCursorSize(steps[0])
+                return
+        }
+    }
+
+    const getButtonText = () => {
+        switch (cursorSize){
+            case steps[0]:
+                return 'Go BIG!'
+            case steps[1]:
+                return "Go BIGGER!"
+            case steps[2]:
+                return "Go HOME"
+            default:
+                return "Go HOME"
+        }
     }
 
     return (
         <button className={styles.cursorSize}
                 onClick={handleCursorSize}
-                onMouseEnter={() => setCursorType(CursorSVG.EYES)}
+                onMouseEnter={() => setCursorType(CursorSVG.EXPLOSION)}
                 onMouseLeave={() => setCursorType(undefined)}
         >
-            {cursorSize === 100 &&
-                "Go BIG!"
-            }
-
-            {cursorSize === 500 &&
-                "Go BIGGER!"
-            }
-
-            {cursorSize === 900 &&
-                "Go HOME"
-            }
+            {getButtonText()}
         </button>
     );
 };

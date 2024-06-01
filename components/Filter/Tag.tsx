@@ -12,6 +12,7 @@ interface TagProps {
 }
 
 const Tag: FunctionComponent<TagProps> = ({value, count, close, handleClick, href}) => {
+
     return (
             <Link href={href}
                   className={classNames([

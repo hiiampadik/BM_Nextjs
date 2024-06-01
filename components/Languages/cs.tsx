@@ -57,5 +57,8 @@ export default {
      ShortSun: 'Ne',
 
      // Cursor
-     Copied: 'Zkopírováno do schránky',
+     Copied: 'ZKOPÍROVÁNO do schránky',
+     Click: 'Klik',
+     Copy: 'KLIKNUTÍM ZKOPÍROVAT',
+     Visit: 'Navštívit',
 };
