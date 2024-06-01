@@ -44,7 +44,7 @@ const Layout: FunctionComponent<PropsWithChildren<LayoutProps>> = (
                 />
                 <meta
                   name="description"
-                  content="Bronislav Musil's Portfolio. Graphic Designer and Programmer based in Brno, Czech Republic"
+                  content="Bronislav Musil's Portfolio. Graphic Designer and Programmer based in Prague, Czech Republic"
                 />
             </Head>
             <CustomStylesContext >
