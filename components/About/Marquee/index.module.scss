@@ -1,8 +1,10 @@
 @import '../../../styles/variables';
 
 .marqueeContactContainer {
-    flex-shrink: 0;
+  flex-shrink: 0;
   overflow-y: hidden;
+  height: 26px !important;
+  animation: blur ease-in-out forwards 1s;
 }
 
 .marqueeContactInner{

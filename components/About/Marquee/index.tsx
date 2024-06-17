@@ -8,10 +8,12 @@ import {CursorContext, CursorSVG, CursorText} from '../../CustomStyles';
 export const MarqueeContact: FunctionComponent = () => {
 
     return (
-        <Marquee speed={15} className={styles.marqueeContactContainer} direction={'left'} pauseOnHover={true}>
-            <MarqueeContactInner />
-            <MarqueeContactInner />
-        </Marquee>
+        <div className={styles.marqueeContactContainer}>
+            <Marquee speed={15} direction={'left'} pauseOnHover={true}>
+                <MarqueeContactInner />
+                <MarqueeContactInner />
+            </Marquee>
+        </div>
     );
 };
 

@@ -66,14 +66,14 @@ const getText = (t: any, cursorType: CursorSVG | CursorText, working?: boolean) 
 export const CursorContext = createContext<{
     showCustomCursor: boolean,
     setShowCustomCursor: any,
-    cursorSize: number,
+    cursorSize: number | undefined,
     setCursorSize: any,
     cursorType: undefined | CursorSVG | CursorText,
     setCursorType: any,
 }>({
     showCustomCursor: false,
     setShowCustomCursor: () => {},
-    cursorSize: 50,
+    cursorSize: undefined,
     setCursorSize: () => {},
     cursorType: undefined,
     setCursorType: () => {},

@@ -1,5 +1,5 @@
 'use client'
-import React, {FunctionComponent, useContext} from 'react';
+import React, {FunctionComponent, useContext, useEffect, useState} from 'react';
 import styles from './index.module.scss';
 import {CursorContext, CursorSVG} from '../CustomStyles';
 
@@ -11,6 +11,22 @@ const Fun: FunctionComponent = () => {
     } = useContext(CursorContext);
 
     const steps = [100, 300, 500]
+
+    const [buttonText, setButtonText] = useState('')
+
+    useEffect(() => {
+        switch (cursorSize){
+            case steps[0]:
+                setButtonText('Go BIG!')
+                break;
+            case steps[1]:
+                setButtonText("Go BIGGER!")
+                break;
+            case steps[2]:
+                setButtonText("Go HOME")
+                break;
+        }
+    }, [cursorSize, steps]);
 
     const handleCursorSize = () => {
         switch (cursorSize){
@@ -29,17 +45,8 @@ const Fun: FunctionComponent = () => {
         }
     }
 
-    const getButtonText = () => {
-        switch (cursorSize){
-            case steps[0]:
-                return 'Go BIG!'
-            case steps[1]:
-                return "Go BIGGER!"
-            case steps[2]:
-                return "Go HOME"
-            default:
-                return "Go HOME"
-        }
+    if (buttonText.length === 0){
+        return
     }
 
     return (
@@ -48,7 +55,7 @@ const Fun: FunctionComponent = () => {
                 onMouseEnter={() => setCursorType(CursorSVG.EXPLOSION)}
                 onMouseLeave={() => setCursorType(undefined)}
         >
-            {getButtonText()}
+            {buttonText}
         </button>
     );
 };

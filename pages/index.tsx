@@ -1,3 +1,5 @@
+'use client'
+
 import Projects from '../components/Projects';
 import styles from './page.module.scss';
 import Layout from '../components/Layout';

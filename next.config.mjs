@@ -5,6 +5,10 @@ const nextConfig = {
         defaultLocale: "cs",
         localeDetection: false,
     },
+
+    images: {
+        domains: ['cdn.sanity.io'],
+    },
 };
 
 export default nextConfig;

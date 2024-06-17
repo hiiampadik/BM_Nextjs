@@ -12,9 +12,12 @@
   left: $padding * 2;
   z-index: 100;
 
+  animation: blur ease-in-out forwards 1s;
 
   @media (hover: none) {
     /* behaviour for touch browsers */
     display: none;
   }
 }
+
+

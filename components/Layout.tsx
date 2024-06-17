@@ -4,10 +4,8 @@ import Head from "next/head";
 import CustomStylesContext from '../components/CustomStyles';
 import Navigation from '../components/Navigation';
 import About from '../components/About';
-import {useFetchAbout} from '../utils/useSanityData';
+import {useFetchAbout} from '@/utils/useSanityData';
 import Loading from '../components/Loading';
-import { motion } from "framer-motion"
-import {inDevEnvironment} from '@/utils/env';
 import {useWorking} from '@/utils/useWorking';
 
 interface LayoutProps {
@@ -32,6 +30,7 @@ const Layout: FunctionComponent<PropsWithChildren<LayoutProps>> = (
         nextWorkingDay,
         dayOfWeek
     } = useWorking()
+
 
     return (
         <>

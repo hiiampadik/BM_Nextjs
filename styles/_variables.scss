@@ -69,3 +69,23 @@ $breakpoint-4k-min: 3840px;
     }
   }
 }
+
+@keyframes appearOpacity {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes blur {
+  from {
+    filter: blur(50px);
+    opacity: 0;
+  }
+  to {
+    filter: blur(0px);
+    opacity: 1;
+  }
+}
