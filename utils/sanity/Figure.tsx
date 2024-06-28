@@ -28,7 +28,7 @@ const Figure: FunctionComponent<FigureProps> = ({image, alt, className}) => {
   return (
     <Image
       className={className}
-      sizes="(max-width: 1024px) 98vw, 49vw"
+      sizes="(max-width: 1024px) 110vw, 55vw"
       width={getWidth()}
       height={getHeight()}
       src={builder.image(image).auto("format").url()}

@@ -24,6 +24,7 @@
     "react-player": "^2.15.1",
     "react-social-media-embed": "^2.5.13",
     "sass": "^1.71.1",
+    "swiper": "^11.1.4",
     "usehooks-ts": "^2.15.1"
   },
   "devDependencies": {
