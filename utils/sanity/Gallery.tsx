@@ -1,9 +1,8 @@
 'use client'
-import styles from './GalleryBlock.module.scss'
 import React, {useState, FunctionComponent, useContext, useEffect} from "react";
-
+import styles from './GalleryBlock.module.scss'
 import BlockContent from '../../utils/sanity/BlockContent';
-import {CursorContext, CursorSVG} from '../../components/CustomStyles';
+import {CursorContext, CursorSVG} from '@/components/CustomStyles';
 import {usePathname} from 'next/navigation';
 
 interface GalleryProps {

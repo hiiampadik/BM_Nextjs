@@ -81,8 +81,7 @@ const Navigation: FunctionComponent<NavigationProps> = ({handleShowAbout, handle
                                           onMouseEnter={() => setCursorType(CursorSVG.EYES)}
                                           onMouseLeave={() => setCursorType(undefined)}
                    >
-                       <Image src={`/back.svg`} alt={'s'} width="30" height="30" />
-
+                        <Image src={`/back.svg`} alt={'s'} width="30" height="30" />
                    </Link> }
 
                    <Link

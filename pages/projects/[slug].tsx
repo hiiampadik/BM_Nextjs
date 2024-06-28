@@ -1,7 +1,7 @@
 import styles from "./index.module.scss";
 import { useRouter } from "next/router";
 import Layout from "../../components/Layout";
-import React, {useEffect, useState} from "react";
+import React, {FunctionComponent, PropsWithChildren, useEffect, useState} from "react";
 import ReactPlayer from 'react-player'
 import cs from '../../components/Languages/cs';
 import en from '../../components/Languages/en';
@@ -12,9 +12,16 @@ import Tag from '../../components/Filter/Tag';
 import Gallery from '../../utils/sanity/Gallery';
 import { classNames } from "@/utils/classNames";
 import {InstagramEmbed} from 'react-social-media-embed';
+import GallerySwiper from '@/utils/sanity/GallerySwiper';
 
-export default function Project() {
-  const params = useParams()
+interface ProjectProps {
+  readonly key: any
+  readonly initialUser: any
+}
+
+export default function Project({ key, initialUser }: ProjectProps) {
+
+    const params = useParams()
 
   const {data: projects} = useFetchProjects()
   const {data: project} = useFetchProject(params?.slug as string)
@@ -33,7 +40,10 @@ export default function Project() {
   const router = useRouter();
   const t = router.locale === "cs" ? cs : en;
 
-  const localize = (text: {cs: string, en: string}) => {
+  const localize = (text: {cs: string, en: string} | undefined) => {
+    if (!text){
+      return ''
+    }
     return router.locale === "cs" ? text.cs : text.en
   };
 
@@ -57,123 +67,127 @@ export default function Project() {
     return ''
   };
 
-
-  if (!project || !projects){
-    return
-  }
-
   return (
-      <Layout title={localize(project.title)}>
-          <div className={styles.projectContent}>
-            <div className={styles.projectTitleContainer}>
-              <h1>{localize(project.title)}</h1>
-            </div>
+      <Layout loading={!project || !projects} title={localize(project?.title)}>
+        {project &&
+            <>
+              <div className={styles.projectContent}>
+                <div className={styles.projectTitleContainer}>
+                  <h1>{localize(project.title)}</h1>
+                </div>
 
-            <div className={styles.projectTags}>
-              {project.myTags?.map((tag) => {
-                return (
-                    <Tag key={tag.value}
-                         value={getValue(tag.value)}
-                         href={{ pathname: '/', query: { filter: tag.value} }}
-                    />
-                );
-              })}
-            </div>
+                <div className={styles.projectTags}>
+                  {project.myTags?.map((tag) => {
+                    return (
+                        <Tag key={tag.value}
+                             value={getValue(tag.value)}
+                             href={{ pathname: '/', query: { filter: tag.value} }}
+                        />
+                    );
+                  })}
+                </div>
 
-            {(project.client || project.photographer || project.collaboration || project.web) &&
-              <div className={styles.projectInfoContainer}>
-                {getInfo(t.Client, project.client)}
-                {getInfo(t.Photographer, project.photographer)}
-                {getInfo(t.Collaboration, project.collaboration)}
-                {getInfo("Web", project.web)}
+                {(project.client || project.photographer || project.collaboration || project.web) &&
+                  <div className={styles.projectInfoContainer}>
+                    {getInfo(t.Client, project.client)}
+                    {getInfo(t.Photographer, project.photographer)}
+                    {getInfo(t.Collaboration, project.collaboration)}
+                    {getInfo("Web", project.web)}
+                  </div>
+                }
+
+                <div className={styles.projectText}>
+                  <BlockContent blocks={project.text} />
+                </div>
               </div>
-            }
-
-            <div className={styles.projectText}>
-              <BlockContent blocks={project.text} />
-            </div>
-          </div>
-          <div className={styles.projectGallery}>
-            {(hasVideo || hasInstagram) &&
-                <div className={styles.projectGalleryTabs}>
-                  <button className={classNames([styles.images, activeTab === 0 && styles.selected])}
-                          onClick={() => {
-                            if (activeTab !== 0) {
-                              setActiveTab(0)
-                            } else if (hasVideo && !hasInstagram) {
-                              setActiveTab(1)
-                            } else if (!hasVideo && hasInstagram) {
-                              setActiveTab(2)
-                            }
-                          }}
-                  >
-                    {t.gallery} ({project.galleryArray?.length})
-                  </button>
-                  {hasVideo &&
-                    <button className={classNames([styles.videos, activeTab === 1 && styles.selected])}
-                            onClick={() => {
-                              if (activeTab !== 1) {
-                                setActiveTab(1)
-                              } else if (hasVideo && !hasInstagram) {
-                                setActiveTab(0)
-                              }
-                            }}
-                    >
-                      Video ({project?.videos?.length})
-                    </button>
-                  }
-                  {hasInstagram &&
-                      <button className={classNames([styles.videos, activeTab === 2 && styles.selected])}
+              <div className={styles.projectGallery}>
+                {(hasVideo || hasInstagram) &&
+                    <div className={styles.projectGalleryTabs}>
+                      <button className={classNames([styles.images, activeTab === 0 && styles.selected])}
                               onClick={() => {
-                                if (activeTab !== 2) {
-                                  setActiveTab(2)
-                                } else if (!hasVideo && hasInstagram) {
+                                if (activeTab !== 0) {
                                   setActiveTab(0)
+                                } else if (hasVideo && !hasInstagram) {
+                                  setActiveTab(1)
+                                } else if (!hasVideo && hasInstagram) {
+                                  setActiveTab(2)
                                 }
                               }}
                       >
-                        Instagram ({project?.instagram?.length})
+                        {t.gallery} ({project.galleryArray?.length})
                       </button>
+                      {hasVideo &&
+                        <button className={classNames([styles.videos, activeTab === 1 && styles.selected])}
+                                onClick={() => {
+                                  if (activeTab !== 1) {
+                                    setActiveTab(1)
+                                  } else if (hasVideo && !hasInstagram) {
+                                    setActiveTab(0)
+                                  }
+                                }}
+                        >
+                          Video ({project?.videos?.length})
+                        </button>
+                      }
+                      {hasInstagram &&
+                          <button className={classNames([styles.videos, activeTab === 2 && styles.selected])}
+                                  onClick={() => {
+                                    if (activeTab !== 2) {
+                                      setActiveTab(2)
+                                    } else if (!hasVideo && hasInstagram) {
+                                      setActiveTab(0)
+                                    }
+                                  }}
+                          >
+                            Instagram ({project?.instagram?.length})
+                          </button>
+                      }
+                    </div>
+                }
+
+                <div className={classNames([
+                    styles.galleryContainer,
+                  (hasVideo || hasInstagram) && styles.hasTabs,
+                  (activeTab === 1 || activeTab === 2) && styles.overflowScroll
+                ])}>
+                  {activeTab === 0 &&
+                      <>
+                        {project.galleryArray !== undefined &&
+                            <GallerySwiper images={project.galleryArray} />
+                        }
+                      </>
+                  }
+
+                  {activeTab === 1 &&
+                      <div className={styles.projectVideos}>
+                          {project.videos?.map((url: any) => {
+                            return (
+                                <ReactPlayer key={url} url={url} controls={true}/>
+                            )
+                          } )}
+                      </div>
+                  }
+
+                  {activeTab === 2 &&
+                      <div className={styles.projectIG}>
+                          {project.instagram?.map((url: any, index: number) => {
+                            return (
+                                <div key={index}>
+                                  <InstagramEmbed url={url} width={400}/>
+                                </div>
+                            )
+                          } )}
+                      </div>
                   }
                 </div>
-            }
-
-            <div className={classNames([
-                styles.galleryContainer,
-              (hasVideo || hasInstagram) && styles.hasTabs,
-              (activeTab === 1 || activeTab === 2) && styles.overflowScroll
-            ])}>
-              {activeTab === 0 &&
-                  <>
-                    {project.galleryArray !== undefined &&
-                        <Gallery images={project.galleryArray} />
-                    }
-                  </>
-              }
-
-              {activeTab === 1 &&
-                  <div className={styles.projectVideos}>
-                      {project.videos?.map((url: any) => {
-                        return (
-                            <ReactPlayer key={url} url={url} controls={true}/>
-                        )
-                      } )}
-                  </div>
-              }
-
-              {activeTab === 2 &&
-                  <div className={styles.projectIG}>
-                      {project.instagram?.map((url: any, index: number) => {
-                        return (
-                            <div key={index}>
-                              <InstagramEmbed url={url} width={400}/>
-                            </div>
-                        )
-                      } )}
-                  </div>
-              }
-            </div>
-          </div>
+              </div>
+            </>
+        }
       </Layout>
   )
 }
+
+Project.getInitialProps = () => {
+  return { initialUser: {}, key: Number(new Date()) }
+}
+

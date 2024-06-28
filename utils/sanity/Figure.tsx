@@ -10,11 +10,11 @@ interface FigureProps {
     readonly image: any;
     readonly alt?: string
     readonly className?: string
+    readonly placeholderBlur?: boolean
 }
 
 
-const Figure: FunctionComponent<FigureProps> = ({image, alt, className}) => {
-
+const Figure: FunctionComponent<FigureProps> = ({image, alt, className, placeholderBlur = false}) => {
 
     const getWidth = () => {
         return 600
@@ -33,6 +33,9 @@ const Figure: FunctionComponent<FigureProps> = ({image, alt, className}) => {
       height={getHeight()}
       src={builder.image(image).auto("format").url()}
       alt={alt ?? ''}
+      // placeholder={placeholderBlur ? 'blur' : 'empty'}
+      // blurDataURL={image.asset.metadata.lqip}
+
 
     />
   )
