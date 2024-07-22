@@ -1,5 +1,5 @@
 'use client'
-import React, {FunctionComponent, useContext, useEffect, useRef} from "react";
+import React, {FunctionComponent, useContext, useEffect, useRef, useState} from "react";
 import styles from './GalleryBlock.module.scss'
 import {CursorContext, CursorSVG} from '@/components/CustomStyles';
 import {useRouter} from 'next/router';
@@ -27,6 +27,7 @@ const GallerySwiper: FunctionComponent<GalleryProps> = ({images}) => {
                 }}
                 loop={true}
                 effect="fade"
+                speed={300}
                 modules={[Pagination, Scrollbar]}
                 className={styles.swiperNavigation}
             >
@@ -63,12 +64,16 @@ const PrevButton: FunctionComponent = () => {
     )
 }
 
-
-
 const NextButton: FunctionComponent = () => {
     const swiper = useSwiper();
     const {setCursorType} = useContext(CursorContext);
+    const router = useRouter()
 
+    useEffect(() => {
+        if (swiper) {
+            swiper.slideTo(0)
+        }
+    }, [router])
     return (
         <button className={styles.nextButton}
                 onMouseEnter={() => setCursorType(CursorSVG.NEXT)}
