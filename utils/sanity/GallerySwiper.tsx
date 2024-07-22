@@ -36,7 +36,6 @@ const GallerySwiper: FunctionComponent<GalleryProps> = ({images}) => {
                             <Figure
                                 image={el.asset}
                                 alt={el.caption}
-                                placeholderBlur={true}
                             />
                         </SwiperSlide>
                     )

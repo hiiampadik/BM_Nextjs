@@ -1,5 +1,5 @@
 'use client'
-import React, {FunctionComponent, PropsWithChildren, useState} from 'react';
+import React, {FunctionComponent, PropsWithChildren, ReactElement, useState} from 'react';
 import Head from "next/head";
 import CustomStylesContext from '../components/CustomStyles';
 import Navigation from '../components/Navigation';
@@ -11,12 +11,14 @@ import {useWorking} from '@/utils/useWorking';
 interface LayoutProps {
     readonly title?: string
     readonly loading?: boolean;
+    readonly showAlways?: ReactElement
 }
 
 const Layout: FunctionComponent<PropsWithChildren<LayoutProps>> = (
     {children,
         title = 'Bronislav Musil',
-        loading = false
+        loading = false,
+        showAlways
     }) => {
 
     const {data: about} = useFetchAbout()
@@ -48,26 +50,28 @@ const Layout: FunctionComponent<PropsWithChildren<LayoutProps>> = (
             </Head>
             <CustomStylesContext >
                 <main>
-                    {loadingAbout || loading || about === null ?
-                        <Loading />
+                    <div>
+                        {loadingAbout ?
+                            <Loading />
                         :
-                        <div>
-                            <Navigation
-                                handleShowAbout={() => setShowAboutContainer(e => !e)}
-                                handleNameClick={() => setShowAboutContainer(false)}
-                                showAbout={showAboutContainer} />
+                            <>
+                                <Navigation
+                                    handleShowAbout={() => setShowAboutContainer(e => !e)}
+                                    handleNameClick={() => setShowAboutContainer(false)}
+                                    showAbout={showAboutContainer} />
 
-                            <About
-                                data={about}
-                                showAboutContainer={showAboutContainer}
-                                time={time!}
-                                working={working!}
-                                nextWorkingDay={nextWorkingDay!}
-                                dayOfWeek={dayOfWeek!}
-                            />
-                            {children}
-                        </div>
-                    }
+                                <About
+                                    data={about}
+                                    showAboutContainer={showAboutContainer}
+                                    time={time}
+                                    working={working}
+                                    nextWorkingDay={nextWorkingDay}
+                                    dayOfWeek={dayOfWeek}
+                                />
+                                {children}
+                            </>
+                        }
+                    </div>
                 </main>
             </CustomStylesContext>
         </>

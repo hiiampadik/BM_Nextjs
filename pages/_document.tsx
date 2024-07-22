@@ -5,6 +5,7 @@ export default function Document() {
     return (
         <Html>
             <Head>
+                <link rel="preload" href="https://use.typekit.net/pjp5dtl.css"/>
                 <link rel="stylesheet" href="https://use.typekit.net/pjp5dtl.css"/>
             </Head>
             <body>

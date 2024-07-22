@@ -5,15 +5,15 @@
   background-color: white;
   display: flex;
   flex-direction: column;
-  gap: $padding;
   padding: $padding * 2 0;
+  gap: 3vh;
 
   @media only screen and (min-width: $breakpoint-smallscreen-min) {
     left: 0;
     top: 0;
     width: 50vw;
     height: 100dvh;
-    justify-content: space-between;
+    justify-content: flex-start;
     z-index: 10;
 
     &::before{
@@ -53,13 +53,9 @@
   padding: $padding * 2;
 
   .aboutName{
-    background-image: url("../../public/BM2.svg");
-    background-repeat: no-repeat;
-    background-position: center;
     width: 100%;
     height: 15vh;
-
-    animation: blur ease-in-out forwards 1s;
+    //animation: blur ease-in-out forwards 1s;
   }
 
   .aboutFocus{
@@ -126,12 +122,8 @@
 }
 
 .aboutBio{
-  background-image: url("../../public/Bio.svg");
-  background-repeat: no-repeat;
-  background-position: center;
-  margin: 0 $padding * 2;
+  width: 100%;
   height: 15vh;
-  animation: blur ease-in-out forwards 1s;
 }
 
 .aboutStudies{
@@ -172,7 +164,8 @@
   font-size: 16px;
   line-height: 20px;
   text-align: center;
-  margin-top: $padding * 2;
+  margin-top: auto;
+  margin-bottom: $padding * 2;
 
   .aboutWorkingUntil {
     margin-top: 3px;

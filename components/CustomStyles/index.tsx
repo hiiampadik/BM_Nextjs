@@ -2,13 +2,15 @@
 import useMousePosition from '../../components/CustomStyles/useMousePosition';
 import Image from 'next/image'
 import styles from './index.module.scss'
-
-import React, {createContext, FunctionComponent, PropsWithChildren, useMemo, useState} from 'react';
+import figureStyles from '../../utils/sanity/Figure.module.scss'
+import React, {createContext, FunctionComponent, PropsWithChildren, useEffect, useMemo, useState} from 'react';
 import {useLocalStorage} from 'usehooks-ts';
 import {useWorking} from '@/utils/useWorking';
 import cs from '@/components/Languages/cs';
 import en from '@/components/Languages/en';
 import {useRouter} from 'next/router';
+import {classNames} from '@/utils/classNames';
+
 
 export enum CursorSVG {
     EYES = 'EYES',
@@ -107,6 +109,15 @@ const CustomStylesContext: FunctionComponent<PropsWithChildren> = ({children}) =
         dayOfWeek
     } = useWorking()
 
+    const [loaded, setLoaded] = useState(false)
+    const [prevCursor, setPrevCursor] = useState<CursorSVG | CursorText | undefined>(undefined)
+    useEffect(() => {
+        if (cursorType !== prevCursor){
+            setLoaded(false)
+        }
+        setPrevCursor(cursorType)
+    }, [cursorType])
+
     return (
         <CursorContext.Provider value={value} >
 
@@ -117,6 +128,8 @@ const CustomStylesContext: FunctionComponent<PropsWithChildren> = ({children}) =
                              style={{transform: `translate(${x + 20}px, ${y - (cursorSize) / 2}px)`}}
                         >
                             <Image
+                                onLoad={() => setLoaded(true)}
+                                className={classNames([figureStyles.cursor, loaded ? figureStyles.loaded : figureStyles.loading])}
                                 src={getSrc(cursorType)}
                                 alt={''}
                                 width={cursorSize}

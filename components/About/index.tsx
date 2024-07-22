@@ -12,16 +12,18 @@ import en from '@/components/Languages/en';
 import Fun from '@/components/Fun';
 import {CursorContext, CursorSVG} from '@/components/CustomStyles';
 import Link from '@/components/Link';
+import Image from 'next/image';
+import {useWorking} from '@/utils/useWorking';
 
 'useClient'
 
 interface AboutProps {
     readonly data?: any;
     readonly showAboutContainer: boolean;
-    readonly time: string
-    readonly working: boolean
-    readonly nextWorkingDay: string
-    readonly dayOfWeek: string
+    readonly time?: string
+    readonly working?: boolean
+    readonly nextWorkingDay?: string
+    readonly dayOfWeek?: string
 }
 
 const About: FunctionComponent<AboutProps> = (
@@ -37,6 +39,10 @@ const About: FunctionComponent<AboutProps> = (
     const {setCursorType } = useContext(CursorContext);
     const t = router.locale === "cs" ? cs : en;
 
+    const {
+        loading : loadingAbout
+    } = useWorking()
+
     if (pathname === null || pathname !== '/') {
         return <></>
     }
@@ -45,7 +51,7 @@ const About: FunctionComponent<AboutProps> = (
         <div className={classNames([styles.aboutContainer, showAboutContainer && styles.showContainer])}>
 
             <div className={styles.aboutHeader}>
-                <div className={styles.aboutName}/>
+                <Image priority={true} src={`/BM2.svg`} alt={'Graphics with name Bronislav Musil'} width={0} height={0} sizes={'50vw'} className={styles.aboutName}/>
                 {router?.locale === "cs" ?
                     <div className={styles.aboutFocus}>
                         <div className={styles.focusCategory}>
@@ -92,7 +98,7 @@ const About: FunctionComponent<AboutProps> = (
             <MarqueeContact />
 
             <div>
-                <div className={styles.aboutBio}/>
+                <Image priority={true} src={`/Bio.svg`} alt={'Graphics with section title - Bio'} width={0} height={0} sizes={'50vw'} className={styles.aboutBio}/>
                 <div className={classNames([styles.aboutStudies])}>
                     <BlockContent blocks={data?.studies} />
                 </div>
@@ -120,19 +126,18 @@ const About: FunctionComponent<AboutProps> = (
                 <div className={styles.aboutTime}>
                     {working ?
                         <>
-                            <div>{time}</div>
+                            <div>{time ?? '00:00:00'}</div>
                             <div className={styles.tiny}>{t.Prague}</div>
                         </>
                         :
                         <>
                             <div>{dayOfWeek}</div>
-                            <div>{time}</div>
+                            <div>{time ?? '00:00:00'}</div>
                             <div className={styles.tiny}>{t.Prague}</div>
                         </>
                     }
                 </div>
             </div>
-
 
             <Fun />
 
@@ -151,8 +156,6 @@ const About: FunctionComponent<AboutProps> = (
             {/*        })}*/}
             {/*    </div>*/}
             {/*</div>*/}
-
-
         </div>
     );
 

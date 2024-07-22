@@ -72,7 +72,7 @@ const Navigation: FunctionComponent<NavigationProps> = ({handleShowAbout, handle
                :
                <>
                    <Link href="/" className={styles.back} >
-                       <Image src={`/back.svg`} alt={'s'} width="30" height="30" />
+                       <Image priority={true} src={`/back.svg`} alt={'s'} width="30" height="30" />
                    </Link>
 
                    {nextProject && <Link  href="/projects/[slug]"
@@ -81,7 +81,7 @@ const Navigation: FunctionComponent<NavigationProps> = ({handleShowAbout, handle
                                           onMouseEnter={() => setCursorType(CursorSVG.EYES)}
                                           onMouseLeave={() => setCursorType(undefined)}
                    >
-                        <Image src={`/back.svg`} alt={'s'} width="30" height="30" />
+                        <Image priority={true} src={`/back.svg`} alt={'s'} width="30" height="30" />
                    </Link> }
 
                    <Link
