@@ -11,11 +11,20 @@
   display: flex;
   justify-content: center;
   align-items: center;
+  .line {
+    position: absolute;
+    top: $padding;
+    bottom: $padding;
+    background: black;
+    left: 50%;
+    border-left: 1px black solid;
+  }
 }
 
 .loadingContaiener{
   font-family: "PPNeueMontrealMono", monospace;
   font-weight: 500;
   font-size: 14px;
+
 
 }

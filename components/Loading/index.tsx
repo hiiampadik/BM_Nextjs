@@ -7,7 +7,7 @@ const Loading: FunctionComponent = () => {
     const [time, setTime] = useState(0);
 
     useEffect(() => {
-        const interval = setInterval(() => setTime(v => v+1), 500);
+        const interval = setInterval(() => setTime(v => v+1), 300);
         return () => {
             clearInterval(interval);
         };
@@ -25,7 +25,11 @@ const Loading: FunctionComponent = () => {
 
     return (
        <div className={styles.loadingWrapper}>
+           {/*<div className={styles.line}/>*/}
+
             <div className={styles.loadingContaiener}>
+
+
                 Loading{getDots()}
             </div>
        </div>
