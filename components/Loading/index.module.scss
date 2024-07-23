@@ -21,10 +21,31 @@
   }
 }
 
-.loadingContaiener{
+.loadingContainer:after{
   font-family: "PPNeueMontrealMono", monospace;
   font-weight: 500;
   font-size: 14px;
+  //animation: loading 1s infinite;
+  content: 'Loading';
+  position: relative;
+  @include whiteBoxStyle;
+  background: linear-gradient(90deg,
+          #4d4dff 5%,
+          white 50%,
 
+          black 51%,
+          grey 75%,
+          white 100%);
+  background-size: 200% 100%;
+  animation: 1s shift infinite;
+  animation-timing-function: ease-in-out;
+}
 
+@keyframes shift {
+  from {
+    background-position: 0;
+  }
+  to {
+    background-position: 200%;
+  }
 }

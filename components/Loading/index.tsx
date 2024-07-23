@@ -27,11 +27,7 @@ const Loading: FunctionComponent = () => {
        <div className={styles.loadingWrapper}>
            {/*<div className={styles.line}/>*/}
 
-            <div className={styles.loadingContaiener}>
-
-
-                Loading{getDots()}
-            </div>
+            <div className={styles.loadingContainer} />
        </div>
     );
 };

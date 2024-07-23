@@ -1,8 +1,9 @@
+'useClient'
 import {usePathname} from 'next/navigation';
-import React, {FunctionComponent, useContext} from 'react';
+import React, {FunctionComponent, useContext, useState} from 'react';
 import styles from './index.module.scss';
 import {MarqueeContact} from './Marquee';
-import {classNames} from '../../utils/classNames';
+import {classNames} from '@/utils/classNames';
 import {useRouter} from 'next/router';
 import BlockContent from '../../utils/sanity/BlockContent';
 import '@js-joda/timezone'
@@ -15,7 +16,6 @@ import Link from '@/components/Link';
 import Image from 'next/image';
 import {useWorking} from '@/utils/useWorking';
 
-'useClient'
 
 interface AboutProps {
     readonly data?: any;
@@ -43,15 +43,25 @@ const About: FunctionComponent<AboutProps> = (
         loading : loadingAbout
     } = useWorking()
 
+    const [bioLoaded, setBioLoaded] = useState(false)
+    const [nameLoaded, setNameLoaded] = useState(false)
+
     if (pathname === null || pathname !== '/') {
         return <></>
     }
 
     return (
         <div className={classNames([styles.aboutContainer, showAboutContainer && styles.showContainer])}>
-
             <div className={styles.aboutHeader}>
-                <Image priority={true} src={`/BM2.svg`} alt={'Graphics with name Bronislav Musil'} width={0} height={0} sizes={'50vw'} className={styles.aboutName}/>
+                <Image priority={true}
+                       src={`/BM2.svg`}
+                       alt={'Graphics with name Bronislav Musil'}
+                       width={0}
+                       height={0}
+                       sizes={'50vw'}
+                       onLoad={() => setNameLoaded(true)}
+                       className={classNames([styles.aboutName, nameLoaded ? styles.loaded : styles.loading])}
+                />
                 {router?.locale === "cs" ?
                     <div className={styles.aboutFocus}>
                         <div className={styles.focusCategory}>
@@ -98,7 +108,16 @@ const About: FunctionComponent<AboutProps> = (
             <MarqueeContact />
 
             <div>
-                <Image priority={true} src={`/Bio.svg`} alt={'Graphics with section title - Bio'} width={0} height={0} sizes={'50vw'} className={styles.aboutBio}/>
+                <Image
+                    priority={true}
+                    src={`/Bio.svg`}
+                    alt={'Graphics with section title - Bio'}
+                    width={0}
+                    height={0}
+                    sizes={'50vw'}
+                    onLoad={() => setBioLoaded(true)}
+                    className={classNames([styles.aboutBio, bioLoaded ? styles.loaded : styles.loading])}
+                />
                 <div className={classNames([styles.aboutStudies])}>
                     <BlockContent blocks={data?.studies} />
                 </div>
