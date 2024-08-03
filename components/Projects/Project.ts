@@ -3,6 +3,7 @@ export class Project {
 		public readonly client: any[] | undefined,
 		public readonly cover: any,
 		public readonly date: string,
+		public readonly ongoing: boolean | undefined,
 		public readonly gallery: any[],
 		public readonly galleryArray: any[] | undefined,
 		public readonly videos: any,

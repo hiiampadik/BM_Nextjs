@@ -27,6 +27,7 @@ export default {
      Collaboration: "Spolupráce",
      Back: "ZPĚT",
      Filter: 'Filtr',
+     Present: 'Součastnost',
 
      Touch: 'Kontakt',
      Clients: 'Klienti',

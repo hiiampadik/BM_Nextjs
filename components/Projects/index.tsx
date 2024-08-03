@@ -54,6 +54,8 @@ const Projects: FunctionComponent<ProjectsProps> = ({projects}) => {
         return ''
     };
 
+
+
     return (
         <div className={styles.projectsContainer}>
             {filteredProjects.map((project, index) => {
@@ -70,7 +72,9 @@ const Projects: FunctionComponent<ProjectsProps> = ({projects}) => {
                                    {router.locale === "cs" ?
                                        project.title.cs
                                        : project.title.en
-                                   }{" — "}{project.date}
+                                   }{" ("}{project.date}
+                                   {project.ongoing && ` – ${t.Present}`}
+                                   {')'}
                                </h1>
                            </div>
                            <div className={styles.projectCover}>

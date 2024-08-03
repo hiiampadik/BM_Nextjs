@@ -26,6 +26,7 @@ export default {
      Photographer: "Photographer",
      Collaboration: "Collaboration",
      Filter: 'Filter',
+     Present: 'Present',
 
      Touch: 'Get in Touch!',
      Clients: 'Clients',
