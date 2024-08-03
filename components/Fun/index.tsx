@@ -10,7 +10,7 @@ const Fun: FunctionComponent = () => {
         setCursorType,
     } = useContext(CursorContext);
 
-    const steps = [100, 300, 500]
+    const [steps] =  useState([100, 300, 500]);
 
     const [buttonText, setButtonText] = useState('')
 

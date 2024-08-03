@@ -1,5 +1,5 @@
 'use client'
-import React, {FunctionComponent, PropsWithChildren, ReactElement, useState} from 'react';
+import React, {FunctionComponent, PropsWithChildren, useState} from 'react';
 import Head from "next/head";
 import CustomStylesContext from '../components/CustomStyles';
 import Navigation from '../components/Navigation';
@@ -7,32 +7,32 @@ import About from '../components/About';
 import {useFetchAbout} from '@/utils/useSanityData';
 import Loading from '../components/Loading';
 import {useWorking} from '@/utils/useWorking';
+import {usePathname} from 'next/navigation';
 
 interface LayoutProps {
     readonly title?: string
     readonly loading?: boolean;
-    readonly showAlways?: ReactElement
 }
 
 const Layout: FunctionComponent<PropsWithChildren<LayoutProps>> = (
     {children,
         title = 'Bronislav Musil',
-        loading = false,
-        showAlways
+        loading = false
     }) => {
 
     const {data: about} = useFetchAbout()
 
     const [showAboutContainer, setShowAboutContainer] = useState(false)
 
+    const pathname = usePathname()
+
     const {
-        loading : loadingAbout,
+        loading : loadingTime,
         time,
         working,
         nextWorkingDay,
         dayOfWeek
     } = useWorking()
-
 
     return (
         <>
@@ -48,18 +48,20 @@ const Layout: FunctionComponent<PropsWithChildren<LayoutProps>> = (
                   content="Bronislav Musil's Portfolio. Graphic Designer and Programmer based in Prague, Czech Republic"
                 />
             </Head>
-            <CustomStylesContext >
+            <CustomStylesContext working={working}>
                 <main>
                     <div>
-                        {loadingAbout ?
+                        {(loadingTime || loading) &&
                             <Loading />
-                        :
-                            <>
-                                <Navigation
-                                    handleShowAbout={() => setShowAboutContainer(e => !e)}
-                                    handleNameClick={() => setShowAboutContainer(false)}
-                                    showAbout={showAboutContainer} />
+                        }
 
+                        <>
+                            <Navigation
+                                handleShowAbout={() => setShowAboutContainer(e => !e)}
+                                handleNameClick={() => setShowAboutContainer(false)}
+                                showAbout={showAboutContainer} />
+
+                            {pathname !== null && pathname === '/' &&
                                 <About
                                     data={about}
                                     showAboutContainer={showAboutContainer}
@@ -68,9 +70,10 @@ const Layout: FunctionComponent<PropsWithChildren<LayoutProps>> = (
                                     nextWorkingDay={nextWorkingDay}
                                     dayOfWeek={dayOfWeek}
                                 />
-                                {children}
-                            </>
-                        }
+                            }
+                            {children}
+                        </>
+
                     </div>
                 </main>
             </CustomStylesContext>

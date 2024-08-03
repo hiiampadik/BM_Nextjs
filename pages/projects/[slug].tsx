@@ -1,27 +1,21 @@
 import styles from "./index.module.scss";
-import { useRouter } from "next/router";
+import {useRouter} from "next/router";
 import Layout from "../../components/Layout";
-import React, {FunctionComponent, PropsWithChildren, useEffect, useState} from "react";
+import React, {useEffect, useState} from "react";
 import ReactPlayer from 'react-player'
 import cs from '../../components/Languages/cs';
 import en from '../../components/Languages/en';
 import BlockContent from '../../utils/sanity/BlockContent';
-import {useFetchProject, useFetchProjects} from '../../utils/useSanityData';
-import { useParams } from 'next/navigation'
+import {useFetchProject, useFetchProjects} from '@/utils/useSanityData';
+import {useParams} from 'next/navigation'
 import Tag from '../../components/Filter/Tag';
-import Gallery from '../../utils/sanity/Gallery';
-import { classNames } from "@/utils/classNames";
+import {classNames} from "@/utils/classNames";
 import {InstagramEmbed} from 'react-social-media-embed';
 import GallerySwiper from '@/utils/sanity/GallerySwiper';
 
-interface ProjectProps {
-  readonly key: any
-  readonly initialUser: any
-}
 
-export default function Project({ key, initialUser }: ProjectProps) {
-
-    const params = useParams()
+export default function Project() {
+  const params = useParams()
 
   const {data: projects} = useFetchProjects()
   const {data: project} = useFetchProject(params?.slug as string)
@@ -77,14 +71,13 @@ export default function Project({ key, initialUser }: ProjectProps) {
                 </div>
 
                 <div className={styles.projectTags}>
-                  {project.myTags?.map((tag) => {
-                    return (
+                  {project.myTags?.map((tag) => (
                         <Tag key={tag.value}
                              value={getValue(tag.value)}
                              href={{ pathname: '/', query: { filter: tag.value} }}
                         />
-                    );
-                  })}
+                    )
+                  )}
                 </div>
 
                 {(project.client || project.photographer || project.collaboration || project.web) &&
@@ -160,23 +153,19 @@ export default function Project({ key, initialUser }: ProjectProps) {
 
                   {activeTab === 1 &&
                       <div className={styles.projectVideos}>
-                          {project.videos?.map((url: any) => {
-                            return (
+                          {project.videos?.map((url: any) => (
                                 <ReactPlayer key={url} url={url} controls={true}/>
-                            )
-                          } )}
+                          ))}
                       </div>
                   }
 
                   {activeTab === 2 &&
                       <div className={styles.projectIG}>
-                          {project.instagram?.map((url: any, index: number) => {
-                            return (
+                          {project.instagram?.map((url: any, index: number) => (
                                 <div key={index}>
                                   <InstagramEmbed url={url} width={400}/>
                                 </div>
-                            )
-                          } )}
+                          ))}
                       </div>
                   }
                 </div>

@@ -4,9 +4,11 @@ import {ZonedDateTime, ZoneId} from '@js-joda/core';
 import cs from '@/components/Languages/cs';
 import en from '@/components/Languages/en';
 import {useRouter} from 'next/router';
+import {usePathname} from 'next/navigation';
 
 export const useWorking = () => {
     const router = useRouter();
+    const pathname = usePathname()
     const t = router.locale === "cs" ? cs : en;
 
     const [time, setTime] = useState<undefined | string>()
@@ -16,13 +18,45 @@ export const useWorking = () => {
 
     const [loading, setLoading] = useState(true)
 
+
+    useEffect(() => {
+        if (loading && pathname !== null && pathname === '/'){
+            setLoading(false)
+        }
+    }, [loading, pathname]);
+
     const convertToTwoDigit = (number: number) => {
         return number.toLocaleString('en-US', {
             minimumIntegerDigits: 2
         })
     }
 
-    const resolveNextWorkingDay = () => {
+    useEffect(() => {
+        const intervalId = setInterval(() => {
+            const date = ZonedDateTime.now(ZoneId.of("Europe/Prague"))
+            
+            // WORKING
+            if (date.dayOfWeek().value() < 6 &&
+                date.hour() >= 9 && date.hour() < 18) {
+                setWorking(true);
+            } else {
+                setWorking(false);
+            }
+
+            const minutes = convertToTwoDigit(date.minute());
+            const hours = convertToTwoDigit(date.hour());
+            const seconds = convertToTwoDigit(date.second());
+
+            // TIME
+            setTime(`${hours}:${minutes}:${seconds}`)
+
+        }, 1000)
+
+        return () => clearInterval(intervalId);
+    }, [])
+
+    useEffect(() => {
+        // NEXT WORKING DAY
         const date = ZonedDateTime.now(ZoneId.of("Europe/Prague"))
 
         if (date.dayOfWeek().value() < 6) {
@@ -69,9 +103,10 @@ export const useWorking = () => {
             // it is weekend
             setNextWorkingDay(t.Mon)
         }
-    }
+    }, [working, t]);
 
-    const resolveDayOfWeek = () => {
+    useEffect(() => {
+        // NAME OF THIS DAY
         const date = ZonedDateTime.now(ZoneId.of("Europe/Prague"))
 
         switch (date.dayOfWeek().value()){
@@ -97,41 +132,7 @@ export const useWorking = () => {
                 setDayOfWeek(t.ShortSun)
                 return;
         }
-    }
-
-    useEffect(() => {
-        const intervalId = setInterval(() => {
-            const date = ZonedDateTime.now(ZoneId.of("Europe/Prague"))
-            
-            // WORKING
-            if (date.dayOfWeek().value() < 6 &&
-                date.hour() >= 9 && date.hour() < 18) {
-                setWorking(true);
-            } else {
-                setWorking(false);
-            }
-
-            const minutes = convertToTwoDigit(date.minute());
-            const hours = convertToTwoDigit(date.hour());
-            const seconds = convertToTwoDigit(date.second());
-
-            // TIME
-            setTime(`${hours}:${minutes}:${seconds}`)
-
-        }, 1000)
-
-        return () => clearInterval(intervalId);
-    }, [])
-
-    useEffect(() => {
-        // NEXT WORKING DAY
-        resolveNextWorkingDay()
-    }, [working, t, resolveNextWorkingDay]);
-
-    useEffect(() => {
-        // NAME OF THIS DAY
-        resolveDayOfWeek()
-    }, [resolveDayOfWeek, t]);
+    }, [t]);
 
     useEffect(() => {
         if (loading
@@ -142,7 +143,7 @@ export const useWorking = () => {
         ){
             setLoading(false)
         }
-    }, [time, working, nextWorkingDay, dayOfWeek]);
+    }, [loading, time, working, nextWorkingDay, dayOfWeek]);
 
     return {loading, time, working, nextWorkingDay, dayOfWeek };
 };

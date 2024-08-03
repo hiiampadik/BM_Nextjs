@@ -30,7 +30,7 @@ const Gallery: FunctionComponent<GalleryProps> = ({images}) => {
             <button className={styles.nextButton}
                     onMouseEnter={() => setCursorType(CursorSVG.NEXT)}
                     onMouseLeave={() => setCursorType(undefined)}
-                    onClick={() => setIndex(value => (value += 1) % images.length)}
+                    onClick={() => setIndex(value => value + 1 % images.length)}
             />
             <div className={styles.pagination}>{index + 1}{'/'}{images.length}</div>
             <BlockContent blocks={images[index]} key={index} noLanguage />

@@ -1,5 +1,5 @@
 'use client'
-import React, {FunctionComponent, useContext, useEffect, useRef, useState} from "react";
+import React, {FunctionComponent, useContext, useEffect} from "react";
 import styles from './GalleryBlock.module.scss'
 import {CursorContext, CursorSVG} from '@/components/CustomStyles';
 import {useRouter} from 'next/router';
@@ -8,7 +8,7 @@ import 'swiper/css';
 import 'swiper/css/navigation';
 import 'swiper/css/pagination';
 import "swiper/css/scrollbar";
-import {Navigation, Pagination, Scrollbar} from 'swiper/modules';
+import {Pagination, Scrollbar} from 'swiper/modules';
 import Figure from '@/utils/sanity/Figure';
 
 // @refresh reset
@@ -73,7 +73,7 @@ const NextButton: FunctionComponent = () => {
         if (swiper) {
             swiper.slideTo(0)
         }
-    }, [router])
+    }, [swiper, router])
     return (
         <button className={styles.nextButton}
                 onMouseEnter={() => setCursorType(CursorSVG.NEXT)}

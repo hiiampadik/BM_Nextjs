@@ -19,7 +19,7 @@ interface NavigationProps {
 
 const Navigation: FunctionComponent<NavigationProps> = ({handleShowAbout, handleNameClick, showAbout}) => {
     const router = useRouter();
-    const pathname = usePathname()
+    const pathname =  usePathname()
     const params = useParams()
     const {data: projects} = useFetchProjects()
     const {data: project} = useFetchProject(params?.slug as string)

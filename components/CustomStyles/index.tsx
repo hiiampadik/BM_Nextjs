@@ -3,9 +3,8 @@ import useMousePosition from '../../components/CustomStyles/useMousePosition';
 import Image from 'next/image'
 import styles from './index.module.scss'
 import figureStyles from '../../utils/sanity/Figure.module.scss'
-import React, {createContext, FunctionComponent, PropsWithChildren, useEffect, useMemo, useState} from 'react';
+import React, {createContext, FunctionComponent, PropsWithChildren, useEffect, useState} from 'react';
 import {useLocalStorage} from 'usehooks-ts';
-import {useWorking} from '@/utils/useWorking';
 import cs from '@/components/Languages/cs';
 import en from '@/components/Languages/en';
 import {useRouter} from 'next/router';
@@ -81,7 +80,11 @@ export const CursorContext = createContext<{
     setCursorType: () => {},
 });
 
-const CustomStylesContext: FunctionComponent<PropsWithChildren> = ({children}) => {
+interface CustomStylesContextProps {
+    readonly working?: boolean
+}
+
+const CustomStylesContext: FunctionComponent<PropsWithChildren<CustomStylesContextProps>> = ({children, working}) => {
     const router = useRouter();
     const t = router.locale === "cs" ? cs : en;
 
@@ -101,14 +104,6 @@ const CustomStylesContext: FunctionComponent<PropsWithChildren> = ({children}) =
         setCursorType
     };
 
-    const {
-        loading : loadingAbout,
-        time,
-        working,
-        nextWorkingDay,
-        dayOfWeek
-    } = useWorking()
-
     const [loaded, setLoaded] = useState(false)
     const [prevCursor, setPrevCursor] = useState<CursorSVG | CursorText | undefined>(undefined)
     useEffect(() => {
@@ -116,7 +111,7 @@ const CustomStylesContext: FunctionComponent<PropsWithChildren> = ({children}) =
             setLoaded(false)
         }
         setPrevCursor(cursorType)
-    }, [cursorType])
+    }, [cursorType, prevCursor])
 
     return (
         <CursorContext.Provider value={value} >

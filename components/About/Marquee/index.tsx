@@ -2,7 +2,7 @@ import React, {FunctionComponent, useContext} from 'react';
 import Marquee from "react-fast-marquee";
 import styles from './index.module.scss';
 import Link from '@/components/Link';
-import {CursorContext, CursorSVG, CursorText} from '../../CustomStyles';
+import {CursorContext, CursorText} from '../../CustomStyles';
 
 
 export const MarqueeContact: FunctionComponent = () => {

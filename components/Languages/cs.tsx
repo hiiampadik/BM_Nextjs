@@ -1,3 +1,4 @@
+// eslint-disable-next-line import/no-anonymous-default-export
 export default {
      about: 'O mně',
      projects: 'Projekty',

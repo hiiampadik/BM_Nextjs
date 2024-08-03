@@ -1,6 +1,6 @@
 import React, {FunctionComponent} from 'react';
 import styles from './index.module.scss';
-import {classNames} from '../../utils/classNames';
+import {classNames} from '@/utils/classNames';
 import Link from 'next/link';
 
 interface TagProps {

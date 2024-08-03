@@ -1,6 +1,5 @@
-'useClient'
-import {usePathname} from 'next/navigation';
-import React, {FunctionComponent, useContext, useState} from 'react';
+"use client"
+import React, {FunctionComponent, useState} from 'react';
 import styles from './index.module.scss';
 import {MarqueeContact} from './Marquee';
 import {classNames} from '@/utils/classNames';
@@ -11,11 +10,8 @@ import Barcode from 'react-barcode';
 import cs from '@/components/Languages/cs';
 import en from '@/components/Languages/en';
 import Fun from '@/components/Fun';
-import {CursorContext, CursorSVG} from '@/components/CustomStyles';
 import Link from '@/components/Link';
 import Image from 'next/image';
-import {useWorking} from '@/utils/useWorking';
-
 
 interface AboutProps {
     readonly data?: any;
@@ -34,21 +30,11 @@ const About: FunctionComponent<AboutProps> = (
         nextWorkingDay,
         dayOfWeek
     }) => {
-    const pathname = usePathname()
     const router = useRouter();
-    const {setCursorType } = useContext(CursorContext);
     const t = router.locale === "cs" ? cs : en;
-
-    const {
-        loading : loadingAbout
-    } = useWorking()
 
     const [bioLoaded, setBioLoaded] = useState(false)
     const [nameLoaded, setNameLoaded] = useState(false)
-
-    if (pathname === null || pathname !== '/') {
-        return <></>
-    }
 
     return (
         <div className={classNames([styles.aboutContainer, showAboutContainer && styles.showContainer])}>
