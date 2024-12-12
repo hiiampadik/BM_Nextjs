@@ -1,6 +1,7 @@
 /** @type {import('next-sitemap').IConfig} */
 module.exports = {
-  siteUrl: "bronislavmusil.com",
-  generateRobotsTxt: true, // (optional)
-  // ...other options
+  siteUrl: process.env.SITE_URL || "https://bronislavmusil.com",
+  generateRobotsTxt: true,
+  // Sitemaps are generated dynamically from fetched Sanity content
+  generateIndexSitemap: false,
 };

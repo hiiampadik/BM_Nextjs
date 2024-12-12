@@ -177,6 +177,6 @@ export default function Project() {
 }
 
 Project.getInitialProps = () => {
-  return { initialUser: {}, key: Number(new Date()) }
+  return { key: Number(new Date()) }
 }
 
