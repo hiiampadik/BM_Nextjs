@@ -8,6 +8,7 @@ import {useFetchAbout} from '@/utils/useSanityData';
 import Loading from '../components/Loading';
 import {useWorking} from '@/utils/useWorking';
 import {usePathname} from 'next/navigation';
+import {useRouter} from 'next/router';
 
 interface LayoutProps {
     readonly title?: string
@@ -25,6 +26,19 @@ const Layout: FunctionComponent<PropsWithChildren<LayoutProps>> = (
     const [showAboutContainer, setShowAboutContainer] = useState(false)
 
     const pathname = usePathname()
+    const router = useRouter();  // Get current locale from router
+    const getLocale = () => {
+        switch (router.locale) {
+            case 'en':
+                return 'en_US';  // English locale
+            case 'cs':
+                return 'cs_CZ';  // Czech locale
+            default:
+                return 'en_US';  // Default to English
+        }
+    };
+
+    const currentUrl = `bronislavmusil.com${router.asPath}`;
 
     const {
         loading : loadingTime,
@@ -38,28 +52,52 @@ const Layout: FunctionComponent<PropsWithChildren<LayoutProps>> = (
         <>
             <Head>
                 <title>{title}</title>
-                <meta name="viewport" content="width=device-width, initial-scale=1" />
+                <meta name="viewport" content="width=device-width, initial-scale=1"/>
                 <meta
-                  name="keywords"
-                  content="Bronislav Musil, Bronislav, Musil, Graphic, Grafický, Design, Graphic Design, Grafický Design, Programování, Programming, Creative, Designer, Graphic Designer, Brno, Grafický Designér, Programátor, Programmer, UMPRUM, Zkrat Kolektiv, Zkrat, Zkrat Col., Zkrat Collective, Zkrat.PDF, Zkrat PDF, Portfolio"
+                    name="keywords"
+                    content="Bronislav Musil, Bronislav, Musil, Graphic, Grafický, Design, Graphic Design, Grafický Design, Programování, Programming, Creative, Designer, Graphic Designer, Brno, Grafický Designér, Programátor, Programmer, UMPRUM, Zkrat Kolektiv, Zkrat, Zkrat Col., Zkrat Collective, Zkrat.PDF, Zkrat PDF, Portfolio"
                 />
                 <meta
-                  name="description"
-                  content="Bronislav Musil's Portfolio. Graphic Designer and Programmer based in Prague, Czech Republic"
+                    name="description"
+                    content="Bronislav Musil's Portfolio. Graphic Designer and Programmer based in Prague, Czech Republic"
                 />
+
+                <meta name="robots" content="index, follow"/>
+                <meta charSet="utf-8"/>
+
+                <meta property="og:site_name" content="Bronislav Musil"/>
+                <meta property="og:locale" content={getLocale()}/>
+                <meta property="og:title" content={title ?? "Bronislav Musil"}/>
+                <meta property="og:description" content="Bronislav Musil's Portfolio. Graphic Designer and Programmer based in Prague, Czech Republic"/>
+                <meta property="og:type" content="website"/>
+                <meta property="og:url" content={currentUrl}/>
+
+                <meta property="og:image" content=''/>
+                <meta property="og:image:type" content="image/jpg"/>
+                <meta property="og:image:width" content="1440"/>
+                <meta property="og:image:height" content="960"/>
+
+                <meta name="twitter:card" content="summary_large_image"/>
+                <meta name="twitter:title" content={title ?? "Bronislav Musil"}/>
+                <meta name="twitter:description" content="Bronislav Musil's Portfolio. Graphic Designer and Programmer based in Prague, Czech Republic"/>
+
+                <meta name="twitter:image" content=''/>
+                <meta name="twitter:image:type" content="image/jpg"/>
+                <meta name="twitter:image:width" content="1440"/>
+                <meta name="twitter:image:height" content="960"/>
             </Head>
             <CustomStylesContext working={working}>
                 <main>
                     <div>
                         {(loadingTime || loading) &&
-                            <Loading />
+                            <Loading/>
                         }
 
                         <>
                             <Navigation
                                 handleShowAbout={() => setShowAboutContainer(e => !e)}
                                 handleNameClick={() => setShowAboutContainer(false)}
-                                showAbout={showAboutContainer} />
+                                showAbout={showAboutContainer}/>
 
                             {pathname !== null && pathname === '/' &&
                                 <About

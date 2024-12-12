@@ -1,6 +1,6 @@
 /** @type {import('next-sitemap').IConfig} */
 module.exports = {
-  siteUrl: "https://bronislavmusil.com",
+  siteUrl: "bronislavmusil.com",
   generateRobotsTxt: true, // (optional)
   // ...other options
 };
