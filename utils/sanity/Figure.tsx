@@ -28,17 +28,45 @@ const Figure: FunctionComponent<FigureProps> = ({image, alt, className, placehol
     const [loaded, setLoaded] = useState<boolean>(false)
 
   return (
-    <Image
+  <img
       onLoad={() => setLoaded(true)}
       className={classNames([loaded ? styles.loaded : styles.loading, className])}
       sizes="(max-width: 1024px) 110vw, 55vw"
       width={WIDTH}
       height={getHeight()}
-      src={builder.image(image).auto("format").url()}
       alt={alt ?? ''}
-      placeholder={placeholderBlur ? 'blur' : 'empty'}
-      blurDataURL={builder.image(image).width(1).blur(50).url()}
-
+      srcSet={`
+                      ${builder
+          .image(image)
+          .auto("format")
+          .width(320)
+          .url()} 320w,
+                      ${builder
+          .image(image)
+          .auto("format")
+          .width(480)
+          .url()} 480w,
+                      ${builder
+          .image(image)
+          .auto("format")
+          .width(800)
+          .url()} 800w,
+                      ${builder
+          .image(image)
+          .auto("format")
+          .width(1300)
+          .url()} 1300w,
+                      ${builder
+          .image(image)
+          .auto("format")
+          .width(1600)
+          .url()} 1600w,
+                      ${builder
+          .image(image)
+          .auto("format")
+          .width(2000)
+          .url()} 2000w,
+                    `}
 
     />
   )
