@@ -3,7 +3,7 @@
 import imageUrlBuilder from "@sanity/image-url";
 import client from "../../client";
 import Image from "next/image";
-import {FunctionComponent, useState} from 'react';
+import {FunctionComponent, useEffect, useRef, useState} from 'react';
 import { getImageDimensions } from '@sanity/asset-utils';
 import {classNames} from '@/utils/classNames';
 import styles from './Figure.module.scss';
@@ -27,15 +27,23 @@ const Figure: FunctionComponent<FigureProps> = ({image, alt, className, placehol
 
     const [loaded, setLoaded] = useState<boolean>(false)
 
-  return (
-  <img
-      onLoad={() => setLoaded(true)}
-      className={classNames([loaded ? styles.loaded : styles.loading, className])}
-      sizes="(max-width: 1024px) 110vw, 55vw"
-      width={WIDTH}
-      height={getHeight()}
-      alt={alt ?? ''}
-      srcSet={`
+    const imgRef = useRef<HTMLImageElement | null>(null);
+    useEffect(() => {
+        if (imgRef.current?.complete) {
+            setLoaded(true);
+        }
+    }, []);
+
+    return (
+    <img
+        ref={imgRef}
+        onLoad={() => setLoaded(true)}
+        className={classNames([loaded ? styles.loaded : styles.loading, className])}
+        sizes="(max-width: 1024px) 110vw, 55vw"
+        width={WIDTH}
+        height={getHeight()}
+        alt={alt ?? ''}
+        srcSet={`
                       ${builder
           .image(image)
           .auto("format")
