@@ -10,6 +10,7 @@ import {useWorking} from '@/utils/useWorking';
 import {usePathname} from 'next/navigation';
 import {useRouter} from 'next/router';
 
+
 interface LayoutProps {
     readonly title?: string
     readonly loading?: boolean;
@@ -73,20 +74,20 @@ const Layout: FunctionComponent<PropsWithChildren<LayoutProps>> = (
                 <meta property="og:type" content="website"/>
                 <meta property="og:url" content={currentUrl}/>
 
-                <meta property="og:image" content=''/>
-                <meta property="og:image:type" content="image/jpg"/>
-                <meta property="og:image:width" content="1440"/>
-                <meta property="og:image:height" content="960"/>
+                <meta property="og:image" content='/OG_Image.png'/>
+                <meta property="og:image:type" content="image/png"/>
+                <meta property="og:image:width" content="946"/>
+                <meta property="og:image:height" content="950"/>
 
                 <meta name="twitter:card" content="summary_large_image"/>
                 <meta name="twitter:title" content={title ?? "Bronislav Musil"}/>
                 <meta name="twitter:description"
                       content="Bronislav Musil's Portfolio. Graphic Designer and Programmer based in Prague, Czech Republic"/>
 
-                <meta name="twitter:image" content=''/>
-                <meta name="twitter:image:type" content="image/jpg"/>
-                <meta name="twitter:image:width" content="1440"/>
-                <meta name="twitter:image:height" content="960"/>
+                <meta name="twitter:image" content='/OG_Image.png'/>
+                <meta name="twitter:image:type" content="image/png"/>
+                <meta name="twitter:image:width" content="946"/>
+                <meta name="twitter:image:height" content="950"/>
 
                 <link rel="icon" type="image/png" href="/favicon/favicon-96x96.png" sizes="96x96"/>
                 <link rel="icon" type="image/svg+xml" href="/favicon/favicon.svg"/>

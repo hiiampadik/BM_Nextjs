@@ -12,7 +12,10 @@ import Tag from '../../components/Filter/Tag';
 import {classNames} from "@/utils/classNames";
 import {InstagramEmbed} from 'react-social-media-embed';
 import GallerySwiper from '@/utils/sanity/GallerySwiper';
+import imageUrlBuilder from '@sanity/image-url';
+import client from '@/client';
 
+const builder = imageUrlBuilder(client);
 
 export default function Project() {
   const params = useParams()
@@ -61,39 +64,51 @@ export default function Project() {
     return ''
   };
 
+  const jsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'Project',
+    name: localize(project?.title),
+    image: project ? builder.image(project.cover) : undefined,
+  }
+
   return (
       <Layout loading={!project || !projects} title={localize(project?.title)}>
         {project &&
             <>
-              <div className={styles.projectContent}>
+              <section className={styles.projectContent}>
+                <script
+                    type="application/ld+json"
+                    dangerouslySetInnerHTML={{__html: JSON.stringify(jsonLd)}}
+                />
+
                 <div className={styles.projectTitleContainer}>
                   <h1>{localize(project.title)}</h1>
                 </div>
 
                 <div className={styles.projectTags}>
                   {project.myTags?.map((tag) => (
-                        <Tag key={tag.value}
-                             value={getValue(tag.value)}
-                             href={{ pathname: '/', query: { filter: tag.value} }}
-                        />
-                    )
+                          <Tag key={tag.value}
+                               value={getValue(tag.value)}
+                               href={{pathname: '/', query: {filter: tag.value}}}
+                          />
+                      )
                   )}
                 </div>
 
                 {(project.client || project.photographer || project.collaboration || project.web) &&
-                  <div className={styles.projectInfoContainer}>
-                    {getInfo(t.Client, project.client)}
-                    {getInfo(t.Photographer, project.photographer)}
-                    {getInfo(t.Collaboration, project.collaboration)}
-                    {getInfo("Web", project.web)}
-                  </div>
+                    <div className={styles.projectInfoContainer}>
+                      {getInfo(t.Client, project.client)}
+                      {getInfo(t.Photographer, project.photographer)}
+                      {getInfo(t.Collaboration, project.collaboration)}
+                      {getInfo("Web", project.web)}
+                    </div>
                 }
 
                 <div className={styles.projectText}>
-                  <BlockContent blocks={project.text} />
+                  <BlockContent blocks={project.text}/>
                 </div>
-              </div>
-              <div className={styles.projectGallery}>
+              </section>
+              <section className={styles.projectGallery}>
                 {(hasVideo || hasInstagram) &&
                     <div className={styles.projectGalleryTabs}>
                       <button className={classNames([styles.images, activeTab === 0 && styles.selected])}
@@ -169,7 +184,7 @@ export default function Project() {
                       </div>
                   }
                 </div>
-              </div>
+              </section>
             </>
         }
       </Layout>
