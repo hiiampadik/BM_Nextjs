@@ -59,7 +59,7 @@ const Layout: FunctionComponent<PropsWithChildren<LayoutProps>> = (
                 />
                 <meta
                     name="description"
-                    content="Bronislav Musil's Portfolio. Graphic Designer and Programmer based in Prague, Czech Republic"
+                    content="Graphic Designer and Programmer based in Prague, Czech Republic"
                 />
 
                 <meta name="robots" content="index, follow"/>
@@ -68,7 +68,8 @@ const Layout: FunctionComponent<PropsWithChildren<LayoutProps>> = (
                 <meta property="og:site_name" content="Bronislav Musil"/>
                 <meta property="og:locale" content={getLocale()}/>
                 <meta property="og:title" content={title ?? "Bronislav Musil"}/>
-                <meta property="og:description" content="Bronislav Musil's Portfolio. Graphic Designer and Programmer based in Prague, Czech Republic"/>
+                <meta property="og:description"
+                      content="Bronislav Musil's Portfolio. Graphic Designer and Programmer based in Prague, Czech Republic"/>
                 <meta property="og:type" content="website"/>
                 <meta property="og:url" content={currentUrl}/>
 
@@ -79,12 +80,19 @@ const Layout: FunctionComponent<PropsWithChildren<LayoutProps>> = (
 
                 <meta name="twitter:card" content="summary_large_image"/>
                 <meta name="twitter:title" content={title ?? "Bronislav Musil"}/>
-                <meta name="twitter:description" content="Bronislav Musil's Portfolio. Graphic Designer and Programmer based in Prague, Czech Republic"/>
+                <meta name="twitter:description"
+                      content="Bronislav Musil's Portfolio. Graphic Designer and Programmer based in Prague, Czech Republic"/>
 
                 <meta name="twitter:image" content=''/>
                 <meta name="twitter:image:type" content="image/jpg"/>
                 <meta name="twitter:image:width" content="1440"/>
                 <meta name="twitter:image:height" content="960"/>
+
+                <link rel="icon" type="image/png" href="/favicon/favicon-96x96.png" sizes="96x96"/>
+                <link rel="icon" type="image/svg+xml" href="/favicon/favicon.svg"/>
+                <link rel="shortcut icon" href="/favicon/favicon.ico"/>
+                <link rel="apple-touch-icon" sizes="180x180" href="/favicon/apple-touch-icon.png"/>
+                <meta name="apple-mobile-web-app-title" content="Bronislav Musil"/>
             </Head>
             <CustomStylesContext working={working}>
                 <main>
