@@ -13,6 +13,7 @@ export class Project {
 		public readonly slug: {current: string, _type: string},
 		public readonly text: {cs: any[], en: any[]},
 		public readonly title: {cs: string, en: string},
+		public readonly seoDescription: {cs: string, en: string} | undefined,
 
 		public readonly web: any[] | undefined,
 		public readonly photographer: any[] | undefined,

@@ -6,23 +6,19 @@ import ReactPlayer from 'react-player'
 import cs from '../../components/Languages/cs';
 import en from '../../components/Languages/en';
 import BlockContent from '../../utils/sanity/BlockContent';
-import {useFetchProject, useFetchProjects} from '@/utils/useSanityData';
-import {useParams} from 'next/navigation'
 import Tag from '../../components/Filter/Tag';
 import {classNames} from "@/utils/classNames";
 import {InstagramEmbed} from 'react-social-media-embed';
 import GallerySwiper from '@/utils/sanity/GallerySwiper';
 import imageUrlBuilder from '@sanity/image-url';
-import client from '@/client';
+import client, {sanityFetch} from '@/client';
+import {GetStaticPropsContext} from 'next';
+import {QUERY_PROJECT, QUERY_PROJECTS_SLUGS} from '@/sanity/queries';
+import {Project as ProjectClass} from '@/components/Projects/Project';
+import {getImageDimensions} from '@sanity/asset-utils';
 
-const builder = imageUrlBuilder(client);
-
-export default function Project() {
-  const params = useParams()
-
-  const {data: projects} = useFetchProjects()
-  const {data: project} = useFetchProject(params?.slug as string)
-
+export default function Project({pageProps}: any) {
+  const project = pageProps.project as ProjectClass
   const [activeTab, setActiveTab] = useState<0 | 1 | 2>(0);
 
   const [hasVideo, setHasVideo] = useState(project?.videos?.length > 0)
@@ -37,8 +33,8 @@ export default function Project() {
   const router = useRouter();
   const t = router.locale === "cs" ? cs : en;
 
-  const localize = (text: {cs: string, en: string} | undefined) => {
-    if (!text){
+  const localize = (text: { cs: string, en: string } | undefined) => {
+    if (!text) {
       return ''
     }
     return router.locale === "cs" ? text.cs : text.en
@@ -47,10 +43,10 @@ export default function Project() {
   const getInfo = (title: string, value: any[] | undefined) => {
     if (value) {
       return (
-        <div className={styles.info}>
-          <h2>{title}</h2>
-          <BlockContent blocks={value} noLanguage />
-        </div>
+          <div className={styles.info}>
+            <h2>{title}</h2>
+            <BlockContent blocks={value} noLanguage/>
+          </div>
       );
     }
   };
@@ -64,23 +60,22 @@ export default function Project() {
     return ''
   };
 
-  const jsonLd = {
-    '@context': 'https://schema.org',
-    '@type': 'Project',
-    name: localize(project?.title),
-    image: project ? builder.image(project.cover) : undefined,
-  }
+  const builder = imageUrlBuilder(client);
+  const coverDimensions = getImageDimensions(project.cover)
 
   return (
-      <Layout loading={!project || !projects} title={localize(project?.title)}>
+      <Layout
+          title={localize(project.title)}
+          seoDescription={project.seoDescription}
+          image={{
+            url: builder.image(project.cover).auto("format").width(800).quality(60).url(),
+            height: coverDimensions?.height.toString() ?? '',
+            width: coverDimensions?.width.toString() ?? '',
+          }}
+      >
         {project &&
             <>
               <section className={styles.projectContent}>
-                <script
-                    type="application/ld+json"
-                    dangerouslySetInnerHTML={{__html: JSON.stringify(jsonLd)}}
-                />
-
                 <div className={styles.projectTitleContainer}>
                   <h1>{localize(project.title)}</h1>
                 </div>
@@ -125,17 +120,17 @@ export default function Project() {
                         {t.gallery} ({project.galleryArray?.length})
                       </button>
                       {hasVideo &&
-                        <button className={classNames([styles.videos, activeTab === 1 && styles.selected])}
-                                onClick={() => {
-                                  if (activeTab !== 1) {
-                                    setActiveTab(1)
-                                  } else if (hasVideo && !hasInstagram) {
-                                    setActiveTab(0)
-                                  }
-                                }}
-                        >
-                          Video ({project?.videos?.length})
-                        </button>
+                          <button className={classNames([styles.videos, activeTab === 1 && styles.selected])}
+                                  onClick={() => {
+                                    if (activeTab !== 1) {
+                                      setActiveTab(1)
+                                    } else if (hasVideo && !hasInstagram) {
+                                      setActiveTab(0)
+                                    }
+                                  }}
+                          >
+                            Video ({project?.videos?.length})
+                          </button>
                       }
                       {hasInstagram &&
                           <button className={classNames([styles.videos, activeTab === 2 && styles.selected])}
@@ -154,33 +149,33 @@ export default function Project() {
                 }
 
                 <div className={classNames([
-                    styles.galleryContainer,
+                  styles.galleryContainer,
                   (hasVideo || hasInstagram) && styles.hasTabs,
                   (activeTab === 1 || activeTab === 2) && styles.overflowScroll
                 ])}>
                   {activeTab === 0 &&
                       <>
                         {project.galleryArray !== undefined &&
-                            <GallerySwiper images={project.galleryArray} />
+                            <GallerySwiper images={project.galleryArray}/>
                         }
                       </>
                   }
 
                   {activeTab === 1 &&
                       <div className={styles.projectVideos}>
-                          {project.videos?.map((url: any) => (
-                                <ReactPlayer key={url} url={url} controls={true}/>
-                          ))}
+                        {project.videos?.map((url: any) => (
+                            <ReactPlayer key={url} url={url} controls={true}/>
+                        ))}
                       </div>
                   }
 
                   {activeTab === 2 &&
                       <div className={styles.projectIG}>
-                          {project.instagram?.map((url: any, index: number) => (
-                                <div key={index}>
-                                  <InstagramEmbed url={url} width={400}/>
-                                </div>
-                          ))}
+                        {project.instagram?.map((url: any, index: number) => (
+                            <div key={index}>
+                              <InstagramEmbed url={url} width={400}/>
+                            </div>
+                        ))}
                       </div>
                   }
                 </div>
@@ -191,7 +186,28 @@ export default function Project() {
   )
 }
 
-Project.getInitialProps = () => {
-  return { key: Number(new Date()) }
-}
 
+export async function getStaticPaths() {
+  const slugs = await sanityFetch({query: QUERY_PROJECTS_SLUGS, useCdn: false});
+  const locales = ['cs', 'en'];
+  const paths = slugs.flatMap((slug: string) =>
+      locales.map((locale) => ({
+        params: { slug },
+        locale,
+      }))
+  );
+  return {
+    paths,
+    fallback: 'blocking',
+  };
+}
+export async function getStaticProps(context: GetStaticPropsContext) {
+  const data = await sanityFetch({query: QUERY_PROJECT, params: {slug: context.params?.slug}, useCdn: false});
+
+  return {
+    props: {
+      project: data.project,
+    },
+    revalidate: 86400,
+  };
+}

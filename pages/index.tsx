@@ -1,39 +1,34 @@
-'use client'
-
 import Projects from '../components/Projects';
 import styles from './page.module.scss';
 import Layout from '../components/Layout';
 import Filter from '../components/Filter';
-import { useFetchProjects} from '@/utils/useSanityData';
 import React from 'react';
-import {useSearchParams} from 'next/navigation';
+import {sanityFetch} from '@/client';
+import {QUERY_PROJECTS} from '@/sanity/queries';
+import {Project as ProjectClass} from '@/components/Projects/Project';
 
-export default function Home() {
-    const {data: projects} = useFetchProjects()
-    const searchParams = useSearchParams()
-    const filter = searchParams?.get('filter')
-
-    const jsonLd = {
-        '@context': 'https://schema.org',
-        '@type': 'Project',
-        name: filter ? filter : 'Homepage',
-        description: filter ? filter + " Projects" : "Graphic Designer and Programmer based in Prague, Czech Republic"
-    }
+export default function Home({pageProps}: any) {
+    const projects: ProjectClass[] = pageProps.projects
 
     return (
-        <Layout loading={projects === null}>
-            {projects &&
-                <section className={styles.rightContainer}>
-                    <script
-                        type="application/ld+json"
-                        dangerouslySetInnerHTML={{__html: JSON.stringify(jsonLd)}}
-                    />
+        <Layout>
+            <section className={styles.rightContainer}>
 
-                    <Filter projects={projects}/>
-                    <Projects projects={projects}/>
-                </section>
-            }
+                <Filter projects={projects}/>
+                <Projects projects={projects}/>
+            </section>
         </Layout>
     );
+}
+
+export async function getStaticProps() {
+    const data = await sanityFetch({query: QUERY_PROJECTS, useCdn: false});
+
+    return {
+        props: {
+            projects: data,
+        },
+        revalidate: 86400,
+    };
 }
 

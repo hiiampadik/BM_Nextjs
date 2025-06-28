@@ -12,7 +12,7 @@ interface AppProps {
     readonly router: NextRouter
 }
 
-const MyApp: FunctionComponent<AppProps> = ({ Component, router, ...pageProps}) => {
+const MyApp: FunctionComponent<AppProps> = ({ Component, router, ...props}) => {
 
   useEffect(() => {
     const handleRouteChange = (url: string) => {
@@ -42,7 +42,7 @@ const MyApp: FunctionComponent<AppProps> = ({ Component, router, ...pageProps}) 
           `}
       </Script>
         <AnimatePresence>
-            <Component key={router.route} {...pageProps} />
+            <Component key={router.route} {...props} />
         </AnimatePresence>
     </>
   );
