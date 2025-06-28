@@ -4,7 +4,6 @@ import Head from "next/head";
 import CustomStylesContext from '../components/CustomStyles';
 import Navigation from '../components/Navigation';
 import About from '../components/About';
-import {useFetchAbout} from '@/utils/useSanityData';
 import {useWorking} from '@/utils/useWorking';
 import {usePathname} from 'next/navigation';
 import {useRouter} from 'next/router';
@@ -18,6 +17,7 @@ export const WEBSITE_URL = 'https://www.bronislavmusil.com'
 interface LayoutProps {
     readonly title?: string
     readonly seoDescription?: {cs: string, en: string}
+    readonly about?: any
     readonly image?: {
         url: string,
         width: string,
@@ -27,12 +27,12 @@ interface LayoutProps {
 
 const Layout: FunctionComponent<PropsWithChildren<LayoutProps>> = (
     {children,
+        about,
         title,
         image,
         seoDescription
     }) => {
 
-    const {data: about} = useFetchAbout()
     const router = useRouter();  // Get current locale from router
 
     const websiteDescription = router.locale === 'cs' ? WEBSITE_DESCRIPTION_CZ : WEBSITE_DESCRIPTION_EN

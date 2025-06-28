@@ -12,3 +12,7 @@ export const QUERY_PROJECTS = defineQuery(`
     *[_type == "projects"] | order(orderRank)
 `)
 
+export const QUERY_ABOUT = defineQuery(`*[_type == 'about'][0]`)
+
+
+

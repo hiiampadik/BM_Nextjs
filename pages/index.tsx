@@ -4,14 +4,14 @@ import Layout from '../components/Layout';
 import Filter from '../components/Filter';
 import React from 'react';
 import {sanityFetch} from '@/client';
-import {QUERY_PROJECTS} from '@/sanity/queries';
+import {QUERY_ABOUT, QUERY_PROJECTS} from '@/sanity/queries';
 import {Project as ProjectClass} from '@/components/Projects/Project';
 
 export default function Home({pageProps}: any) {
     const projects: ProjectClass[] = pageProps.projects
 
     return (
-        <Layout>
+        <Layout about={pageProps.about}>
             <section className={styles.rightContainer}>
 
                 <Filter projects={projects}/>
@@ -23,10 +23,12 @@ export default function Home({pageProps}: any) {
 
 export async function getStaticProps() {
     const data = await sanityFetch({query: QUERY_PROJECTS, useCdn: false});
+    const about = await sanityFetch({query: QUERY_ABOUT, useCdn: false});
 
     return {
         props: {
             projects: data,
+            about: about,
         },
         revalidate: 86400,
     };
