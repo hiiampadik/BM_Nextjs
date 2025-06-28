@@ -8,7 +8,6 @@ import {useFetchAbout} from '@/utils/useSanityData';
 import {useWorking} from '@/utils/useWorking';
 import {usePathname} from 'next/navigation';
 import {useRouter} from 'next/router';
-import {ImageUrlBuilder} from '@sanity/image-url/lib/types/builder';
 
 
 export const WEBSITE_NAME = 'Bronislav Musil'
