@@ -15,11 +15,21 @@ const SiteMap = function () {
 
 export async function getServerSideProps({ res }) {
     const baseUrl = process.env.SITE_URL || 'https://bronislavmusil.com/';
+
     const pages = await client.fetch(allPagesQuery);
-    const slugs = pages.map(
+
+    const slugs = []
+
+    slugs.push(`
+        <loc>${baseUrl}</loc>
+        <changefreq>weekly</changefreq>
+        <priority>1</priority>
+    `)
+
+    slugs.push(pages.map(
         (page) =>
             `
-      <loc>${baseUrl}${page.slug.replace('/', '')}</loc>
+      <loc>${baseUrl}projects/${page.slug.replace('/', '')}</loc>
       <changefreq>weekly</changefreq>
       <priority>0.7</priority>
       <image:image>
@@ -27,9 +37,10 @@ export async function getServerSideProps({ res }) {
         <image:title>${page.title}</image:title>
       </image:image>
     `
-    );
+    ));
 
     const locations = [...slugs];
+
     const createSitemap = () => `<?xml version="1.0" encoding="UTF-8"?>
     <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" 
         xmlns:news="http://www.google.com/schemas/sitemap-news/0.9" 
