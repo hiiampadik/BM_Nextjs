@@ -13,7 +13,6 @@ export default function Home({pageProps}: any) {
     return (
         <Layout about={pageProps.about}>
             <section className={styles.rightContainer}>
-
                 <Filter projects={projects}/>
                 <Projects projects={projects}/>
             </section>

@@ -36,6 +36,8 @@ const About: FunctionComponent<AboutProps> = (
     const [bioLoaded, setBioLoaded] = useState(false)
     const [nameLoaded, setNameLoaded] = useState(false)
 
+    const loaded = bioLoaded && nameLoaded
+
     return (
         <div className={classNames([styles.aboutContainer, showAboutContainer && styles.showContainer])}>
             <div className={styles.aboutHeader}>
@@ -46,7 +48,7 @@ const About: FunctionComponent<AboutProps> = (
                        height={0}
                        sizes={'50vw'}
                        onLoad={() => setNameLoaded(true)}
-                       className={classNames([styles.aboutName, nameLoaded ? styles.loaded : styles.loading])}
+                       className={classNames([styles.aboutName, loaded ? styles.loaded : styles.loading])}
                 />
                 {router?.locale === "cs" ?
                     <div className={styles.aboutFocus}>
@@ -102,33 +104,33 @@ const About: FunctionComponent<AboutProps> = (
                     height={0}
                     sizes={'50vw'}
                     onLoad={() => setBioLoaded(true)}
-                    className={classNames([styles.aboutBio, bioLoaded ? styles.loaded : styles.loading])}
+                    className={classNames([styles.aboutBio, loaded ? styles.loaded : styles.loading])}
                 />
                 <div className={classNames([styles.aboutStudies])}>
                     <BlockContent blocks={data?.studies} />
                 </div>
             </div>
 
-            <div className={styles.aboutTimeContainer}>
+            <div className={classNames([styles.aboutTimeContainer])}>
                 {working ?
-                        <div className={styles.aboutWorkingUntil}>
-                            <div>{t.Working}</div>
-                            <div>{t.Until}</div>
-                            <div>{t.WorkingEnd}</div>
-                        </div>
+                    <div className={classNames([styles.aboutWorkingUntil, time ? styles.loaded : styles.loading])}>
+                        <div>{t.Working}</div>
+                        <div>{t.Until}</div>
+                        <div>{t.WorkingEnd}</div>
+                    </div>
                     :
-                        <div className={styles.aboutWorkingUntil}>
-                            <div>{t.NotWorking}</div>
-                            <div>{t.Until}</div>
-                            <div>{nextWorkingDay}</div>
-                            <div>{t.WorkingStart}</div>
-                        </div>
+                    <div className={classNames([styles.aboutWorkingUntil, time ? styles.loaded : styles.loading])}>
+                        <div>{t.NotWorking}</div>
+                        <div>{t.Until}</div>
+                        <div>{nextWorkingDay}</div>
+                        <div>{t.WorkingStart}</div>
+                    </div>
                 }
                 <div className={styles.aboutBarcode}>
                     <Barcode value={'96 02 06'} displayValue={false} />
                 </div>
 
-                <div className={styles.aboutTime}>
+                <div className={classNames([styles.aboutTime, time ? styles.loaded : styles.loading])}>
                     {working ?
                         <>
                             <div>{time ?? '00:00:00'}</div>
