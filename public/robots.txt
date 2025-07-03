@@ -3,7 +3,7 @@ User-agent: *
 Allow: /
 
 # Host
-Host: https://bronislavmusil.com
+Host: https://www.bronislavmusil.com
 
 # Sitemaps
-Sitemap: https://bronislavmusil.com/sitemap.xml
+Sitemap: https://www.bronislavmusil.com/sitemap.xml

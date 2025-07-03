@@ -34,6 +34,7 @@ export default async function handler(req, res) {
                 return res.json({ revalidated: true });
 
             case 'about':
+                console.log(`===== Revalidating: about`);
                 await Promise.all([
                     res.revalidate(`/cs`),
                     res.revalidate(`/en`)

@@ -26,7 +26,7 @@ const SiteMap = function () {
 };
 
 export async function getServerSideProps({ res }) {
-    const baseUrl = 'https://bronislavmusil.com/';
+    const baseUrl = 'https://www.bronislavmusil.com/';
     const pages = await client.fetch(allPagesQuery);
     const slugs = []
 
