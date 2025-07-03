@@ -208,6 +208,6 @@ export async function getStaticProps(context: GetStaticPropsContext) {
     props: {
       project: data.project,
     },
-    revalidate: 86400,
+    revalidate: 259200,
   };
 }

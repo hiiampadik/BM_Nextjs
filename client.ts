@@ -16,7 +16,7 @@ export default client;
 export async function sanityFetch<const QueryString extends string>(
     {   query,
         params = {},
-        revalidate = 86400, // two days, // default revalidation time in seconds
+        revalidate = 259200, // three days, // default revalidation time in seconds
         useCdn = true,
         tags = []
     }: {

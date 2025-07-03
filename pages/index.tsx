@@ -29,7 +29,7 @@ export async function getStaticProps() {
             projects: data,
             about: about,
         },
-        revalidate: 86400,
+        revalidate: 259200,
     };
 }
 
