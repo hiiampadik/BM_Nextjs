@@ -37,12 +37,10 @@
 .swiperNavigation {
   height: calc(100% - $padding * 2);
 
-  :global {
-    .swiper-pagination {
-      color: white;
-      font-family: ibm-plex-mono, monospace;
-      font-size: 14px;
-      text-align: center;
-    }
+  :global(.swiper-pagination) {
+    color: white;
+    font-family: ibm-plex-mono, monospace;
+    font-size: 14px;
+    text-align: center;
   }
 }
