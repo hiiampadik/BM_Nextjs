@@ -44,7 +44,7 @@ const Layout: FunctionComponent<PropsWithChildren<LayoutProps>> = (
     const pageImageHeight = image?.height ?? '512'
 
 
-    const jsonLd = {
+    let jsonLd = {
         '@context': 'https://schema.org',
         "@graph":[
             {
@@ -62,22 +62,18 @@ const Layout: FunctionComponent<PropsWithChildren<LayoutProps>> = (
                 "publisher":{"@id": WEBSITE_URL + "#organization"},
                 'description': websiteDescription
             },
-            {
-                '@type': router.asPath === '/' ? 'WebPage' : 'Article',
-                "@id": currentUrl + "#website",
-                "url": currentUrl,
-                'name': pageTitle,
-                'description': pageDescription,
-                'inLanguage': router.locale,
-                'primaryImageOfPage': {
-                    '@type': 'ImageObject',
-                    'url': pageImage,
-                    'width': pageImageWidth,
-                    'height': pageImageHeight
+            router.asPath === '/' ? undefined :
+                {
+                    '@type': 'Article',
+                    "@id": currentUrl + "#website",
+                    "url": currentUrl,
+                    'name': pageTitle,
+                    'description': pageDescription,
+                    'image': pageImage
                 }
-            }
         ]
     }
+
 
     const [showAboutContainer, setShowAboutContainer] = useState(false)
 
