@@ -13,11 +13,11 @@ export default async function handler(req, res) {
     if (req.method !== 'POST') return res.status(405).end('Method Not Allowed')
     if (!SANITY_WEBHOOK_SECRET) return res.status(500).json({ ok: false, message: 'Missing SANITY_WEBHOOK_SECRET' })
 
-    // const signature = req.headers[SIGNATURE_HEADER_NAME.toLowerCase()]
+    const signature = req.headers[SIGNATURE_HEADER_NAME.toLowerCase()]
     const rawBody = (await getRawBody(req)).toString('utf8')
 
-    // const isValid = isValidSignature(rawBody, signature, SANITY_WEBHOOK_SECRET)
-    // if (!isValid) return res.status(401).json({ ok: false, message: 'Invalid signature' })
+    const isValid = isValidSignature(rawBody, signature, SANITY_WEBHOOK_SECRET)
+    if (!isValid) return res.status(401).json({ ok: false, message: 'Invalid signature' })
 
     let body
     try {
