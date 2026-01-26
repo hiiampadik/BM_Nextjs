@@ -29,28 +29,27 @@ export default async function handler(req, res) {
     try {
         const type = body._type
 
-        if (type === 'document') {
-            const slug = body?.slug?.current
+        if (type === 'projects') {
+            const slug = body.slug // string
             if (!slug) {
-                await Promise.all([
-                    res.revalidate(`/en`),
-                    res.revalidate(`/`),
-                ])
-
-                return res.json({revalidated: true})
-            } else {
-
-                const path = `projects/${slug}`
-
-                await Promise.all([
-                    res.revalidate(`/en/${path}`),
-                    res.revalidate(`/${path}`),
-                    res.revalidate(`/en`),
-                    res.revalidate(`/`),
-                ])
-
-                return res.json({revalidated: true})
+                await Promise.all([res.revalidate('/'), res.revalidate('/en')])
+                return res.json({ revalidated: true })
             }
+
+            const path = `projects/${slug}`
+            await Promise.all([
+                res.revalidate(`/${path}`),
+                res.revalidate(`/en/${path}`),
+                res.revalidate(`/`),
+                res.revalidate(`/en`),
+            ])
+
+            return res.json({ revalidated: true })
+        }
+
+        if (type === 'about') {
+            await Promise.all([res.revalidate('/'), res.revalidate('/en')])
+            return res.json({ revalidated: true })
         }
 
         return res.status(400).json({ ok: false, message: `Unsupported type: ${type}` })
