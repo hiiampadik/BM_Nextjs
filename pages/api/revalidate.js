@@ -32,14 +32,21 @@ export default async function handler(req, res) {
         if (type === 'projects') {
             const slug = body.slug // string
             if (!slug) {
-                await Promise.all([res.revalidate('/cs'), res.revalidate('/en')])
+                await Promise.all([
+                    res.revalidate('/'),
+                    res.revalidate('/cs'),
+                    res.revalidate('/en'),
+                ])
                 return res.json({ revalidated: true })
             }
 
             const path = `projects/${slug}`
+
             await Promise.all([
                 res.revalidate(`/cs/${path}`),
                 res.revalidate(`/en/${path}`),
+                res.revalidate(`/projects/${slug}`), // pokud existuje bez locale
+                res.revalidate(`/`),
                 res.revalidate(`/cs`),
                 res.revalidate(`/en`),
             ])
@@ -48,7 +55,11 @@ export default async function handler(req, res) {
         }
 
         if (type === 'about') {
-            await Promise.all([res.revalidate('/cs'), res.revalidate('/en')])
+            await Promise.all([
+                res.revalidate('/'),
+                res.revalidate('/cs'),
+                res.revalidate('/en'),
+            ])
             return res.json({ revalidated: true })
         }
 
