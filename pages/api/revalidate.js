@@ -31,23 +31,26 @@ export default async function handler(req, res) {
 
         if (type === 'document') {
             const slug = body?.slug?.current
-            if (!slug) return res.status(400).json({ ok: false, message: 'Missing slug' })
+            if (!slug) {
+                await Promise.all([
+                    res.revalidate(`/en`),
+                    res.revalidate(`/`),
+                ])
 
-            const path = `projects/${slug}`
+                return res.json({revalidated: true})
+            } else {
 
-            await Promise.all([
-                res.revalidate(`/en/${path}`),
-                res.revalidate(`/${path}`),
-                res.revalidate(`/en`),
-                res.revalidate(`/`),
-            ])
+                const path = `projects/${slug}`
 
-            return res.json({ revalidated: true })
-        }
+                await Promise.all([
+                    res.revalidate(`/en/${path}`),
+                    res.revalidate(`/${path}`),
+                    res.revalidate(`/en`),
+                    res.revalidate(`/`),
+                ])
 
-        if (type === 'about') {
-            await Promise.all([res.revalidate(`/`), res.revalidate(`/en`)])
-            return res.json({ revalidated: true })
+                return res.json({revalidated: true})
+            }
         }
 
         return res.status(400).json({ ok: false, message: `Unsupported type: ${type}` })
