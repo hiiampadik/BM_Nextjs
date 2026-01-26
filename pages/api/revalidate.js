@@ -13,6 +13,9 @@ export default async function handler(req, res) {
         return;
     }
 
+    const response = new Response("Is Valid", { status: 200 })
+
+
     try {
         const type = req.body['_type'];
 
