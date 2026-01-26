@@ -1,62 +1,57 @@
-import { isValidSignature, SIGNATURE_HEADER_NAME } from '@sanity/webhook';
+import { isValidSignature, SIGNATURE_HEADER_NAME } from '@sanity/webhook'
+import getRawBody from 'raw-body'
 
-const SANITY_WEBHOOK_SECRET = process.env.SANITY_WEBHOOK_SECRET;
+export const config = {
+    api: { bodyParser: false },
+}
+
+const SANITY_WEBHOOK_SECRET = process.env.SANITY_WEBHOOK_SECRET
 
 export default async function handler(req, res) {
-    const signature = req.headers[SIGNATURE_HEADER_NAME];
-    const isValid = isValidSignature(JSON.stringify(req.body), signature, SANITY_WEBHOOK_SECRET);
+    console.log('WEBHOOK HIT', req.method, new Date().toISOString())
 
-    // Validate signature
-    if (!isValid) {
-        console.log(`===== Not valid signature`);
-        res.status(401).json({ success: false, message: 'Invalid signature' });
-        return;
+    if (req.method !== 'POST') return res.status(405).end('Method Not Allowed')
+    if (!SANITY_WEBHOOK_SECRET) return res.status(500).json({ ok: false, message: 'Missing SANITY_WEBHOOK_SECRET' })
+
+    const signature = req.headers[SIGNATURE_HEADER_NAME.toLowerCase()]
+    const rawBody = (await getRawBody(req)).toString('utf8')
+
+    const isValid = isValidSignature(rawBody, signature, SANITY_WEBHOOK_SECRET)
+    if (!isValid) return res.status(401).json({ ok: false, message: 'Invalid signature' })
+
+    let body
+    try {
+        body = JSON.parse(rawBody)
+    } catch {
+        return res.status(400).json({ ok: false, message: 'Invalid JSON' })
     }
 
-    const response = new Response("Is Valid", { status: 200 })
-
-
     try {
-        const type = req.body['_type'];
+        const type = body._type
 
-        let path = '';
-        let slug = ''
-        switch(type){
-            case 'projects':
-                slug = req.body.slug.current
-                console.log(`===== Revalidating: ${type}, ${slug}`);
-                path = `projects/${slug}`;
+        if (type === 'projects') {
+            const slug = body?.slug?.current
+            if (!slug) return res.status(400).json({ ok: false, message: 'Missing slug' })
 
-                await Promise.all([
-                    res.revalidate(`/en/${path}`),
-                    res.revalidate(`/${path}`),
-                    res.revalidate(`/en`),
-                    res.revalidate(`/`)
-                ]);
+            const path = `projects/${slug}`
 
-                return res.json({ revalidated: true });
+            await Promise.all([
+                res.revalidate(`/en/${path}`),
+                res.revalidate(`/${path}`),
+                res.revalidate(`/en`),
+                res.revalidate(`/`),
+            ])
 
-            case 'about':
-                console.log(`===== Revalidating: about`);
-                await Promise.all([
-                    res.revalidate(`/`),
-                    res.revalidate(`/en`)
-                ]);
-
-                return res.json({ revalidated: true });
-
-            default:
-                console.log(`===== Wrong type ${type}`);
-                res.status(401).json({ success: false, message: 'Invalid Type' });
-                return
+            return res.json({ revalidated: true })
         }
 
+        if (type === 'about') {
+            await Promise.all([res.revalidate(`/`), res.revalidate(`/en`)])
+            return res.json({ revalidated: true })
+        }
 
-
+        return res.status(400).json({ ok: false, message: `Unsupported type: ${type}` })
     } catch (err) {
-        // Could not revalidate. The stale page will continue to be shown until
-        // this issue is fixed.
-        console.log(`===== Error ${err.message}`);
-        res.status(401).json({ success: false, message: 'Could not Revalidate' });
+        return res.status(500).json({ ok: false, message: err?.message ?? 'Revalidate failed' })
     }
 }
