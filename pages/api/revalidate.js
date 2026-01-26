@@ -26,9 +26,9 @@ export default async function handler(req, res) {
 
                 await Promise.all([
                     res.revalidate(`/en/${path}`),
-                    res.revalidate(`/cs/${path}`),
-                    res.revalidate(`/cs`),
-                    res.revalidate(`/en`)
+                    res.revalidate(`/${path}`),
+                    res.revalidate(`/en`),
+                    res.revalidate(`/`)
                 ]);
 
                 return res.json({ revalidated: true });
@@ -36,7 +36,7 @@ export default async function handler(req, res) {
             case 'about':
                 console.log(`===== Revalidating: about`);
                 await Promise.all([
-                    res.revalidate(`/cs`),
+                    res.revalidate(`/`),
                     res.revalidate(`/en`)
                 ]);
 

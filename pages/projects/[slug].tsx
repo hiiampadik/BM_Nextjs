@@ -19,6 +19,7 @@ import {getImageDimensions} from '@sanity/asset-utils';
 
 export default function Project({pageProps}: any) {
   const project = pageProps.project as ProjectClass
+
   const [activeTab, setActiveTab] = useState<0 | 1 | 2>(0);
 
   const [hasVideo, setHasVideo] = useState(project?.videos?.length > 0)
@@ -201,12 +202,15 @@ export async function getStaticPaths() {
     fallback: 'blocking',
   };
 }
+
 export async function getStaticProps(context: GetStaticPropsContext) {
-  const data = await sanityFetch({query: QUERY_PROJECT, params: {slug: context.params?.slug}, useCdn: false});
+  const { slug } = context.params as { slug: string };
+  const {project} = await sanityFetch({query: QUERY_PROJECT, params: { slug }, useCdn: false});
+
 
   return {
     props: {
-      project: data.project,
+        project,
     },
     revalidate: 259200,
   };
