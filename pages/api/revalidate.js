@@ -29,7 +29,7 @@ export default async function handler(req, res) {
     try {
         const type = body._type
 
-        if (type === 'projects') {
+        if (type === 'document') {
             const slug = body?.slug?.current
             if (!slug) return res.status(400).json({ ok: false, message: 'Missing slug' })
 
