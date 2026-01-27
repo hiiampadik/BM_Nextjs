@@ -1,70 +1,57 @@
-import { isValidSignature, SIGNATURE_HEADER_NAME } from '@sanity/webhook'
-import getRawBody from 'raw-body'
+import { revalidateTag } from 'next/cache'
 
-export const config = {
-    api: { bodyParser: false },
-}
-
-const SANITY_WEBHOOK_SECRET = process.env.SANITY_WEBHOOK_SECRET
+const REVALIDATE_SECRET = process.env.REVALIDATE_SECRET
 
 export default async function handler(req, res) {
-    console.log('WEBHOOK HIT', req.method, new Date().toISOString())
+    console.log('REVALIDATE HIT', req.method, new Date().toISOString())
 
-    if (req.method !== 'POST') return res.status(405).end('Method Not Allowed')
-    if (!SANITY_WEBHOOK_SECRET) return res.status(500).json({ ok: false, message: 'Missing SANITY_WEBHOOK_SECRET' })
+    if (req.method !== 'POST') {
+        return res.status(405).json({ success: false, message: 'Method Not Allowed' })
+    }
 
-    const signature = req.headers[SIGNATURE_HEADER_NAME.toLowerCase()]
-    const rawBody = (await getRawBody(req)).toString('utf8')
+    if (!REVALIDATE_SECRET) {
+        return res.status(500).json({ success: false, message: 'Missing REVALIDATE_SECRET' })
+    }
 
-    const isValid = isValidSignature(rawBody, signature, SANITY_WEBHOOK_SECRET)
-    if (!isValid) return res.status(401).json({ ok: false, message: 'Invalid signature' })
+    // Validate Bearer token
+    const authHeader = req.headers.authorization
+    if (!authHeader || !authHeader.startsWith('Bearer ')) {
+        return res.status(401).json({ success: false, message: 'Missing or invalid Authorization header' })
+    }
 
-    let body
-    try {
-        body = JSON.parse(rawBody)
-    } catch {
-        return res.status(400).json({ ok: false, message: 'Invalid JSON' })
+    const token = authHeader.slice(7) // Remove "Bearer " prefix
+    if (token !== REVALIDATE_SECRET) {
+        return res.status(401).json({ success: false, message: 'Invalid token' })
+    }
+
+    // Parse body
+    const { tags } = req.body
+
+    if (!tags || !Array.isArray(tags) || tags.length === 0) {
+        return res.status(400).json({ success: false, message: 'Missing or invalid tags array' })
     }
 
     try {
-        const type = body._type
+        const revalidatedTags = []
 
-        if (type === 'projects') {
-            const slug = body.slug // string
-            if (!slug) {
-                await Promise.all([
-                    res.revalidate('/'),
-                    res.revalidate('/cs'),
-                    res.revalidate('/en'),
-                ])
-                return res.json({ revalidated: true })
+        for (const tag of tags) {
+            if (typeof tag === 'string' && tag.trim() !== '') {
+                revalidateTag(tag)
+                revalidatedTags.push(tag)
+                console.log(`Revalidated tag: ${tag}`)
             }
-
-            const path = `projects/${slug}`
-
-            await Promise.all([
-                res.revalidate(`/cs/${path}`),
-                res.revalidate(`/en/${path}`),
-                res.revalidate(`/projects/${slug}`), // pokud existuje bez locale
-                res.revalidate(`/`),
-                res.revalidate(`/cs`),
-                res.revalidate(`/en`),
-            ])
-
-            return res.json({ revalidated: true })
         }
 
-        if (type === 'about') {
-            await Promise.all([
-                res.revalidate('/'),
-                res.revalidate('/cs'),
-                res.revalidate('/en'),
-            ])
-            return res.json({ revalidated: true })
-        }
-
-        return res.status(400).json({ ok: false, message: `Unsupported type: ${type}` })
+        return res.json({
+            success: true,
+            revalidatedTags,
+            message: `Revalidated ${revalidatedTags.length} tag(s)`
+        })
     } catch (err) {
-        return res.status(500).json({ ok: false, message: err?.message ?? 'Revalidate failed' })
+        console.error('Revalidation error:', err)
+        return res.status(500).json({
+            success: false,
+            message: err?.message ?? 'Revalidation failed'
+        })
     }
 }

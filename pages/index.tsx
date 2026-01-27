@@ -21,8 +21,8 @@ export default function Home({pageProps}: any) {
 }
 
 export async function getStaticProps() {
-    const data = await sanityFetch({query: QUERY_PROJECTS, useCdn: false});
-    const about = await sanityFetch({query: QUERY_ABOUT, useCdn: false});
+    const data = await sanityFetch({query: QUERY_PROJECTS, tags: ['projects']});
+    const about = await sanityFetch({query: QUERY_ABOUT, tags: ['about']});
 
     return {
         props: {

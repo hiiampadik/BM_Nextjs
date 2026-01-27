@@ -189,7 +189,7 @@ export default function Project({pageProps}: any) {
 
 
 export async function getStaticPaths() {
-  const slugs = await sanityFetch({query: QUERY_PROJECTS_SLUGS, useCdn: false});
+  const slugs = await sanityFetch({query: QUERY_PROJECTS_SLUGS});
   const locales = ['cs', 'en'];
   const paths = slugs.flatMap((slug: string) =>
       locales.map((locale) => ({
@@ -205,8 +205,7 @@ export async function getStaticPaths() {
 
 export async function getStaticProps(context: GetStaticPropsContext) {
   const { slug } = context.params as { slug: string };
-  const {project} = await sanityFetch({query: QUERY_PROJECT, params: { slug }, useCdn: false});
-
+  const {project} = await sanityFetch({query: QUERY_PROJECT, params: { slug }, tags: [`project-${slug}`]});
 
   return {
     props: {

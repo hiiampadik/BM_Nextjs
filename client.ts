@@ -1,5 +1,6 @@
 // sanity.js
 import {createClient, QueryParams} from '@sanity/client'
+import {unstable_cache} from 'next/cache'
 
 // Import using ESM URL imports in environments that supports it:
 
@@ -16,14 +17,22 @@ export default client;
 export async function sanityFetch<const QueryString extends string>(
     {   query,
         params = {},
-        useCdn = true,
+        tags = [],
     }: {
     query: QueryString
     params?: QueryParams
-    useCdn?: boolean
+    tags?: string[]
 }) {
-    return client
-        .withConfig({useCdn: useCdn})
-        .fetch(query, params)
+    const fetchData = async () => {
+        return client.fetch(query, params)
+    }
+
+    if (tags.length > 0) {
+        const cacheKey = [query, JSON.stringify(params)]
+        const cachedFetch = unstable_cache(fetchData, cacheKey, {tags})
+        return cachedFetch()
+    }
+
+    return fetchData()
 }
 
