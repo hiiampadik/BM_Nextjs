@@ -32,29 +32,30 @@ export default async function handler(req, res) {
         const revalidatedPaths = []
         const errors = []
 
-        for (const path of paths) {
-            if (typeof path === 'string') {
-                // Revalidate for both locales
-                const csPath = `/cs${path}`
-                const enPath = `/en${path}`
+        // Build all paths to revalidate
+        const allPaths = paths
+            .filter(path => typeof path === 'string')
+            .flatMap(path => [`/cs${path}`, `/en${path}`])
 
+        // Revalidate all paths in parallel
+        const results = await Promise.all(
+            allPaths.map(async (path) => {
                 try {
-                    await res.revalidate(csPath)
-                    revalidatedPaths.push(csPath)
-                    console.log(`Revalidated: ${csPath}`)
+                    await res.revalidate(path)
+                    console.log(`Revalidated: ${path}`)
+                    return { path, success: true }
                 } catch (err) {
-                    console.error(`Failed to revalidate ${csPath}:`, err.message)
-                    errors.push({ path: csPath, error: err.message })
+                    console.error(`Failed to revalidate ${path}:`, err.message)
+                    return { path, success: false, error: err.message }
                 }
+            })
+        )
 
-                try {
-                    await res.revalidate(enPath)
-                    revalidatedPaths.push(enPath)
-                    console.log(`Revalidated: ${enPath}`)
-                } catch (err) {
-                    console.error(`Failed to revalidate ${enPath}:`, err.message)
-                    errors.push({ path: enPath, error: err.message })
-                }
+        for (const result of results) {
+            if (result.success) {
+                revalidatedPaths.push(result.path)
+            } else {
+                errors.push({ path: result.path, error: result.error })
             }
         }
 
