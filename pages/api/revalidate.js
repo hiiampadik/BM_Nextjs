@@ -33,7 +33,7 @@ export default async function handler(req, res) {
         const errors = []
 
         for (const path of paths) {
-            if (typeof path === 'string' && path.trim() !== '') {
+            if (typeof path === 'string') {
                 // Revalidate for both locales
                 const csPath = `/cs${path}`
                 const enPath = `/en${path}`
