@@ -38,40 +38,56 @@ const Layout: FunctionComponent<PropsWithChildren<LayoutProps>> = (
     const websiteDescription = router.locale === 'cs' ? WEBSITE_DESCRIPTION_CZ : WEBSITE_DESCRIPTION_EN
     const pageDescription = seoDescription?.[router.locale === 'cs' ? 'cs' : 'en'] ?? websiteDescription
     const pageTitle = title ? title + ` | ${WEBSITE_NAME}` : WEBSITE_NAME
-    const currentUrl = WEBSITE_URL + router.asPath;
+    const currentUrl = WEBSITE_URL + router.asPath.split('?')[0];
     const pageImage = image?.url ?? `${WEBSITE_URL}/favicon/web-app-manifest-512x512.png`
     const pageImageWidth = image?.width ?? '512'
     const pageImageHeight = image?.height ?? '512'
 
 
-    let jsonLd = {
+    const isHome = router.asPath.split('?')[0] === '/'
+    const isProject = router.asPath.startsWith('/projects/')
+
+    const graph: object[] = [
+        {
+            "@type": "Person",
+            "@id": WEBSITE_URL + "#person",
+            "name": WEBSITE_NAME,
+            "url": WEBSITE_URL,
+            "sameAs": ["https://www.instagram.com/bronislav_musil"],
+            "jobTitle": router.locale === 'cs' ? "Grafický designér a programátor" : "Graphic Designer and Programmer"
+        },
+        {
+            "@type": "WebSite",
+            "@id": WEBSITE_URL + "#website",
+            "url": WEBSITE_URL,
+            "name": WEBSITE_NAME,
+            "publisher": {"@id": WEBSITE_URL + "#person"},
+            "description": websiteDescription
+        },
+    ]
+
+    if (isProject) {
+        graph.push({
+            "@type": "Article",
+            "@id": currentUrl + "#article",
+            "url": currentUrl,
+            "name": pageTitle,
+            "description": pageDescription,
+            "image": pageImage,
+            "author": {"@id": WEBSITE_URL + "#person"}
+        })
+        graph.push({
+            "@type": "BreadcrumbList",
+            "itemListElement": [
+                {"@type": "ListItem", "position": 1, "name": router.locale === 'cs' ? "Domů" : "Home", "item": WEBSITE_URL},
+                {"@type": "ListItem", "position": 2, "name": title ?? ''}
+            ]
+        })
+    }
+
+    const jsonLd = {
         '@context': 'https://schema.org',
-        "@graph":[
-            {
-                "@type":"Organization",
-                "@id": WEBSITE_URL + "#organization",
-                "name":WEBSITE_NAME,
-                "url": WEBSITE_URL,
-                "sameAs":["https://www.facebook.com/3pluskk","https://www.instagram.com/3pluskk"]
-            },
-            {
-                "@type":"WebSite",
-                "@id": WEBSITE_URL + "#website",
-                "url":WEBSITE_URL,
-                "name":WEBSITE_NAME,
-                "publisher":{"@id": WEBSITE_URL + "#organization"},
-                'description': websiteDescription
-            },
-            router.asPath === '/' ? undefined :
-                {
-                    '@type': 'Article',
-                    "@id": currentUrl + "#website",
-                    "url": currentUrl,
-                    'name': pageTitle,
-                    'description': pageDescription,
-                    'image': pageImage
-                }
-        ]
+        "@graph": graph
     }
 
 
