@@ -1,6 +1,7 @@
 # *
 User-agent: *
 Allow: /
+Disallow: /*?filter=
 
 # Host
 Host: https://www.bronislavmusil.com

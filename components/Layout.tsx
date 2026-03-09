@@ -10,8 +10,8 @@ import {useRouter} from 'next/router';
 
 
 export const WEBSITE_NAME = 'Bronislav Musil'
-export const WEBSITE_DESCRIPTION_CZ = "Grafický designér a programátor usídlený v Praze"
-export const WEBSITE_DESCRIPTION_EN = "Graphic Designer and Programmer based in Prague, Czech Republic"
+export const WEBSITE_DESCRIPTION_CZ = "Bronislav Musil — grafický designér a front-end programátor usídlený v Praze. Člen Zkrat kolektivu."
+export const WEBSITE_DESCRIPTION_EN = "Bronislav Musil — graphic designer and front-end programmer based in Prague. Member of Zkrat Collective."
 export const WEBSITE_URL = 'https://www.bronislavmusil.com'
 
 interface LayoutProps {
@@ -119,7 +119,7 @@ const Layout: FunctionComponent<PropsWithChildren<LayoutProps>> = (
                 />
                 <meta
                     name="description"
-                    content={websiteDescription}
+                    content={pageDescription}
                 />
 
                 <meta name="robots" content="index, follow"/>
