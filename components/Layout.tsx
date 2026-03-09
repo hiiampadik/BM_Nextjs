@@ -14,22 +14,24 @@ export const WEBSITE_DESCRIPTION_CZ = "Bronislav Musil — grafický designér a
 export const WEBSITE_DESCRIPTION_EN = "Bronislav Musil — graphic designer and front-end programmer based in Prague. Member of Zkrat Collective."
 export const WEBSITE_URL = 'https://www.bronislavmusil.com'
 
+interface SeoImage {
+    url: string,
+    width: string,
+    height: string,
+}
+
 interface LayoutProps {
     readonly title?: string
     readonly seoDescription?: {cs: string, en: string}
     readonly about?: any
-    readonly image?: {
-        url: string,
-        width: string,
-        height: string,
-    }
+    readonly images?: SeoImage[]
 }
 
 const Layout: FunctionComponent<PropsWithChildren<LayoutProps>> = (
     {children,
         about,
         title,
-        image,
+        images,
         seoDescription
     }) => {
 
@@ -39,12 +41,10 @@ const Layout: FunctionComponent<PropsWithChildren<LayoutProps>> = (
     const pageDescription = seoDescription?.[router.locale === 'cs' ? 'cs' : 'en'] ?? websiteDescription
     const pageTitle = title ? title + ` | ${WEBSITE_NAME}` : WEBSITE_NAME
     const currentUrl = WEBSITE_URL + router.asPath.split('?')[0];
-    const pageImage = image?.url ?? `${WEBSITE_URL}/favicon/web-app-manifest-512x512.png`
-    const pageImageWidth = image?.width ?? '512'
-    const pageImageHeight = image?.height ?? '512'
+    const fallbackImage: SeoImage = {url: `${WEBSITE_URL}/favicon/web-app-manifest-512x512.png`, width: '512', height: '512'}
+    const allImages = images ? [...images] : [fallbackImage]
 
 
-    const isHome = router.asPath.split('?')[0] === '/'
     const isProject = router.asPath.startsWith('/projects/')
 
     const graph: object[] = [
@@ -73,7 +73,7 @@ const Layout: FunctionComponent<PropsWithChildren<LayoutProps>> = (
             "url": currentUrl,
             "name": pageTitle,
             "description": pageDescription,
-            "image": pageImage,
+            "image": allImages.map(img => img.url),
             "author": {"@id": WEBSITE_URL + "#person"}
         })
         graph.push({
@@ -139,19 +139,23 @@ const Layout: FunctionComponent<PropsWithChildren<LayoutProps>> = (
                 <meta property="og:type" content="website"/>
                 <meta property="og:url" content={currentUrl}/>
 
-                <meta property="og:image" content={pageImage}/>
-                <meta property="og:image:type" content="image/jpg"/>
-                <meta property="og:image:width" content={pageImageWidth}/>
-                <meta property="og:image:height" content={pageImageHeight}/>
+                {allImages.map((img, i) => (
+                    <React.Fragment key={i}>
+                        <meta property="og:image" content={img.url}/>
+                        <meta property="og:image:type" content="image/jpg"/>
+                        <meta property="og:image:width" content={img.width}/>
+                        <meta property="og:image:height" content={img.height}/>
+                    </React.Fragment>
+                ))}
 
                 <meta name="twitter:card" content="summary_large_image"/>
                 <meta name="twitter:title" content={pageTitle}/>
                 <meta name="twitter:description" content={pageDescription}/>
 
-                <meta name="twitter:image" content={pageImage}/>
+                <meta name="twitter:image" content={allImages[0].url}/>
                 <meta name="twitter:image:type" content="image/jpg"/>
-                <meta name="twitter:image:width" content={pageImageWidth}/>
-                <meta name="twitter:image:height" content={pageImageHeight}/>
+                <meta name="twitter:image:width" content={allImages[0].width}/>
+                <meta name="twitter:image:height" content={allImages[0].height}/>
 
                 <link rel="icon" type="image/png" href="/favicon/favicon-96x96.png" sizes="96x96"/>
                 <link rel="icon" type="image/svg+xml" href="/favicon/favicon.svg"/>

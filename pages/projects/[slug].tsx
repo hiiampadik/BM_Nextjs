@@ -62,17 +62,21 @@ export default function Project({pageProps}: any) {
   };
 
   const builder = imageUrlBuilder(client);
-  const coverDimensions = getImageDimensions(project.cover)
+
+  const seoImage = (asset: any) => {
+    const dimensions = getImageDimensions(asset)
+    return {
+      url: builder.image(asset).auto("format").width(800).quality(60).url(),
+      width: dimensions.width.toString(),
+      height: dimensions.height.toString(),
+    }
+  }
 
   return (
       <Layout
           title={localize(project.title)}
           seoDescription={project.seoDescription}
-          image={{
-            url: builder.image(project.cover).auto("format").width(800).quality(60).url(),
-            height: coverDimensions?.height.toString() ?? '',
-            width: coverDimensions?.width.toString() ?? '',
-          }}
+          images={project.galleryArray?.slice(0, 5).map(img => seoImage(img.asset))}
       >
         {project &&
             <>
