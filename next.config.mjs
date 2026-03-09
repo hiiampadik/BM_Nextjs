@@ -7,9 +7,7 @@ const nextConfig = {
     },
 
     images: {
-        remotePatterns: [
-            {protocol: 'https', hostname: 'cdn.sanity.io'},
-        ],
+        deviceSizes: [320, 480, 800, 1300, 1600, 2000],
     },
 
     async headers() {
