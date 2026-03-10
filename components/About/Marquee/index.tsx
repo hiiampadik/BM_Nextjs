@@ -58,7 +58,7 @@ export const MarqueeContactInner: FunctionComponent = () => {
                     brona.musil@gmail.com
                 </div>
 
-                <Link href="https://www.instagram.com/hiiampadik/"
+                <Link href="https://www.instagram.com/bronislav_musil/"
                       className={styles.marqueeContactBlock}>
                     Instagram
                 </Link>
