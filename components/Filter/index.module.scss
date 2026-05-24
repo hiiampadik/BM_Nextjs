@@ -23,7 +23,6 @@
 }
 
 .filterContainer{
-  position: fixed;
   background-color: white;
   border: 1px black solid;
   border-radius: $radius2;
@@ -43,9 +42,11 @@
     top: $padding * 6;
     left: calc(50vw + $padding * 2);
     right: $padding * 2;
+    position: fixed;
   }
 
   @media only screen and (max-width: $breakpoint-largetablet-max) {
+    position: absolute;
     top: $padding * 11;
     left: $padding * 2;
     right: $padding * 2;

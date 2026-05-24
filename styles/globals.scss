@@ -2,6 +2,22 @@
 
 
 @font-face {
+  font-family: 'Neue Haas Unica';
+  src: url('../public/Fonts/Neue Haas Unica Pro Woff/NeueHaasUnicaPro-Regular.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Neue Haas Unica';
+  src: url('../public/Fonts/Neue Haas Unica Pro Woff/NeueHaasUnicaPro-Medium.woff2') format('woff2');
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
   font-family: PPNeueMontrealMono;
   src: url(../public/Fonts/PPNeueMontrealMono/PPNeueMontrealMono-Book.woff2) format('woff2'),
        url(../public/Fonts/PPNeueMontrealMono/PPNeueMontrealMono-Book.woff) format('woff');
@@ -32,7 +48,7 @@
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
 
-  font-family: neue-haas-unica, -apple-system, 'Helvetica Neue', 'Arial', sans-serif;
+  font-family: 'Neue Haas Unica', -apple-system, 'Helvetica Neue', 'Arial', sans-serif;
 
   font-size: 16px;
   text-rendering: optimizeLegibility;
