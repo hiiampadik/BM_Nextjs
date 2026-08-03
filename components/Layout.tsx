@@ -162,6 +162,8 @@ const Layout: FunctionComponent<PropsWithChildren<LayoutProps>> = (
                 <link rel="shortcut icon" href="/favicon/favicon.ico"/>
                 <link rel="apple-touch-icon" sizes="180x180" href="/favicon/apple-touch-icon.png"/>
                 <meta name="apple-mobile-web-app-title" content="Bronislav Musil"/>
+
+                <meta name="seznam-wmt" content="17bwB0GVPoO8YQu3GuIwLrgEyQGFwwyK" />
             </Head>
             <script
                 type="application/ld+json"
