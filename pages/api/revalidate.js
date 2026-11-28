@@ -35,7 +35,8 @@ export default async function handler(req, res) {
         // Build all paths to revalidate
         const allPaths = paths
             .filter(path => typeof path === 'string')
-            .flatMap(path => [`/cs${path}`, `/en${path}`])
+            // Czech lives at the root, English under /en (see utils/locale.ts)
+            .flatMap(path => [path, path === '/' ? '/en' : `/en${path}`])
 
         // Revalidate all paths in parallel
         const results = await Promise.all(

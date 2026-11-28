@@ -1,5 +1,5 @@
 import React from 'react';
-import {useRouter} from 'next/router';
+import {useLocale} from '@/utils/locale';
 import {GetStaticPaths, GetStaticProps} from 'next';
 import Layout from '@/components/Layout';
 import SketchCanvas from '@/components/Playground/SketchCanvas';
@@ -13,8 +13,7 @@ interface PlaygroundSketchProps {
 
 // _app.tsx předává props stránkám zabalené v `pageProps`.
 export default function PlaygroundSketch({pageProps}: { pageProps: PlaygroundSketchProps }) {
-    const router = useRouter();
-    const isCs = router.locale === 'cs';
+    const isCs = useLocale() === 'cs';
     const entry = findSketch(pageProps.slug);
 
     if (!entry) {
@@ -39,7 +38,7 @@ export default function PlaygroundSketch({pageProps}: { pageProps: PlaygroundSke
 }
 
 export const getStaticPaths: GetStaticPaths = async () => ({
-    paths: sketches.flatMap(({slug}) => ['cs', 'en'].map((locale) => ({params: {slug}, locale}))),
+    paths: sketches.map(({slug}) => ({params: {slug}})),
     fallback: false,
 });
 

@@ -1,6 +1,6 @@
 import React, {FunctionComponent} from 'react';
 import Link from 'next/link';
-import {useRouter} from 'next/router';
+import {useLocale, useLocalizeHref} from '@/utils/locale';
 import {classNames} from '@/utils/classNames';
 import {sketches} from '@/playground/registry';
 import type {Localized, PlaygroundEntry} from '@/playground/types';
@@ -14,8 +14,9 @@ interface SketchListProps {
 }
 
 const SketchList: FunctionComponent<SketchListProps> = ({heading, activeSlug, onHover, showDescriptions = true}) => {
-    const router = useRouter();
-    const localize = (text: Localized) => (router.locale === 'cs' ? text.cs : text.en);
+    const locale = useLocale();
+    const localizeHref = useLocalizeHref();
+    const localize = (text: Localized) => (locale === 'cs' ? text.cs : text.en);
 
     return (
         <nav className={styles.list}>
@@ -23,7 +24,7 @@ const SketchList: FunctionComponent<SketchListProps> = ({heading, activeSlug, on
             {sketches.map((entry) => (
                 <Link
                     key={entry.slug}
-                    href={`/playground/${entry.slug}`}
+                    href={localizeHref(`/playground/${entry.slug}`)}
                     className={classNames([styles.item, entry.slug === activeSlug && styles.active])}
                     onMouseEnter={() => onHover?.(entry)}
                 >

@@ -1,5 +1,5 @@
 import React, {useState} from 'react';
-import {useRouter} from 'next/router';
+import {useLocale} from '@/utils/locale';
 import Layout from '@/components/Layout';
 import SketchCanvas from '@/components/Playground/SketchCanvas';
 import SketchList from '@/components/Playground/SketchList';
@@ -12,8 +12,7 @@ const PLAYGROUND_DESCRIPTION = {
 };
 
 export default function Playground() {
-    const router = useRouter();
-    const isCs = router.locale === 'cs';
+    const isCs = useLocale() === 'cs';
 
     // Vpravo běží náhled — výchozí je první projekt, najetí myší na seznam ho přepne.
     const [preview, setPreview] = useState(sketches[0]);

@@ -1,0 +1,94 @@
+# Builds the site as a static export and deploys it to GitHub Pages.
+# Sanity triggers a rebuild through the GitHub API (repository_dispatch, event_type "sanity-update").
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches: ["main"]
+
+  # Manual run from the Actions tab
+  workflow_dispatch:
+
+  # Sanity webhook: POST https://api.github.com/repos/<owner>/<repo>/dispatches
+  repository_dispatch:
+    types: [sanity-update]
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# Several Sanity edits in a row only need the latest build.
+concurrency:
+  group: "pages"
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
+
+      - name: Restore Next.js cache
+        uses: actions/cache@v4
+        with:
+          path: .next/cache
+          key: ${{ runner.os }}-nextjs-${{ hashFiles('package.json') }}-${{ hashFiles('**.[jt]s', '**.[jt]sx') }}
+          restore-keys: |
+            ${{ runner.os }}-nextjs-${{ hashFiles('package.json') }}-
+
+      # yarn.lock isn't committed (same as the Vercel build), so dependencies resolve from package.json.
+      - name: Install dependencies
+        run: yarn install
+
+      # API routes and getServerSideProps can't be exported; they stay for server deployments.
+      - name: Remove server-only pages
+        run: rm -f pages/sitemap.xml.jsx pages/api/revalidate.js
+
+      - name: Build with Next.js
+        run: yarn next build
+        env:
+          GITHUB_PAGES: true
+
+      - name: Generate sitemap
+        run: node scripts/generate-sitemap.mjs out
+
+      # GitHub Pages serves /en from en.html, but /en/ looks for en/index.html (the en/ directory
+      # exists because of en/projects). Add a redirect page for such directories.
+      - name: Add trailing-slash redirects
+        run: |
+          find ./out -name '*.html' ! -name 'index.html' ! -name '404.html' | while read file; do
+            dir="${file%.html}"
+            target="/${dir#./out/}"
+            if [ -d "$dir" ] && [ ! -f "$dir/index.html" ]; then
+              echo "<!DOCTYPE html><html><head><link rel=\"canonical\" href=\"https://www.bronislavmusil.com${target}\"/><meta http-equiv=\"refresh\" content=\"0;url=${target}\"/></head></html>" > "$dir/index.html"
+            fi
+          done
+
+      - name: Disable Jekyll
+        run: touch ./out/.nojekyll
+
+      - name: Upload artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: ./out
+
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    needs: build
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5

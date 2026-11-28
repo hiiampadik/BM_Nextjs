@@ -1,15 +1,12 @@
 'use client'
 import {useEffect, useState} from 'react';
 import {ZonedDateTime, ZoneId} from '@js-joda/core';
-import cs from '@/components/Languages/cs';
-import en from '@/components/Languages/en';
-import {useRouter} from 'next/router';
+import {isHomePath, useTranslations} from '@/utils/locale';
 import {usePathname} from 'next/navigation';
 
 export const useWorking = () => {
-    const router = useRouter();
     const pathname = usePathname()
-    const t = router.locale === "cs" ? cs : en;
+    const t = useTranslations();
 
     const [time, setTime] = useState<undefined | string>()
     const [working, setWorking] = useState<undefined | boolean>();
@@ -20,7 +17,7 @@ export const useWorking = () => {
 
 
     useEffect(() => {
-        if (loading && pathname !== null && pathname === '/'){
+        if (loading && isHomePath(pathname)){
             setLoading(false)
         }
     }, [loading, pathname]);
