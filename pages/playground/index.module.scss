@@ -1,0 +1,142 @@
+@import '../../styles/variables';
+
+// Levý panel — stejné rozložení jako detail projektu (pages/projects/index.module.scss).
+.info {
+  padding: $padding * 2;
+  background-color: white;
+
+  @media only screen and (min-width: $breakpoint-smallscreen-min) {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 50vw;
+    height: 100dvh;
+    overflow-y: auto;
+    z-index: 10;
+  }
+
+  @media only screen and (max-width: $breakpoint-largetablet-max) {
+    padding-bottom: 5vh;
+  }
+}
+
+.titleContainer {
+  margin-top: 100px;
+  padding-bottom: $padding * 1.5;
+  margin-bottom: $padding * 1.5;
+  border-bottom: 1px black solid;
+
+  h1 {
+    font-size: 38px;
+  }
+}
+
+.text {
+  max-width: 500px;
+  margin-bottom: $padding * 3;
+}
+
+.meta {
+  font-family: "PPNeueMontrealMono", monospace;
+  font-size: 14px;
+  padding-bottom: $padding * 1.5;
+  margin-bottom: $padding * 1.5;
+  border-bottom: 1px black solid;
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  border-top: 1px black solid;
+
+  h2 {
+    font-family: "PPNeueMontrealMono", monospace;
+    font-size: 14px;
+    text-transform: uppercase;
+    padding: $padding * 1.5 0;
+  }
+}
+
+.item {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 2px $padding * 2;
+  padding: $padding * 1.5 0;
+  border-top: 1px black solid;
+  transition: padding 0.3s ease;
+
+  h3 {
+    font-size: 24px;
+  }
+
+  .year {
+    font-family: "PPNeueMontrealMono", monospace;
+    font-size: 14px;
+  }
+
+  p {
+    grid-column: 1 / -1;
+    max-width: 500px;
+  }
+
+  &.active h3 {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
+  }
+
+  @media (hover: hover) {
+    &:hover {
+      padding-left: $padding;
+    }
+  }
+}
+
+// Pravý panel s canvasem.
+.stage {
+  position: relative;
+  background-color: black;
+  border-left: 1px black solid;
+  overflow: hidden;
+
+  @media only screen and (min-width: $breakpoint-smallscreen-min) {
+    position: fixed;
+    top: 0;
+    left: 50vw;
+    width: 50vw;
+    height: 100dvh;
+    z-index: 10;
+  }
+
+  @media only screen and (max-width: $breakpoint-largetablet-max) {
+    height: 80dvh;
+  }
+}
+
+.canvas {
+  position: absolute;
+  inset: 0;
+
+  canvas {
+    display: block;
+  }
+
+  p {
+    color: white;
+    font-family: "PPNeueMontrealMono", monospace;
+    font-size: 14px;
+    padding: $padding * 2;
+  }
+}
+
+.placeholder {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  font-family: "PPNeueMontrealMono", monospace;
+  font-size: 14px;
+  text-transform: uppercase;
+}

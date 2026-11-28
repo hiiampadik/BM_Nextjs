@@ -48,7 +48,7 @@ const Navigation: FunctionComponent<NavigationProps> = ({handleShowAbout, handle
                </div>
                :
                <>
-                   <Link href="/" className={styles.back} >
+                   <Link href={pathname.startsWith('/playground/') ? '/playground' : '/'} className={styles.back} >
                        <Image priority={true} src={`/back.svg`} alt={'s'} width="30" height="30" />
                    </Link>
 

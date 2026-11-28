@@ -1,0 +1,50 @@
+# Playground
+
+Interaktivní p5.js projekty pro `/playground` na webu.
+
+## Vývoj
+
+```bash
+yarn playground
+```
+
+Spustí samostatný Vite server na http://localhost:5173 (bez Next.js a Sanity, startuje za zlomek sekundy).
+Vlevo je seznam sketchů, vpravo běží vybraný. Uložení souboru sketch znovu spustí bez reloadu stránky.
+Klávesa `\` skryje boční panel, sketch se pak roztáhne na celé okno.
+
+## Nový projekt
+
+1. Vytvoř `playground/sketches/<slug>/sketch.ts`:
+
+   ```ts
+   import type {Sketch} from '../../types';
+
+   const sketch: Sketch = (p, {container}) => {
+       p.setup = () => {
+           p.createCanvas(container.clientWidth, container.clientHeight);
+       };
+       p.draw = () => {
+           p.background(0);
+           p.circle(p.mouseX, p.mouseY, 40);
+       };
+       p.windowResized = () => {
+           p.resizeCanvas(container.clientWidth, container.clientHeight);
+       };
+   };
+
+   export default sketch;
+   ```
+
+2. Přidej záznam do `playground/registry.ts` (slug, název, popis cs/en, rok, `load`).
+
+Hotovo — sketch se objeví v dev serveru i na webu (`/playground` a `/playground/<slug>`, včetně sitemapy).
+
+## Pravidla
+
+- **Instance mode.** Žádné globální `setup()`/`draw()` — vše přes `p.` (`p.createCanvas`, `p.random`, …).
+  Na webu se sketch při odchodu ze stránky ničí přes `p.remove()`, globální stav by v prohlížeči zůstal viset.
+- **Velikost z kontejneru, ne z okna.** Na webu má canvas jen pravou polovinu obrazovky (na mobilu 80 % výšky).
+- **Události myši chodí z celého okna.** `p.mousePressed` se zavolá i při kliku do textu vedle canvasu —
+  když na tom záleží, zkontroluj, že je `p.mouseX/mouseY` uvnitř `0..p.width / 0..p.height`.
+- **Assety** dej do `/public` a načítej absolutní cestou (`/playground/<slug>/foo.png`) — funguje v obou prostředích.
+  V p5 2.x je `preload()` pryč; načítání dělej v `p.setup = async () => { img = await p.loadImage(…) }`.

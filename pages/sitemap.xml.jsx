@@ -1,4 +1,5 @@
 import client from '../client.ts'
+import {sketches} from '../playground/registry'
 
 
 export const allPagesQuery = `
@@ -36,8 +37,16 @@ export async function getServerSideProps({ res }) {
         <priority>1</priority>
     `)
 
+    const playground = [`${baseUrl}playground`, ...sketches.map((sketch) => `${baseUrl}playground/${sketch.slug}`)].map(
+        (url) => `
+        <loc>${url}</loc>
+        <changefreq>monthly</changefreq>
+        <priority>0.5</priority>
+    `)
+
     const locations =  [
         ...slugs,
+        ...playground,
         ...pages.map(
             (page) => createXmlEntry(`${baseUrl}projects/${page.slug}`, page.cover, page.title)
         )
