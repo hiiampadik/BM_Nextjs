@@ -7,6 +7,7 @@ import About from '../components/About';
 import {useWorking} from '@/utils/useWorking';
 import {usePathname} from 'next/navigation';
 import {useRouter} from 'next/router';
+import {isHomePath, localizePath, stripLocale, useLocale} from '@/utils/locale';
 
 
 export const WEBSITE_NAME = 'Bronislav Musil'
@@ -35,17 +36,19 @@ const Layout: FunctionComponent<PropsWithChildren<LayoutProps>> = (
         seoDescription
     }) => {
 
-    const router = useRouter();  // Get current locale from router
+    const router = useRouter();
+    const locale = useLocale();
+    const currentPath = router.asPath.split(/[?#]/)[0];
 
-    const websiteDescription = router.locale === 'cs' ? WEBSITE_DESCRIPTION_CZ : WEBSITE_DESCRIPTION_EN
-    const pageDescription = seoDescription?.[router.locale === 'cs' ? 'cs' : 'en'] ?? websiteDescription
+    const websiteDescription = locale === 'cs' ? WEBSITE_DESCRIPTION_CZ : WEBSITE_DESCRIPTION_EN
+    const pageDescription = seoDescription?.[locale] ?? websiteDescription
     const pageTitle = title ? title + ` | ${WEBSITE_NAME}` : WEBSITE_NAME
-    const currentUrl = WEBSITE_URL + router.asPath.split('?')[0];
+    const currentUrl = WEBSITE_URL + currentPath;
     const fallbackImage: SeoImage = {url: `${WEBSITE_URL}/favicon/web-app-manifest-512x512.png`, width: '512', height: '512'}
     const allImages = images ? [...images] : [fallbackImage]
 
 
-    const isProject = router.asPath.startsWith('/projects/')
+    const isProject = stripLocale(currentPath).startsWith('/projects/')
 
     const graph: object[] = [
         {
@@ -54,7 +57,7 @@ const Layout: FunctionComponent<PropsWithChildren<LayoutProps>> = (
             "name": WEBSITE_NAME,
             "url": WEBSITE_URL,
             "sameAs": ["https://www.instagram.com/bronislav_musil"],
-            "jobTitle": router.locale === 'cs' ? "Grafický designér a programátor" : "Graphic Designer and Programmer"
+            "jobTitle": locale === 'cs' ? "Grafický designér a programátor" : "Graphic Designer and Programmer"
         },
         {
             "@type": "WebSite",
@@ -79,7 +82,7 @@ const Layout: FunctionComponent<PropsWithChildren<LayoutProps>> = (
         graph.push({
             "@type": "BreadcrumbList",
             "itemListElement": [
-                {"@type": "ListItem", "position": 1, "name": router.locale === 'cs' ? "Domů" : "Home", "item": WEBSITE_URL},
+                {"@type": "ListItem", "position": 1, "name": locale === 'cs' ? "Domů" : "Home", "item": WEBSITE_URL + localizePath('/', locale)},
                 {"@type": "ListItem", "position": 2, "name": title ?? ''}
             ]
         })
@@ -103,8 +106,8 @@ const Layout: FunctionComponent<PropsWithChildren<LayoutProps>> = (
     } = useWorking()
 
     const alternateUrls = {
-        cs: router.asPath.replace(/^\/en/, '') || '/',
-        en: '/en' + (router.asPath.replace(/^\/en/, '') || '/'),
+        cs: localizePath(currentPath, 'cs'),
+        en: localizePath(currentPath, 'en'),
     }
 
 
@@ -133,7 +136,7 @@ const Layout: FunctionComponent<PropsWithChildren<LayoutProps>> = (
                 <link rel="canonical" href={currentUrl}/>
 
                 <meta property="og:site_name" content="Bronislav Musil"/>
-                <meta property="og:locale" content={router.locale}/>
+                <meta property="og:locale" content={locale}/>
                 <meta property="og:title" content={pageTitle}/>
                 <meta property="og:description" content={pageDescription}/>
                 <meta property="og:type" content="website"/>
@@ -178,7 +181,7 @@ const Layout: FunctionComponent<PropsWithChildren<LayoutProps>> = (
                                 handleNameClick={() => setShowAboutContainer(false)}
                                 showAbout={showAboutContainer}/>
 
-                            {pathname !== null && pathname === '/' &&
+                            {isHomePath(pathname) &&
                                 <About
                                     data={about}
                                     showAboutContainer={showAboutContainer}

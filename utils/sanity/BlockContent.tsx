@@ -4,7 +4,7 @@
 import { PortableText } from '@portabletext/react'
 import Figure from './Figure'
 import styles from './Blocks.module.scss'
-import { useRouter } from "next/router";
+import {useLocale} from "@/utils/locale";
 import React, {FunctionComponent} from 'react';
 import Link from '@/components/Link';
 
@@ -48,12 +48,12 @@ const BlockContent: FunctionComponent<BlockContentProps> = (
       noLanguage = false
     }) => {
 
-  const router = useRouter();
+  const locale = useLocale();
 
   const getValue = () => {
     if (noLanguage){
       return blocks;
-    } else if (router.locale === "cs" && blocks?.cs != null){
+    } else if (locale === "cs" && blocks?.cs != null){
       return blocks.cs;
     } else if (blocks?.en != null){
       return blocks.en;

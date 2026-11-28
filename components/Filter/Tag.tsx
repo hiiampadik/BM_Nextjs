@@ -2,6 +2,7 @@ import React, {FunctionComponent} from 'react';
 import styles from './index.module.scss';
 import {classNames} from '@/utils/classNames';
 import Link from 'next/link';
+import {useLocalizeHref} from '@/utils/locale';
 
 interface TagProps {
     readonly value: string;
@@ -12,9 +13,10 @@ interface TagProps {
 }
 
 const Tag: FunctionComponent<TagProps> = ({value, count, close, handleClick, href}) => {
+    const localizeHref = useLocalizeHref();
 
     return (
-            <Link href={href}
+            <Link href={localizeHref(href)}
                   className={classNames([
                       styles.category,
                       count !== undefined && styles.categoryWithCount,

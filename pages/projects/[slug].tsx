@@ -1,10 +1,8 @@
 import styles from "./index.module.scss";
-import {useRouter} from "next/router";
 import Layout from "../../components/Layout";
 import React, {useEffect, useState} from "react";
 import ReactPlayer from 'react-player'
-import cs from '../../components/Languages/cs';
-import en from '../../components/Languages/en';
+import {useLocale, useTranslations} from '@/utils/locale';
 import BlockContent from '../../utils/sanity/BlockContent';
 import Tag from '../../components/Filter/Tag';
 import {classNames} from "@/utils/classNames";
@@ -31,14 +29,14 @@ export default function Project({pageProps}: any) {
     setActiveTab(0)
   }, [project]);
 
-  const router = useRouter();
-  const t = router.locale === "cs" ? cs : en;
+  const locale = useLocale();
+  const t = useTranslations();
 
   const localize = (text: { cs: string, en: string } | undefined) => {
     if (!text) {
       return ''
     }
-    return router.locale === "cs" ? text.cs : text.en
+    return locale === "cs" ? text.cs : text.en
   };
 
   const getInfo = (title: string, value: any[] | undefined) => {
@@ -194,16 +192,10 @@ export default function Project({pageProps}: any) {
 
 export async function getStaticPaths() {
   const slugs = await sanityFetch({query: QUERY_PROJECTS_SLUGS});
-  const locales = ['cs', 'en'];
-  const paths = slugs.flatMap((slug: string) =>
-      locales.map((locale) => ({
-        params: { slug },
-        locale,
-      }))
-  );
   return {
-    paths,
-    fallback: 'blocking',
+    paths: slugs.map((slug: string) => ({params: {slug}})),
+    // Static export (GitHub Pages) can't render unknown slugs on demand.
+    fallback: process.env.GITHUB_PAGES === 'true' ? false : 'blocking',
   };
 }
 
@@ -215,6 +207,6 @@ export async function getStaticProps(context: GetStaticPropsContext) {
     props: {
         project,
     },
-    revalidate: 259200,
+    ...(process.env.GITHUB_PAGES !== 'true' && {revalidate: 259200}),
   };
 }

@@ -5,9 +5,7 @@ import styles from './index.module.scss'
 import figureStyles from '../../utils/sanity/Figure.module.scss'
 import React, {createContext, FunctionComponent, PropsWithChildren, useEffect, useState} from 'react';
 import {useLocalStorage} from 'usehooks-ts';
-import cs from '@/components/Languages/cs';
-import en from '@/components/Languages/en';
-import {useRouter} from 'next/router';
+import {useTranslations} from '@/utils/locale';
 import {classNames} from '@/utils/classNames';
 
 
@@ -85,8 +83,7 @@ interface CustomStylesContextProps {
 }
 
 const CustomStylesContext: FunctionComponent<PropsWithChildren<CustomStylesContextProps>> = ({children, working}) => {
-    const router = useRouter();
-    const t = router.locale === "cs" ? cs : en;
+    const t = useTranslations();
 
     const {x, y} = useMousePosition()
 

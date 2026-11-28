@@ -4,19 +4,18 @@ import styles from './index.module.scss'
 import Link from 'next/link';
 import Figure from '../../utils/sanity/Figure';
 import {CursorContext, CursorSVG} from '../CustomStyles';
-import {useRouter} from 'next/router';
 import Tag from '../../components/Filter/Tag';
 import {useSearchParams} from 'next/navigation';
 import {Project} from './Project';
-import cs from '@/components/Languages/cs';
-import en from '@/components/Languages/en';
+import {useLocale, useLocalizeHref, useTranslations} from '@/utils/locale';
 
 interface ProjectsProps {
     readonly projects: Project[];
 }
 
 const Projects: FunctionComponent<ProjectsProps> = ({projects}) => {
-    const router = useRouter();
+    const locale = useLocale();
+    const localizeHref = useLocalizeHref();
     const {setCursorType } = useContext(CursorContext);
 
     const searchParams = useSearchParams()
@@ -43,7 +42,7 @@ const Projects: FunctionComponent<ProjectsProps> = ({projects}) => {
 
     }, [projects, filter])
 
-    const t = router.locale === "cs" ? cs : en;
+    const t = useTranslations();
 
     const getValue = (value: string) => {
         // @ts-ignore
@@ -62,14 +61,14 @@ const Projects: FunctionComponent<ProjectsProps> = ({projects}) => {
                 const slug = project._id ? project.slug?.current : "";
                 return (
                     <div key={index} className={styles.projectsContainerItem}>
-                        <Link href="/projects/[slug]" as={`/projects/${slug}`}
+                        <Link href={localizeHref(`/projects/${slug}`)}
                              onMouseEnter={() => setCursorType(CursorSVG.EYES)}
                              onMouseLeave={() => setCursorType(undefined)}
                               className={styles.projectItem}
                         >
                            <div className={styles.projectHeader}>
                                <h1>
-                                   {router.locale === "cs" ?
+                                   {locale === "cs" ?
                                        project.title.cs
                                        : project.title.en
                                    }{" ("}{project.date}

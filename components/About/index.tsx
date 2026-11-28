@@ -3,12 +3,10 @@ import React, {FunctionComponent, useState} from 'react';
 import styles from './index.module.scss';
 import {MarqueeContact} from './Marquee';
 import {classNames} from '@/utils/classNames';
-import {useRouter} from 'next/router';
 import BlockContent from '../../utils/sanity/BlockContent';
 import '@js-joda/timezone'
 import Barcode from 'react-barcode';
-import cs from '@/components/Languages/cs';
-import en from '@/components/Languages/en';
+import {useLocale, useTranslations} from '@/utils/locale';
 import Fun from '@/components/Fun';
 import Link from '@/components/Link';
 import Image from 'next/image';
@@ -30,8 +28,8 @@ const About: FunctionComponent<AboutProps> = (
         nextWorkingDay,
         dayOfWeek
     }) => {
-    const router = useRouter();
-    const t = router.locale === "cs" ? cs : en;
+    const locale = useLocale();
+    const t = useTranslations();
 
     const [bioLoaded, setBioLoaded] = useState(false)
     const [nameLoaded, setNameLoaded] = useState(false)
@@ -50,7 +48,7 @@ const About: FunctionComponent<AboutProps> = (
                        onLoad={() => setNameLoaded(true)}
                        className={classNames([styles.aboutName, loaded ? styles.loaded : styles.loading])}
                 />
-                {router?.locale === "cs" ?
+                {locale === "cs" ?
                     <div className={styles.aboutFocus}>
                         <div className={styles.focusCategory}>
                             <div>1</div>

@@ -29,7 +29,7 @@ export async function getStaticProps() {
             projects: data,
             about: about,
         },
-        revalidate: 259200,
+        ...(process.env.GITHUB_PAGES !== 'true' && {revalidate: 259200}),
     };
 }
 

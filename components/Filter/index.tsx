@@ -4,9 +4,7 @@ import styles from './index.module.scss';
 import Tag from '../../components/Filter/Tag';
 import {Project} from '../Projects/Project';
 import {useSearchParams} from 'next/navigation';
-import {useRouter} from 'next/router';
-import cs from '@/components/Languages/cs';
-import en from '@/components/Languages/en';
+import {useTranslations} from '@/utils/locale';
 import {CursorContext, CursorSVG} from '@/components/CustomStyles';
 
 interface FilterProps {
@@ -17,8 +15,7 @@ const Filter: FunctionComponent<FilterProps> = ({projects}) => {
     const searchParams = useSearchParams()
     const filter = searchParams?.get('filter')
 
-    const router = useRouter();
-    const t = router.locale === "cs" ? cs : en;
+    const t = useTranslations();
 
     const categories = useMemo(() => {
         let tags = [];

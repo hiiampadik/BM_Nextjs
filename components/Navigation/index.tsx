@@ -6,6 +6,7 @@ import {useRouter} from 'next/router';
 import {usePathname} from 'next/navigation';
 import {classNames} from '@/utils/classNames';
 import Image from 'next/image'
+import {isHomePath, localizePath, useLocale} from '@/utils/locale';
 
 
 interface NavigationProps {
@@ -17,7 +18,10 @@ interface NavigationProps {
 const Navigation: FunctionComponent<NavigationProps> = ({handleShowAbout, handleNameClick, showAbout}) => {
     const router = useRouter();
     const pathname =  usePathname()
-    const languageButton = router.locale === "cs" ? "EN" : "CZ";
+    const locale = useLocale();
+    const languageButton = locale === "cs" ? "EN" : "CZ";
+    const languageHref = localizePath(router.asPath, locale === "cs" ? "en" : "cs");
+    const homeHref = localizePath('/', locale);
 
     if (pathname === null) {
         return <></>
@@ -25,13 +29,13 @@ const Navigation: FunctionComponent<NavigationProps> = ({handleShowAbout, handle
 
     return (
        <>
-           {pathname === '/' ?
+           {isHomePath(pathname) ?
                <div className={styles.navigationContainer}>
                    <button onClick={() => handleShowAbout()} className={styles.aboutButton}>
                        {showAbout ? 'X' : 'Info'}
                    </button>
 
-                   <Link href="/"
+                   <Link href={homeHref}
                          className={styles.name}
                          onClick={handleNameClick}
                    >
@@ -39,8 +43,7 @@ const Navigation: FunctionComponent<NavigationProps> = ({handleShowAbout, handle
                    </Link>
 
                    <Link
-                       href={router.asPath}
-                       locale={languageButton == "EN" ? "en" : "cs"}
+                       href={languageHref}
                        className={styles.languageContainer}
                    >
                        {languageButton}
@@ -48,13 +51,12 @@ const Navigation: FunctionComponent<NavigationProps> = ({handleShowAbout, handle
                </div>
                :
                <>
-                   <Link href="/" className={styles.back} >
+                   <Link href={homeHref} className={styles.back} >
                        <Image priority={true} src={`/back.svg`} alt={'s'} width="30" height="30" />
                    </Link>
 
                    <Link
-                       href={router.asPath}
-                       locale={languageButton == "EN" ? "en" : "cs"}
+                       href={languageHref}
                        className={classNames([styles.languageContainer, styles.languageContainerProject])}
                    >
                        {languageButton}
