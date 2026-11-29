@@ -36,6 +36,8 @@ Klávesa `\` skryje boční panel, sketch se pak roztáhne na celé okno.
    ```
 
 2. Přidej záznam do `playground/registry.ts` (slug, název, popis cs/en, rok, `load`).
+   Volitelně `cover: '/playground/<slug>/cover.jpg'` — náhled v mřížce na `/playground`.
+   Bez coveru se v mřížce místo obrázku spustí živý sketch.
 
 Hotovo — sketch se objeví v dev serveru i na webu (`/playground` a `/playground/<slug>`, včetně sitemapy).
 
@@ -43,7 +45,7 @@ Hotovo — sketch se objeví v dev serveru i na webu (`/playground` a `/playgrou
 
 - **Instance mode.** Žádné globální `setup()`/`draw()` — vše přes `p.` (`p.createCanvas`, `p.random`, …).
   Na webu se sketch při odchodu ze stránky ničí přes `p.remove()`, globální stav by v prohlížeči zůstal viset.
-- **Velikost z kontejneru, ne z okna.** Na webu má canvas jen pravou polovinu obrazovky (na mobilu 80 % výšky).
+- **Velikost z kontejneru, ne z okna.** Na webu má canvas celou šířku kromě 300px levého sloupce (na telefonu 80 % výšky).
 - **Události myši chodí z celého okna.** `p.mousePressed` se zavolá i při kliku do textu vedle canvasu —
   když na tom záleží, zkontroluj, že je `p.mouseX/mouseY` uvnitř `0..p.width / 0..p.height`.
 - **Assety** dej do `/public` a načítej absolutní cestou (`/playground/<slug>/foo.png`) — funguje v obou prostředích.

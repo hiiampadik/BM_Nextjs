@@ -16,7 +16,7 @@ html, body {
 body {
     display: flex;
     font-family: PPNeueMontrealMono, monospace;
-    font-size: 14px;
+    font-size: 0.875rem;
     color: #010101;
     background: white;
 }
@@ -35,7 +35,7 @@ aside {
 }
 
 h1 {
-    font-size: 14px;
+    font-size: 0.875rem;
     font-weight: normal;
     text-transform: uppercase;
     margin: 0 0 16px;

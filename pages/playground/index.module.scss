@@ -1,23 +1,132 @@
 @import '../../styles/variables';
 
+$overviewPaddingTop: $padding * 4;
+$overviewPaddingX: $padding;
+$rowHeight: max(50vh, 400px);
+
+// Přehled /playground — covery ve dvou sloupcích, vzhledem jako seznam projektů na homepage.
+.overview {
+  padding: $overviewPaddingTop $overviewPaddingX $overviewPaddingX;
+
+  @media only screen and (max-width: $breakpoint-largetablet-max) {
+    padding-top: $padding * 7;
+  }
+}
+
+// Same letter size as BM2.svg on the homepage (components/About: 15vh tall box in a 50vw column
+// with $padding * 2 on each side). The SVG is 528×307 against BM2's 700×250 – the extra height
+// is the descender of the g – so the box is scaled by the same ratios and the SVG then fits it
+// exactly like BM2 does.
+$bm2Width: 700;
+$bm2Height: 250;
+$titleWidth: 528;
+$titleHeight: 307;
+
+.overviewTitle {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+
+  // Title + first row fill the screen: 50vh each, and once the row hits its 400px minimum
+  // the title gives up the difference. Below the first row stays the same gap as the
+  // side padding of the page.
+  @media only screen and (min-width: $breakpoint-smallscreen-min) {
+    height: calc(min(50vh, 100vh - 400px) - #{$overviewPaddingTop + $overviewPaddingX});
+  }
+
+  @media only screen and (max-width: $breakpoint-largetablet-max) {
+    padding-bottom: $padding * 10;
+  }
+
+  img {
+    max-height: 100%;
+    width: calc((50vw - #{$padding * 4}) * #{$titleWidth / $bm2Width});
+    height: calc(15vh * #{$titleHeight / $bm2Height});
+    // same appear animation as BM2.svg on the homepage (components/About)
+    transition: opacity 1s cubic-bezier(.1,.6,.4,1), transform 1s cubic-bezier(.1,.6,.4,1);
+
+    @media only screen and (max-width: $breakpoint-largetablet-max) {
+      width: calc((100vw - #{$padding * 4}) * #{$titleWidth / $bm2Width});
+    }
+  }
+}
+
+.loading {
+  opacity: 0;
+  transform: scaleY(0.8);
+}
+
+.loaded {
+  opacity: 1;
+  transform: scaleY(1);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  grid-auto-rows: $rowHeight;
+  gap: $padding * 3 $padding;
+
+  @media only screen and (max-width: $breakpoint-largetablet-max) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.gridItem {
+  display: flex;
+  flex-direction: column;
+
+  h2 {
+    text-align: center;
+    padding-bottom: $padding;
+  }
+
+  .cover {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+    border-radius: $radius2;
+    overflow: hidden;
+    background: black;
+
+    img {
+      object-fit: cover;
+      transition: transform 0.5s cubic-bezier(.1,.6,.4,1);
+    }
+  }
+
+  @media (hover: hover) {
+    &:hover img {
+      transform: scale(1.05);
+    }
+  }
+}
+
 // Levý panel — stejné rozložení jako detail projektu (pages/projects/index.module.scss).
+// Detail sketche: úzký levý sloupec, zbytek patří canvasu. Pod sebe až na telefonu.
+$detailInfoWidth: $playgroundDetailInfoWidth;
+
 .info {
   padding: $padding * 2;
   background-color: white;
 
-  @media only screen and (min-width: $breakpoint-smallscreen-min) {
+  @media only screen and (min-width: $breakpoint-smalltablet-min) {
     position: fixed;
     top: 0;
     left: 0;
-    width: 50vw;
+    width: $detailInfoWidth;
     height: 100dvh;
     overflow-y: auto;
     z-index: 10;
   }
 
-  @media only screen and (max-width: $breakpoint-largetablet-max) {
+  @media only screen and (max-width: $breakpoint-mobile-max) {
     padding-bottom: 5vh;
   }
+}
+
+.infoHidden {
+  display: none;
 }
 
 .titleContainer {
@@ -27,7 +136,7 @@
   border-bottom: 1px black solid;
 
   h1 {
-    font-size: 38px;
+    font-size: 2.375rem;
   }
 }
 
@@ -38,57 +147,44 @@
 
 .meta {
   font-family: "PPNeueMontrealMono", monospace;
-  font-size: 14px;
+
+  &, * {
+    font-weight: 500;
+  }
+
+  font-size: 0.875rem;
   padding-bottom: $padding * 1.5;
   margin-bottom: $padding * 1.5;
   border-bottom: 1px black solid;
 }
 
-.list {
+// Top right corner of the canvas – white with difference blending like the canvas size label
+// (components/Playground/SketchCanvas.module.scss)
+.fullscreenButton {
+  position: absolute;
+  top: $padding * 2;
+  left: $padding * 2;
+  border: none;
+  @include whiteBoxStyle;
+  cursor: pointer;
   display: flex;
-  flex-direction: column;
-  border-top: 1px black solid;
 
-  h2 {
-    font-family: "PPNeueMontrealMono", monospace;
-    font-size: 14px;
-    text-transform: uppercase;
-    padding: $padding * 1.5 0;
+  // same top offset as the back and language buttons (components/Navigation)
+  @media only screen and (max-width: $breakpoint-largetablet-max) {
+    top: $padding;
   }
-}
+  background-color: white;
+  width: 26px;
+  height: 26px;
+  padding: 0;
 
-.item {
-  display: grid;
-  grid-template-columns: 1fr auto;
-  gap: 2px $padding * 2;
-  padding: $padding * 1.5 0;
-  border-top: 1px black solid;
-  transition: padding 0.3s ease;
-
-  h3 {
-    font-size: 24px;
-  }
-
-  .year {
-    font-family: "PPNeueMontrealMono", monospace;
-    font-size: 14px;
-  }
-
-  p {
-    grid-column: 1 / -1;
-    max-width: 500px;
-  }
-
-  &.active h3 {
-    text-decoration: underline;
-    text-decoration-thickness: 1px;
-    text-underline-offset: 3px;
-  }
-
-  @media (hover: hover) {
-    &:hover {
-      padding-left: $padding;
-    }
+  img {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 12px;
+    height: 12px;
   }
 }
 
@@ -99,17 +195,30 @@
   border-left: 1px black solid;
   overflow: hidden;
 
-  @media only screen and (min-width: $breakpoint-smallscreen-min) {
+  @media only screen and (min-width: $breakpoint-smalltablet-min) {
     position: fixed;
     top: 0;
-    left: 50vw;
-    width: 50vw;
+    left: $detailInfoWidth;
+    width: calc(100vw - #{$detailInfoWidth});
     height: 100dvh;
     z-index: 10;
   }
 
-  @media only screen and (max-width: $breakpoint-largetablet-max) {
+  @media only screen and (max-width: $breakpoint-mobile-max) {
     height: 80dvh;
+  }
+
+  &.stageExpanded {
+    left: 0;
+    width: 100vw;
+    border-left: none;
+  }
+
+  &:fullscreen {
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    border: none;
   }
 }
 
@@ -124,7 +233,7 @@
   p {
     color: white;
     font-family: "PPNeueMontrealMono", monospace;
-    font-size: 14px;
+    font-size: 0.875rem;
     padding: $padding * 2;
   }
 }
@@ -137,6 +246,6 @@
   justify-content: center;
   color: white;
   font-family: "PPNeueMontrealMono", monospace;
-  font-size: 14px;
+  font-size: 0.875rem;
   text-transform: uppercase;
 }

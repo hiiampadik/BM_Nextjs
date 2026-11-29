@@ -29,7 +29,7 @@
   height: $radius3 * 2;
   padding: 0 15px 0 15px;
   line-height: $radius3 * 2;
-  font-size: 14px;
+  font-size: 0.875rem;
   text-align: center;
   //background-color: black;
 }
@@ -39,8 +39,9 @@
 
   :global(.swiper-pagination) {
     color: white;
-    font-family: ibm-plex-mono, monospace;
-    font-size: 14px;
+    font-family: "PPNeueMontrealMono", monospace;
+    font-weight: 500;
+    font-size: 0.875rem;
     text-align: center;
   }
 }

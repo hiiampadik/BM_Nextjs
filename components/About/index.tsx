@@ -58,7 +58,7 @@ const About: FunctionComponent<AboutProps> = (
                             <div>2</div>Web Design
                         </div>
                         <div className={styles.focusCategory}>
-                            <div>3</div>Front‑end <small>(React.js, Next.js, TypeScript)</small>
+                            <div>3</div>Front‑end <small>React.js, TypeScript</small>
                         </div>
                         <div className={styles.focusCategory}>
                             <div>4</div>Jedna sedmina{' '}
@@ -78,7 +78,7 @@ const About: FunctionComponent<AboutProps> = (
                         </div>
                         <div className={styles.focusCategory}>
                             <div>3</div>
-                            Front‑end <small>(React.js, Next.js, TypeScript)</small>
+                            Front‑end <small>React.js, TypeScript</small>
                         </div>
                         <div className={styles.focusCategory}>
                             <div>4</div>

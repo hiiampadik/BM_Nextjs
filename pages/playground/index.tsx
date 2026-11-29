@@ -1,8 +1,10 @@
-import React, {useState} from 'react';
-import {useLocale} from '@/utils/locale';
+import React, {useContext, useState} from 'react';
+import Image from 'next/image';
+import Link from 'next/link';
+import {useLocale, useLocalizeHref} from '@/utils/locale';
 import Layout from '@/components/Layout';
 import SketchCanvas from '@/components/Playground/SketchCanvas';
-import SketchList from '@/components/Playground/SketchList';
+import {CursorContext, CursorSVG} from '@/components/CustomStyles';
 import {sketches} from '@/playground/registry';
 import styles from './index.module.scss';
 
@@ -13,29 +15,50 @@ const PLAYGROUND_DESCRIPTION = {
 
 export default function Playground() {
     const isCs = useLocale() === 'cs';
-
-    // Vpravo běží náhled — výchozí je první projekt, najetí myší na seznam ho přepne.
-    const [preview, setPreview] = useState(sketches[0]);
+    const localizeHref = useLocalizeHref();
+    const {setCursorType} = useContext(CursorContext);
+    const [titleLoaded, setTitleLoaded] = useState(false);
 
     return (
         <Layout title="Playground" seoDescription={PLAYGROUND_DESCRIPTION}>
-            <section className={styles.info}>
-                <div className={styles.titleContainer}>
-                    <h1>Playground</h1>
+            <section className={styles.overview}>
+                <h1 className={styles.overviewTitle}>
+                    <Image priority={true}
+                           src={'/playgroundTitle.svg'}
+                           alt={'Playground'}
+                           width={0}
+                           height={0}
+                           onLoad={() => setTitleLoaded(true)}
+                           className={titleLoaded ? styles.loaded : styles.loading}
+                    />
+                </h1>
+
+                <div className={styles.grid}>
+                    {sketches.map((entry) => {
+                        const title = isCs ? entry.title.cs : entry.title.en;
+                        return (
+                            <Link key={entry.slug}
+                                  href={localizeHref(`/playground/${entry.slug}`)}
+                                  className={styles.gridItem}
+                                  onMouseEnter={() => setCursorType(CursorSVG.EYES)}
+                                  onMouseLeave={() => setCursorType(undefined)}
+                            >
+                                <h2>{title} ({entry.year})</h2>
+                                <div className={styles.cover}>
+                                    {entry.cover ?
+                                        <Image src={entry.cover}
+                                               alt={`${entry.title.en} – Cover Image`}
+                                               fill={true}
+                                               sizes={'(max-width: 1024px) 100vw, 50vw'}
+                                        />
+                                        :
+                                        <SketchCanvas entry={entry} className={styles.canvas}/>
+                                    }
+                                </div>
+                            </Link>
+                        );
+                    })}
                 </div>
-                <p className={styles.text}>{isCs ? PLAYGROUND_DESCRIPTION.cs : PLAYGROUND_DESCRIPTION.en}</p>
-                <SketchList
-                    heading={isCs ? 'Projekty' : 'Projects'}
-                    activeSlug={preview?.slug}
-                    onHover={setPreview}
-                />
-            </section>
-            <section className={styles.stage}>
-                {preview ?
-                    <SketchCanvas key={preview.slug} entry={preview} className={styles.canvas}/>
-                    :
-                    <div className={styles.placeholder}>{isCs ? 'Zatím prázdno' : 'Nothing here yet'}</div>
-                }
             </section>
         </Layout>
     );

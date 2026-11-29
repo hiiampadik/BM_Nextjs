@@ -19,5 +19,7 @@ export interface PlaygroundEntry {
     readonly title: Localized;
     readonly description: Localized;
     readonly year: number;
+    /** Náhled v mřížce na /playground, absolutní cesta do /public. Bez něj se v mřížce spustí živý sketch. */
+    readonly cover?: string;
     readonly load: () => Promise<{ default: Sketch }>;
 }

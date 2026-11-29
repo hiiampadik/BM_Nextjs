@@ -7,6 +7,8 @@ const nextConfig = {
     // Locales are plain URL segments (Czech at the root, English in pages/en),
     // because built-in i18n routing needs a server.
 
+    devIndicators: false,
+
     ...(isGithubPages && {
         output: 'export',
         // No image optimization server on GitHub Pages: Sanity images get resized by the

@@ -1,0 +1,15 @@
+@import '../../styles/variables';
+
+// Canvas size in the bottom right corner – white with difference blending, so it stays readable on any sketch
+.size {
+  position: absolute;
+  right: $padding * 2;
+  bottom: $padding * 2;
+  font-family: "PPNeueMontrealMono", monospace;
+  font-weight: 500;
+  font-size: 0.875rem;
+  color: white;
+  mix-blend-mode: difference;
+  pointer-events: none;
+  user-select: none;
+}

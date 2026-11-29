@@ -5,8 +5,7 @@ import Link from 'next/link';
 import {useRouter} from 'next/router';
 import {usePathname} from 'next/navigation';
 import {classNames} from '@/utils/classNames';
-import Image from 'next/image'
-import {isHomePath, localizePath, stripLocale, useLocale} from '@/utils/locale';
+import {isHomePath, localizePath, stripLocale, useLocale, useTranslations} from '@/utils/locale';
 
 
 interface NavigationProps {
@@ -19,10 +18,15 @@ const Navigation: FunctionComponent<NavigationProps> = ({handleShowAbout, handle
     const router = useRouter();
     const pathname =  usePathname()
     const locale = useLocale();
+    const t = useTranslations();
     const languageButton = locale === "cs" ? "EN" : "CZ";
     const languageHref = localizePath(router.asPath, locale === "cs" ? "en" : "cs");
     const homeHref = localizePath('/', locale);
-    const backHref = stripLocale(pathname ?? '/').startsWith('/playground/') ? localizePath('/playground', locale) : homeHref;
+    const strippedPath = stripLocale(pathname ?? '/');
+    const backHref = strippedPath.startsWith('/playground/') ? localizePath('/playground', locale) : homeHref;
+    // The playground overview has no left panel, so the language switch sits at the page edge like on the homepage
+    const isFullWidthPage = strippedPath === '/playground';
+    const isPlaygroundDetail = strippedPath.startsWith('/playground/');
 
     if (pathname === null) {
         return <></>
@@ -52,13 +56,13 @@ const Navigation: FunctionComponent<NavigationProps> = ({handleShowAbout, handle
                </div>
                :
                <>
-                   <Link href={backHref} className={styles.back} >
-                       <Image priority={true} src={`/back.svg`} alt={'s'} width="30" height="30" />
+                   <Link href={backHref} className={styles.back}>
+                       <span className={styles.backArrow} aria-hidden={true}>←</span> {t.Back}
                    </Link>
 
                    <Link
                        href={languageHref}
-                       className={classNames([styles.languageContainer, styles.languageContainerProject])}
+                       className={classNames([styles.languageContainer, styles.languageContainerProject, isFullWidthPage && styles.languageContainerFullWidth, isPlaygroundDetail && styles.languageContainerPlaygroundDetail])}
                    >
                        {languageButton}
                    </Link>

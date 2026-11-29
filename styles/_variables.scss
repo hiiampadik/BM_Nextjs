@@ -1,6 +1,10 @@
 $lh: 1.42rem;
 
 $padding: 8px;
+$boxPadding: 15px;
+
+// Left column on the playground sketch detail (until phone width)
+$playgroundDetailInfoWidth: 350px;
 
 $radius: 25px;
 $radius2: 25px - 6px;
@@ -29,14 +33,17 @@ $breakpoint-4k-min: 3840px;
 
 @mixin boxStyle {
   height: $radius3 * 2;
-  padding: 0 15px 0 15px;
+  padding: 0 $boxPadding 0 $boxPadding;
   line-height: $radius3 * 2;
   position: relative;
   font-family: "PPNeueMontrealMono", monospace;
   font-weight: 500;
-  font-size: 14px;
+  font-size: 0.875rem;
   text-align: center;
+  // Only the hover look – animating everything also animated fixed positions computed
+  // from the viewport (right: calc(100vw - …)), so buttons slid around while resizing
   transition: 0.3s ease;
+  transition-property: border-radius, color, background-color, border-color, transform;
   cursor: pointer;
   user-select: none;
 }

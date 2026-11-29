@@ -1,0 +1,23 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "playground",
+      "runtimeExecutable": "node",
+      "runtimeArgs": ["node_modules/vite/bin/vite.js", "--config", "playground/vite.config.mts"],
+      "port": 5173
+    },
+    {
+      "name": "next",
+      "runtimeExecutable": "node",
+      "runtimeArgs": ["node_modules/next/dist/bin/next", "dev"],
+      "port": 3000
+    },
+    {
+      "name": "pages-export",
+      "runtimeExecutable": "node",
+      "runtimeArgs": ["/tmp/claude-501/serve-out.mjs", "out", "4173"],
+      "port": 4173
+    }
+  ]
+}

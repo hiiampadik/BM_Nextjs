@@ -70,18 +70,41 @@
   }
 }
 
+.languageContainerFullWidth{
+  @media only screen and (min-width: $breakpoint-smallscreen-min) {
+    right: $padding * 2;
+  }
+}
+
+// Right edge of the narrow left column on the playground sketch detail
+.languageContainerPlaygroundDetail{
+  @media only screen and (min-width: $breakpoint-smalltablet-min) {
+    right: calc(100vw - #{$playgroundDetailInfoWidth} + #{$padding * 2});
+  }
+}
+
+// The playground sketch detail sets this attribute while its side panel is hidden
+:global(html[data-playground-panel='hidden']) {
+  .back, .languageContainerPlaygroundDetail {
+    display: none;
+  }
+}
+
 .back{
+  @include whiteBoxStyle;
+
   position: fixed;
   z-index: 100;
-  transition: 0.3s;
-  height: 30px;
-  width: 30px;
   top: $padding * 2;
   left: $padding * 2;
-  @media (hover: hover) {
-    &:hover{
-      transform: translateX(- $padding);
-    }
+
+  @media only screen and (max-width: $breakpoint-largetablet-max) {
+    top: $padding;
+  }
+
+  .backArrow {
+    display: inline-block;
+    transform: translateY(-2px);
   }
 }
 

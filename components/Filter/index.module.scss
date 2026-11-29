@@ -20,6 +20,29 @@
   .filterButton {
     @include whiteBoxStyle;
   }
+
+  .playgroundButton {
+    @include whiteBoxStyle;
+
+    // Each star bobs up and down with sine easing, shifted by a third of the period,
+    // so together they form a travelling sine wave
+    .stars span {
+      display: inline-block;
+      animation: starWave 0.9s cubic-bezier(.37, 0, .63, 1) infinite alternate;
+
+      &:nth-child(2) {
+        animation-delay: -0.3s;
+      }
+
+      &:nth-child(3) {
+        animation-delay: -0.6s;
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        animation: none;
+      }
+    }
+  }
 }
 
 .filterContainer{
@@ -106,3 +129,12 @@
 
 }
 
+
+@keyframes starWave {
+  from {
+    transform: translateY(-2px);
+  }
+  to {
+    transform: translateY(7px);
+  }
+}

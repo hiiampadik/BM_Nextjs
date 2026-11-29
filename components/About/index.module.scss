@@ -162,8 +162,8 @@
 
   font-family: "PPNeueMontrealMono", monospace;
   font-weight: 500;
-  font-size: 16px;
-  line-height: 20px;
+  font-size: 1rem;
+  line-height: 1.25rem;
   text-align: center;
   margin-top: auto;
   margin-bottom: $padding * 2;
@@ -188,8 +188,8 @@
   }
 
   .tiny{
-    font-size: 12px;
-    line-height: 12px;
+    font-size: 0.75rem;
+    line-height: 0.75rem;
     align-self: flex-start;
   }
 }

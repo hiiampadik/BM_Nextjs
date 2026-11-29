@@ -4,7 +4,8 @@ import styles from './index.module.scss';
 import Tag from '../../components/Filter/Tag';
 import {Project} from '../Projects/Project';
 import {useSearchParams} from 'next/navigation';
-import {useTranslations} from '@/utils/locale';
+import Link from 'next/link';
+import {useLocalizeHref, useTranslations} from '@/utils/locale';
 import {CursorContext, CursorSVG} from '@/components/CustomStyles';
 
 interface FilterProps {
@@ -16,6 +17,7 @@ const Filter: FunctionComponent<FilterProps> = ({projects}) => {
     const filter = searchParams?.get('filter')
 
     const t = useTranslations();
+    const localizeHref = useLocalizeHref();
 
     const categories = useMemo(() => {
         let tags = [];
@@ -67,6 +69,16 @@ const Filter: FunctionComponent<FilterProps> = ({projects}) => {
     return (
         <>
             <div className={styles.filterButtonContainer}>
+                <Link href={localizeHref('/playground')}
+                      className={styles.playgroundButton}
+                      onMouseEnter={() => setCursorType(CursorSVG.PLAYGROUND)}
+                      onMouseLeave={() => setCursorType(undefined)}
+                >
+                    Playground{' '}
+                    <span className={styles.stars} aria-hidden={true}>
+                        {[0, 1, 2].map((index) => <span key={index}>*</span>)}
+                    </span>
+                </Link>
                 <div className={styles.filterButton}
                      onClick={() => setShowFilter(e => !e)}
                      onMouseEnter={() => setCursorType(CursorSVG.FILTER)}

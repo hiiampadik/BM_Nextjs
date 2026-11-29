@@ -16,6 +16,7 @@ export enum CursorSVG {
     FILTER = 'FILTER',
     LINK = 'LINK',
     EXPLOSION = 'EXPLOSION',
+    PLAYGROUND = 'PLAYGROUND',
 }
 
 const getSrc = (e: CursorSVG | CursorText) => {
@@ -32,6 +33,8 @@ const getSrc = (e: CursorSVG | CursorText) => {
             return '/cursorLink.svg';
         case CursorSVG.EXPLOSION:
             return '/cursorExplosion.svg';
+        case CursorSVG.PLAYGROUND:
+            return '/playground2.svg';
         default:
             return '';
     }
