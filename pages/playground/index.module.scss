@@ -238,6 +238,14 @@ $detailInfoWidth: $playgroundDetailInfoWidth;
     width: 12px;
     height: 12px;
   }
+
+  // Touch browsers have their own way out of fullscreen (close button in iPad Safari, back gesture
+  // on Android). Desktop browsers only hint at Esc, so there the button stays.
+  @media (hover: none) and (pointer: coarse) {
+    :fullscreen > & {
+      display: none;
+    }
+  }
 }
 
 // Pravý panel s canvasem.
