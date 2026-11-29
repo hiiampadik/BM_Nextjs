@@ -50,3 +50,18 @@ Hotovo — sketch se objeví v dev serveru i na webu (`/playground` a `/playgrou
   když na tom záleží, zkontroluj, že je `p.mouseX/mouseY` uvnitř `0..p.width / 0..p.height`.
 - **Assety** dej do `/public` a načítej absolutní cestou (`/playground/<slug>/foo.png`) — funguje v obou prostředích.
   V p5 2.x je `preload()` pryč; načítání dělej v `p.setup = async () => { img = await p.loadImage(…) }`.
+- **Senzory** (gyroskop, natočení zařízení) ber přes `playground/lib/sensors.ts` — řeší povolení na iOS
+  (ikona play, klepnutí do canvasu), hlášky bez dat a úklid listenerů. Na telefonu fungují jen přes HTTPS.
+
+  ```ts
+  const motion = createDeviceMotion(p);            // nebo createDeviceOrientation(p)
+  p.setup = async () => {
+      const canvas = p.createCanvas(container.clientWidth, container.clientHeight);
+      await motion.setup(canvas);
+  };
+  p.draw = () => {
+      p.background(0);
+      if (motion.drawState()) return;              // play / zamítnuto / žádná data
+      const {x, y, z} = motion.value!;
+  };
+  ```

@@ -1,8 +1,5 @@
 import type {Sketch} from '../../types';
-
-interface PermissionRequestable {
-    requestPermission?: () => Promise<'granted' | 'denied'>;
-}
+import {createDeviceOrientation, LABEL_FONT} from '../../lib/sensors';
 
 // Tilt at which the bubble reaches the edge of the vial
 const MAX_TILT = 45;
@@ -10,65 +7,25 @@ const MAX_TILT = 45;
 const LEVEL_TOLERANCE = 1;
 
 const sketch: Sketch = (p, {container}) => {
-    const playIcon = new Image();
-    playIcon.src = '/play.svg';
-
-    // Degrees, from deviceorientation: beta = front-to-back tilt, gamma = left-to-right tilt
-    let tilt: { x: number, y: number } | null = null;
-
-    // iOS Safari sends deviceorientation only after permission, which can be requested only from a tap
-    const needsPermission = typeof (DeviceOrientationEvent as PermissionRequestable).requestPermission === 'function';
-    let permission: 'unknown' | 'granted' | 'denied' = needsPermission ? 'unknown' : 'granted';
-
-    // The window listener would outlive p.remove() – abort it together with the sketch
-    const listeners = new AbortController();
-    const remove = p.remove.bind(p);
-    p.remove = () => {
-        listeners.abort();
-        remove();
-    };
-
-    window.addEventListener('deviceorientation', (event) => {
-        if (event.beta == null || event.gamma == null) {
-            return;
-        }
-        tilt = {x: event.gamma, y: event.beta};
-    }, {signal: listeners.signal});
+    const orientation = createDeviceOrientation(p);
 
     p.setup = async () => {
-        await Promise.all([playIcon.decode(), document.fonts.load('500 14px PPNeueMontrealMono')]);
         const canvas = p.createCanvas(container.clientWidth, container.clientHeight);
-
-        canvas.elt.addEventListener('click', () => {
-            if (permission !== 'unknown') {
-                return;
-            }
-            (DeviceOrientationEvent as PermissionRequestable).requestPermission!()
-                .then((state) => permission = state, () => permission = 'denied');
-        }, {signal: listeners.signal});
+        await orientation.setup(canvas);
 
         p.textAlign(p.CENTER, p.CENTER);
-        p.textFont('PPNeueMontrealMono');
+        p.textFont(LABEL_FONT);
         p.textWeight(500);
         p.textSize(14);
     };
 
     p.draw = () => {
         p.background(0);
-
-        if (permission === 'unknown') {
-            const size = Math.min(p.width, p.height) / 5;
-            (p.drawingContext as CanvasRenderingContext2D).drawImage(playIcon, (p.width - size) / 2, (p.height - size) / 2, size, size);
+        if (orientation.drawState()) {
             return;
         }
 
-        if (permission === 'denied' || !tilt) {
-            p.noStroke();
-            p.fill(255);
-            p.text(permission === 'denied' ? 'Orientation access denied' : 'No orientation data', p.width / 2, p.height / 2);
-            return;
-        }
-
+        const tilt = orientation.value!;
         const cx = p.width / 2;
         const cy = p.height / 2;
         const radius = Math.min(p.width, p.height) * 0.35;
