@@ -27,7 +27,7 @@ export const sketches: PlaygroundEntry[] = [
     },
 ];
 
-const REPOSITORY_URL = 'https://github.com/hiiampadik/BM_portfolio_nextjs_2';
+const REPOSITORY_URL = 'https://github.com/hiiampadik/BM_Nextjs';
 
 /** Složka se všemi sketchi na GitHubu */
 export const SOURCE_URL = `${REPOSITORY_URL}/tree/main/playground/sketches`;
