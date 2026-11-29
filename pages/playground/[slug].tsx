@@ -34,6 +34,9 @@ export default function PlaygroundSketch({pageProps}: { pageProps: PlaygroundSke
         const handleFullscreenChange = () => {
             if (!document.fullscreenElement) {
                 setMode((current) => current === 'fullscreen' ? 'default' : current);
+                // Safari animates the page back after its own close button and the size the sketch
+                // reads right after the change is still the fullscreen one – resize once more when it settles
+                setTimeout(() => window.dispatchEvent(new Event('resize')), 500);
             }
         };
         document.addEventListener('fullscreenchange', handleFullscreenChange);

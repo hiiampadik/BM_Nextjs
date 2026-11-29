@@ -250,9 +250,10 @@ $detailInfoWidth: $playgroundDetailInfoWidth;
   @media only screen and (min-width: $breakpoint-smalltablet-min) {
     position: fixed;
     top: 0;
+    // Not height: 100dvh – iPad Safari keeps a stale dvh after leaving fullscreen with its own close button
+    bottom: 0;
     left: $detailInfoWidth;
     width: calc(100vw - #{$detailInfoWidth});
-    height: 100dvh;
     z-index: 10;
   }
 
