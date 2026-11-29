@@ -21,15 +21,14 @@ export default function Home({pageProps}: any) {
 }
 
 export async function getStaticProps() {
-    const data = await sanityFetch({query: QUERY_PROJECTS, tags: ['projects']});
-    const about = await sanityFetch({query: QUERY_ABOUT, tags: ['about']});
+    const data = await sanityFetch({query: QUERY_PROJECTS});
+    const about = await sanityFetch({query: QUERY_ABOUT});
 
     return {
         props: {
             projects: data,
             about: about,
         },
-        ...(process.env.GITHUB_PAGES !== 'true' && {revalidate: 259200}),
     };
 }
 

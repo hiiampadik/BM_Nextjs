@@ -195,18 +195,17 @@ export async function getStaticPaths() {
   return {
     paths: slugs.map((slug: string) => ({params: {slug}})),
     // Static export (GitHub Pages) can't render unknown slugs on demand.
-    fallback: process.env.GITHUB_PAGES === 'true' ? false : 'blocking',
+    fallback: false,
   };
 }
 
 export async function getStaticProps(context: GetStaticPropsContext) {
   const { slug } = context.params as { slug: string };
-  const {project} = await sanityFetch({query: QUERY_PROJECT, params: { slug }, tags: [`project-${slug}`]});
+  const {project} = await sanityFetch({query: QUERY_PROJECT, params: { slug }});
 
   return {
     props: {
         project,
     },
-    ...(process.env.GITHUB_PAGES !== 'true' && {revalidate: 259200}),
   };
 }

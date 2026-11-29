@@ -46,18 +46,12 @@ jobs:
           restore-keys: |
             ${{ runner.os }}-nextjs-${{ hashFiles('package.json') }}-
 
-      # yarn.lock isn't committed (same as the Vercel build), so dependencies resolve from package.json.
+      # yarn.lock isn't committed, so dependencies resolve from package.json.
       - name: Install dependencies
         run: yarn install
 
-      # API routes and getServerSideProps can't be exported; they stay for server deployments.
-      - name: Remove server-only pages
-        run: rm -f pages/sitemap.xml.jsx pages/api/revalidate.js
-
       - name: Build with Next.js
         run: yarn next build
-        env:
-          GITHUB_PAGES: true
 
       - name: Generate sitemap
         run: node scripts/generate-sitemap.mjs out
