@@ -37,7 +37,7 @@ Klávesa `\` skryje boční panel, sketch se pak roztáhne na celé okno.
 
 2. Přidej záznam do `playground/registry.ts` (slug, název, popis cs/en, rok, `load`).
    Volitelně `cover: '/playground/<slug>/cover.jpg'` — náhled v mřížce na `/playground`.
-   Bez coveru se v mřížce místo obrázku spustí živý sketch.
+   Bez coveru se v mřížce místo obrázku ukáže ikona `code.svg` (velká jako kurzor, řídí ji tlačítko GET BIG!).
 
 Hotovo — sketch se objeví v dev serveru i na webu (`/playground` a `/playground/<slug>`, včetně sitemapy).
 

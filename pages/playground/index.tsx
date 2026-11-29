@@ -1,9 +1,8 @@
-import React, {useContext, useState} from 'react';
+import React, {useContext, useEffect, useState} from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import {useLocale, useLocalizeHref} from '@/utils/locale';
 import Layout from '@/components/Layout';
-import SketchCanvas from '@/components/Playground/SketchCanvas';
 import {CursorContext, CursorSVG} from '@/components/CustomStyles';
 import {SOURCE_URL, sketches} from '@/playground/registry';
 import styles from './index.module.scss';
@@ -16,8 +15,15 @@ const PLAYGROUND_DESCRIPTION = {
 export default function Playground() {
     const isCs = useLocale() === 'cs';
     const localizeHref = useLocalizeHref();
-    const {setCursorType} = useContext(CursorContext);
+    const {cursorSize, setCursorType} = useContext(CursorContext);
     const [titleLoaded, setTitleLoaded] = useState(false);
+
+    // Cursor size lives in localStorage, unknown during SSR – set after mount, otherwise
+    // hydration would keep the server value
+    const [iconSize, setIconSize] = useState(100);
+    useEffect(() => {
+        setIconSize(cursorSize ?? 100);
+    }, [cursorSize]);
 
     return (
         <Layout title="Playground" seoDescription={PLAYGROUND_DESCRIPTION}>
@@ -57,7 +63,13 @@ export default function Playground() {
                                                sizes={'(max-width: 1024px) 100vw, 50vw'}
                                         />
                                         :
-                                        <SketchCanvas entry={entry} className={styles.canvas}/>
+                                        // Same size as the cursor, so it follows the GET BIG! button
+                                        <Image src={'/code.svg'}
+                                               alt={''}
+                                               width={iconSize}
+                                               height={iconSize}
+                                               className={styles.placeholder}
+                                        />
                                     }
                                 </div>
                             </Link>
