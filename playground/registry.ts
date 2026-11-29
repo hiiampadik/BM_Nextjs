@@ -6,11 +6,14 @@ import type {PlaygroundEntry} from './types';
  */
 export const sketches: PlaygroundEntry[] = [
     {
-        slug: 'delete-me',
-        title: {cs: 'Prázdný sketch', en: 'Empty sketch'},
-        description: {cs: 'Prázdný sketch na zkoušku.', en: 'An empty sketch for testing.'},
+        slug: 'gyroscope',
+        title: {cs: 'Gyroskop', en: 'Gyroscope'},
+        description: {
+            cs: 'Rychlost otáčení zařízení kolem os x, y, z z gyroskopu telefonu.',
+            en: 'Rotation rate of the device around the x, y, z axes from the phone\'s gyroscope.',
+        },
         year: 2026,
-        load: () => import('./sketches/delete-me/sketch'),
+        load: () => import('./sketches/gyroscope/sketch'),
     },
 ];
 
