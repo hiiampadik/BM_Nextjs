@@ -1,5 +1,5 @@
 'use client'
-import React, {FunctionComponent, useContext, useMemo, useState} from 'react';
+import React, {FunctionComponent, useContext, useMemo} from 'react';
 import styles from './index.module.scss';
 import Tag from '../../components/Filter/Tag';
 import {Project} from '../Projects/Project';
@@ -48,8 +48,6 @@ const Filter: FunctionComponent<FilterProps> = ({projects}) => {
         return ''
     };
 
-    const [showFilter, setShowFilter] = useState(false)
-
     const {setCursorType} = useContext(CursorContext);
 
     return (
@@ -65,44 +63,24 @@ const Filter: FunctionComponent<FilterProps> = ({projects}) => {
                         {[0, 1, 2].map((index) => <span key={index}>*</span>)}
                     </span>
                 </Link>
-                <div className={styles.filterButton}
-                     onClick={() => setShowFilter(e => !e)}
-                     onMouseEnter={() => setCursorType(CursorSVG.FILTER)}
-                     onMouseLeave={() => setCursorType(undefined)}
-                >
-                    Filter
-                </div>
+            </div>
+            <div className={styles.filterContainer}>
                 {categories?.map((category) => (
                     <React.Fragment key={category.value}>
-                        {filter === category.value &&
-                            <Tag value={getValue(category.value)}
-                                 href={{ pathname: '/'}}
-                            />
+                        {filter === category.value ?
+                                <Tag value={getValue(category.value)}
+                                     close={true}
+                                     href={{ pathname: '/'}}
+                                />
+                            :
+                                <Tag value={getValue(category.value)}
+                                     count={category.count}
+                                     href={{ pathname: '/', query: { filter: category.value } }}
+                                />
                         }
                     </React.Fragment>
                 ))}
             </div>
-            {showFilter &&
-                <div className={styles.filterContainer}>
-                    {categories?.map((category) => (
-                        <React.Fragment key={category.value}>
-                            {filter === category.value ?
-                                    <Tag value={getValue(category.value)}
-                                         close={true}
-                                         href={{ pathname: '/'}}
-                                         handleClick={() => setShowFilter(false)}
-                                    />
-                                :
-                                    <Tag value={getValue(category.value)}
-                                         count={category.count}
-                                         href={{ pathname: '/', query: { filter: category.value } }}
-                                         handleClick={() => setShowFilter(false)}
-                                    />
-                            }
-                        </React.Fragment>
-                    ))}
-                </div>
-            }
         </>
     );
 };

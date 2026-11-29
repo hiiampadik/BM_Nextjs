@@ -11,7 +11,7 @@
 
 
   @media only screen and (min-width: $breakpoint-smallscreen-min) {
-    padding: $padding * 9 $padding $padding * 5 $padding;
+    padding: $padding * 2 $padding $padding * 5 $padding;
   }
 
   @media only screen and (max-width: $breakpoint-largetablet-max) {

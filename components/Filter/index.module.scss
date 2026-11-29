@@ -17,10 +17,6 @@
     margin-left: $padding * 2;
   }
 
-  .filterButton {
-    @include whiteBoxStyle;
-  }
-
   .playgroundButton {
     @include whiteBoxStyle;
 
@@ -45,35 +41,20 @@
   }
 }
 
+// Always expanded, in the page flow below the Playground / language row
 .filterContainer{
-  background-color: white;
-  border: 1px black solid;
-  border-radius: $radius2;
-
-  z-index: 100;
-
-  padding: $padding;
   display: flex;
   column-gap: 4px;
   row-gap: 3px;
   flex-wrap: wrap;
   justify-content: flex-start;
-  transition: 0.3s;
-
 
   @media only screen and (min-width: $breakpoint-smallscreen-min) {
-    top: $padding * 6;
-    left: calc(50vw + $padding * 2);
-    right: $padding * 2;
-    position: fixed;
+    padding: $padding * 6 $padding * 2 0;
   }
 
   @media only screen and (max-width: $breakpoint-largetablet-max) {
-    position: absolute;
-    top: $padding * 11;
-    left: $padding * 2;
-    right: $padding * 2;
-    max-width: 500px;
+    padding: $padding $padding * 2 0;
   }
 }
 
