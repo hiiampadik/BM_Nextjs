@@ -111,7 +111,7 @@ function createSensor<K extends 'devicemotion' | 'deviceorientation', T>(
 
             if (permission === 'unknown') {
                 // Drawn through the 2D context – p.image would scale a bitmap of the SVG and blur it
-                const size = Math.min(p.width, p.height) / 5;
+                const size = Math.min(p.width, p.height) / 7;
                 (p.drawingContext as CanvasRenderingContext2D)
                     .drawImage(playIcon, (p.width - size) / 2, (p.height - size) / 2, size, size);
                 return true;
