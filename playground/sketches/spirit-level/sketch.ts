@@ -6,7 +6,7 @@ const MAX_TILT = 45;
 // Within this tilt the device counts as level
 const LEVEL_TOLERANCE = 1;
 
-const sketch: Sketch = (p, {container}) => {
+const sketch: Sketch = (p, {container, params}) => {
     const orientation = createDeviceOrientation(p);
 
     p.setup = async () => {
@@ -50,8 +50,9 @@ const sketch: Sketch = (p, {container}) => {
             dy *= (radius - bubbleRadius) / distance;
         }
         p.noStroke();
-        p.fill(255);
+        p.fill(params.color);
         p.circle(cx + dx, cy + dy, bubbleRadius * 2);
+        p.fill(255);
 
         const format = (value: number) => `${value.toFixed(1)}°`;
         p.text(

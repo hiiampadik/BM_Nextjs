@@ -1,17 +1,26 @@
 'use client'
 import React, {FunctionComponent, useEffect, useRef, useState} from 'react';
 import type p5 from 'p5';
-import type {PlaygroundEntry} from '@/playground/types';
+import {defaultParams, type PlaygroundEntry} from '@/playground/types';
 import {mountSketch} from '@/playground/mount';
 import styles from './SketchCanvas.module.scss';
 
 interface SketchCanvasProps {
     readonly entry: PlaygroundEntry;
+    /** Values of `entry.controls`; defaults when left out */
+    readonly params?: Readonly<Record<string, string>>;
     readonly className?: string;
 }
 
-const SketchCanvas: FunctionComponent<SketchCanvasProps> = ({entry, className}) => {
+const SketchCanvas: FunctionComponent<SketchCanvasProps> = ({entry, params, className}) => {
     const containerRef = useRef<HTMLDivElement>(null);
+
+    // The sketch keeps reading this one object (ctx.params), new values are copied into it
+    // instead of restarting the sketch
+    const liveParams = useRef<Record<string, string>>({...defaultParams(entry), ...params});
+    useEffect(() => {
+        Object.assign(liveParams.current, params);
+    }, [params]);
     const [error, setError] = useState<string | null>(null);
     const [size, setSize] = useState<{width: number, height: number} | null>(null);
 
@@ -40,7 +49,7 @@ const SketchCanvas: FunctionComponent<SketchCanvasProps> = ({entry, className}) 
         });
         mutationObserver.observe(container, {childList: true});
 
-        mountSketch(entry, container, {friendlyErrors: process.env.NODE_ENV !== 'production'})
+        mountSketch(entry, container, {friendlyErrors: process.env.NODE_ENV !== 'production', params: liveParams.current})
             .then((created) => {
                 if (cancelled) {
                     created.remove();

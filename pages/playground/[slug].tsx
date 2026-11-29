@@ -1,9 +1,11 @@
-import React, {useEffect, useRef, useState} from 'react';
+import React, {useEffect, useMemo, useRef, useState} from 'react';
 import Image from 'next/image';
 import {useLocale} from '@/utils/locale';
 import {GetStaticPaths, GetStaticProps} from 'next';
 import Layout from '@/components/Layout';
 import SketchCanvas from '@/components/Playground/SketchCanvas';
+import ColorPicker from '@/components/Playground/ColorPicker';
+import {defaultParams} from '@/playground/types';
 import {findSketch, sketchSourceUrl, sketches} from '@/playground/registry';
 import {classNames} from '@/utils/classNames';
 import styles from './index.module.scss';
@@ -20,6 +22,18 @@ export default function PlaygroundSketch({pageProps}: { pageProps: PlaygroundSke
     const entry = findSketch(pageProps.slug);
 
     const stageRef = useRef<HTMLElement>(null);
+
+    // Control values per sketch, so moving to another sketch starts from its own defaults
+    const [changedParams, setChangedParams] = useState<Record<string, Record<string, string>>>({});
+    const params = useMemo(
+        () => entry ? {...defaultParams(entry), ...changedParams[entry.slug]} : {},
+        [entry, changedParams],
+    );
+    const setParam = (key: string, value: string) => {
+        if (entry) {
+            setChangedParams((current) => ({...current, [entry.slug]: {...current[entry.slug], [key]: value}}));
+        }
+    };
 
     // The button cycles default → panel hidden → fullscreen → default.
     // iPhone Safari can't put an element into fullscreen, so there it only toggles the panel.
@@ -87,6 +101,17 @@ export default function PlaygroundSketch({pageProps}: { pageProps: PlaygroundSke
                 <div className={styles.titleContainer}>
                     <h1>{isCs ? entry.title.cs : entry.title.en}</h1>
                 </div>
+                {entry.controls &&
+                    <div className={styles.controls}>
+                        {Object.entries(entry.controls).map(([key, control]) => (
+                            <ColorPicker key={key}
+                                         label={isCs ? control.label.cs : control.label.en}
+                                         value={params[key]}
+                                         onChange={(value) => setParam(key, value)}
+                            />
+                        ))}
+                    </div>
+                }
                 <div className={styles.meta}>
                     <a href={sketchSourceUrl(entry.slug)} target={'_blank'} rel={'noreferrer'}>
                         GitHub
@@ -94,7 +119,7 @@ export default function PlaygroundSketch({pageProps}: { pageProps: PlaygroundSke
                 </div>
             </section>
             <section ref={stageRef} className={classNames([styles.stage, mode !== 'default' && styles.stageExpanded])}>
-                <SketchCanvas key={entry.slug} entry={entry} className={styles.canvas}/>
+                <SketchCanvas key={entry.slug} entry={entry} params={params} className={styles.canvas}/>
                 <button className={styles.fullscreenButton}
                         onClick={switchMode}
                         aria-label={modeLabel}

@@ -13,6 +13,9 @@ export const sketches: PlaygroundEntry[] = [
     {
         slug: 'spirit-level',
         title: {cs: 'Vodováha', en: 'Spirit level'},
+        controls: {
+            color: {type: 'color', label: {cs: 'Barva', en: 'Color'}, default: '#ffffff'},
+        },
         load: () => import('./sketches/spirit-level/sketch'),
     },
 ];

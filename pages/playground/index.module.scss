@@ -180,6 +180,15 @@ $detailInfoWidth: $playgroundDetailInfoWidth;
   }
 }
 
+// Sketch controls between the title and the meta, divided by the same lines
+.controls {
+  display: flex;
+  flex-direction: column;
+  gap: $padding * 2;
+  padding-bottom: $padding * 1.5;
+  margin-bottom: $padding * 1.5;
+  border-bottom: 1px black solid;
+}
 
 .meta {
   font-family: "PPNeueMontrealMono", monospace;
