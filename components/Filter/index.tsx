@@ -32,24 +32,10 @@ const Filter: FunctionComponent<FilterProps> = ({projects}) => {
             tagCount[tag] = (tagCount[tag] || 0) + 1;
         });
 
-        let result = Object.keys(tagCount).map((str) => ({
+        return Object.keys(tagCount).map((str) => ({
             value: str,
             count: tagCount[str],
         }));
-
-        const colabLength = result.reduce(
-            (accumulator, currentValue) => {
-                return currentValue.value.startsWith('w/') ? accumulator + currentValue.count : accumulator
-            },
-            0,
-        );
-
-
-        if (colabLength > 0){
-            result.push({value: 'Collaborations', count: colabLength})
-        }
-
-        return result
     }, [projects])
 
 

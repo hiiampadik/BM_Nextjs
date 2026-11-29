@@ -27,16 +27,9 @@ const Projects: FunctionComponent<ProjectsProps> = ({projects}) => {
         }
         let filteredProjects = [];
         for (const project of projects){
-            if (filter === 'Collaborations'){
-                if (project.myTags.some(tag => tag.value.startsWith('w/'))){
-                    filteredProjects.push(project)
-                }
-            } else {
-                if (project.myTags.some(tag => tag.value === filter)){
-                    filteredProjects.push(project)
-                }
+            if (project.myTags.some(tag => tag.value === filter)){
+                filteredProjects.push(project)
             }
-
         }
         return filteredProjects
 
