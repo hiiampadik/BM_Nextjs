@@ -4,11 +4,11 @@ import {useLocale} from '@/utils/locale';
 import {GetStaticPaths, GetStaticProps} from 'next';
 import Layout from '@/components/Layout';
 import SketchCanvas from '@/components/Playground/SketchCanvas';
-import {findSketch, sketches} from '@/playground/registry';
+import {findSketch, sketchSourceUrl, sketches} from '@/playground/registry';
 import {classNames} from '@/utils/classNames';
 import styles from './index.module.scss';
 
-type ViewMode = 'default' | 'panelHidden' | 'fullscreen';
+type ViewMode ='default' | 'panelHidden' | 'fullscreen';
 
 interface PlaygroundSketchProps {
     readonly slug: string;
@@ -84,7 +84,12 @@ export default function PlaygroundSketch({pageProps}: { pageProps: PlaygroundSke
                 <div className={styles.titleContainer}>
                     <h1>{isCs ? entry.title.cs : entry.title.en}</h1>
                 </div>
-                <div className={styles.meta}>{entry.year} — p5.js</div>
+                <div className={styles.meta}>
+                    <div>{entry.year}</div>
+                    <a href={sketchSourceUrl(entry.slug)} target={'_blank'} rel={'noreferrer'}>
+                        GitHub
+                    </a>
+                </div>
                 <p className={styles.text}>{isCs ? entry.description.cs : entry.description.en}</p>
             </section>
             <section ref={stageRef} className={classNames([styles.stage, mode !== 'default' && styles.stageExpanded])}>

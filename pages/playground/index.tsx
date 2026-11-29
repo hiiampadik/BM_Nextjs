@@ -5,7 +5,7 @@ import {useLocale, useLocalizeHref} from '@/utils/locale';
 import Layout from '@/components/Layout';
 import SketchCanvas from '@/components/Playground/SketchCanvas';
 import {CursorContext, CursorSVG} from '@/components/CustomStyles';
-import {sketches} from '@/playground/registry';
+import {SOURCE_URL, sketches} from '@/playground/registry';
 import styles from './index.module.scss';
 
 const PLAYGROUND_DESCRIPTION = {
@@ -22,16 +22,21 @@ export default function Playground() {
     return (
         <Layout title="Playground" seoDescription={PLAYGROUND_DESCRIPTION}>
             <section className={styles.overview}>
-                <h1 className={styles.overviewTitle}>
-                    <Image priority={true}
-                           src={'/playgroundTitle.svg'}
-                           alt={'Playground'}
-                           width={0}
-                           height={0}
-                           onLoad={() => setTitleLoaded(true)}
-                           className={titleLoaded ? styles.loaded : styles.loading}
-                    />
-                </h1>
+                <header className={styles.overviewHeader}>
+                    <a href={SOURCE_URL} target={'_blank'} rel={'noreferrer'} className={styles.overviewSource}>
+                        GitHub
+                    </a>
+                    <h1 className={styles.overviewTitle}>
+                        <Image priority={true}
+                               src={'/playgroundTitle.svg'}
+                               alt={'Playground'}
+                               width={0}
+                               height={0}
+                               onLoad={() => setTitleLoaded(true)}
+                               className={titleLoaded ? styles.loaded : styles.loading}
+                        />
+                    </h1>
+                </header>
 
                 <div className={styles.grid}>
                     {sketches.map((entry) => {

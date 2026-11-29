@@ -22,8 +22,11 @@ $bm2Height: 250;
 $titleWidth: 528;
 $titleHeight: 307;
 
-.overviewTitle {
+// Odkaz na zdrojáky + nadpis pod ním, oba společně vycentrované na výšku — odkaz tak sedí
+// těsně nad horní hranou obrázku, ne nahoře v rohu bloku.
+.overviewHeader {
   display: flex;
+  flex-direction: column;
   justify-content: center;
   align-items: center;
 
@@ -37,6 +40,15 @@ $titleHeight: 307;
   @media only screen and (max-width: $breakpoint-largetablet-max) {
     padding-bottom: $padding * 10;
   }
+}
+
+.overviewTitle {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  // Výška podle obrázku; na nízkém okně se zmenší a max-height obrázku ho stáhne s sebou
+  flex: 0 1 auto;
+  min-height: 0;
 
   img {
     max-height: 100%;
@@ -47,6 +59,23 @@ $titleHeight: 307;
 
     @media only screen and (max-width: $breakpoint-largetablet-max) {
       width: calc((100vw - #{$padding * 4}) * #{$titleWidth / $bm2Width});
+    }
+  }
+}
+
+.overviewSource {
+  padding-bottom: $padding;
+  text-align: center;
+  font-family: "PPNeueMontrealMono", monospace;
+  font-weight: 500;
+  font-size: 0.875rem;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 1.5px;
+
+  @media (hover: hover) {
+    &:hover {
+      text-decoration: none;
     }
   }
 }
@@ -156,6 +185,18 @@ $detailInfoWidth: $playgroundDetailInfoWidth;
   padding-bottom: $padding * 1.5;
   margin-bottom: $padding * 1.5;
   border-bottom: 1px black solid;
+
+  a {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 1.5px;
+  }
+
+  @media (hover: hover) {
+    a:hover {
+      text-decoration: none;
+    }
+  }
 }
 
 // Top right corner of the canvas – white with difference blending like the canvas size label
