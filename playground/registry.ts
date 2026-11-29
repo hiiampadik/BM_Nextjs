@@ -15,6 +15,16 @@ export const sketches: PlaygroundEntry[] = [
         year: 2026,
         load: () => import('./sketches/gyroscope/sketch'),
     },
+    {
+        slug: 'spirit-level',
+        title: {cs: 'Vodováha', en: 'Spirit level'},
+        description: {
+            cs: 'Bublina, která ukazuje náklon zařízení dopředu a do stran.',
+            en: 'A bubble showing how the device is tilted front to back and side to side.',
+        },
+        year: 2026,
+        load: () => import('./sketches/spirit-level/sketch'),
+    },
 ];
 
 const REPOSITORY_URL = 'https://github.com/hiiampadik/BM_portfolio_nextjs_2';
