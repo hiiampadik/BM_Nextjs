@@ -35,7 +35,7 @@ Klávesa `\` skryje boční panel, sketch se pak roztáhne na celé okno.
    export default sketch;
    ```
 
-2. Přidej záznam do `playground/registry.ts` (slug, název, popis cs/en, rok, `load`).
+2. Přidej záznam do `playground/registry.ts` (slug, název cs/en, `load`).
    Volitelně `cover: '/playground/<slug>/cover.jpg'` — náhled v mřížce na `/playground`.
    Bez coveru se v mřížce místo obrázku ukáže ikona `code.svg` (velká jako kurzor, řídí ji tlačítko GET BIG!).
 

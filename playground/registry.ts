@@ -8,21 +8,11 @@ export const sketches: PlaygroundEntry[] = [
     {
         slug: 'gyroscope',
         title: {cs: 'Gyroskop', en: 'Gyroscope'},
-        description: {
-            cs: 'Rychlost otáčení zařízení kolem os x, y, z z gyroskopu telefonu.',
-            en: 'Rotation rate of the device around the x, y, z axes from the phone\'s gyroscope.',
-        },
-        year: 2026,
         load: () => import('./sketches/gyroscope/sketch'),
     },
     {
         slug: 'spirit-level',
         title: {cs: 'Vodováha', en: 'Spirit level'},
-        description: {
-            cs: 'Bublina, která ukazuje náklon zařízení dopředu a do stran.',
-            en: 'A bubble showing how the device is tilted front to back and side to side.',
-        },
-        year: 2026,
         load: () => import('./sketches/spirit-level/sketch'),
     },
 ];

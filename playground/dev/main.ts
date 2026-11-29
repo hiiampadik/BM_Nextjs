@@ -17,8 +17,7 @@ function renderList(activeSlug: string | undefined) {
             const link = document.createElement('a');
             link.href = `#${entry.slug}`;
             link.className = entry.slug === activeSlug ? 'active' : '';
-            link.innerHTML = `<span></span><span>${entry.year}</span>`;
-            link.firstElementChild!.textContent = entry.title.cs;
+            link.textContent = entry.title.cs;
             return link;
         }),
     );

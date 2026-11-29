@@ -54,7 +54,7 @@ export default function Playground() {
                                   onMouseEnter={() => setCursorType(CursorSVG.EYES)}
                                   onMouseLeave={() => setCursorType(undefined)}
                             >
-                                <h2>{title} ({entry.year})</h2>
+                                <h2>{title}</h2>
                                 <div className={styles.cover}>
                                     {entry.cover ?
                                         <Image src={entry.cover}

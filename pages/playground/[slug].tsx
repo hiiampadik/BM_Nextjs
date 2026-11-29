@@ -82,18 +82,16 @@ export default function PlaygroundSketch({pageProps}: { pageProps: PlaygroundSke
     }
 
     return (
-        <Layout title={isCs ? entry.title.cs : entry.title.en} seoDescription={entry.description}>
+        <Layout title={isCs ? entry.title.cs : entry.title.en}>
             <section className={classNames([styles.info, mode !== 'default' && styles.infoHidden])}>
                 <div className={styles.titleContainer}>
                     <h1>{isCs ? entry.title.cs : entry.title.en}</h1>
                 </div>
                 <div className={styles.meta}>
-                    <div>{entry.year}</div>
                     <a href={sketchSourceUrl(entry.slug)} target={'_blank'} rel={'noreferrer'}>
                         GitHub
                     </a>
                 </div>
-                <p className={styles.text}>{isCs ? entry.description.cs : entry.description.en}</p>
             </section>
             <section ref={stageRef} className={classNames([styles.stage, mode !== 'default' && styles.stageExpanded])}>
                 <SketchCanvas key={entry.slug} entry={entry} className={styles.canvas}/>

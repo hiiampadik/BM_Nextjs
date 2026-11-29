@@ -17,8 +17,6 @@ export interface PlaygroundEntry {
     /** Část URL: /playground/<slug> */
     readonly slug: string;
     readonly title: Localized;
-    readonly description: Localized;
-    readonly year: number;
     /** Náhled v mřížce na /playground, absolutní cesta do /public. Bez něj se v mřížce ukáže ikona code.svg. */
     readonly cover?: string;
     readonly load: () => Promise<{ default: Sketch }>;
