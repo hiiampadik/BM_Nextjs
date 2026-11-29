@@ -7,9 +7,8 @@ export default {
      gallery: 'Galerie',
 
      Arduino: 'Arduino',
-     InteractiveInstalation: 'Interaktivní Instalace',
+     Installation: 'Instalace',
      GraphicDesign: 'Grafický Design',
-     GenerativeDesign: 'Generativní Design',
      Processing: 'Processing',
      VJing: "VJing",
      Web: 'Web',

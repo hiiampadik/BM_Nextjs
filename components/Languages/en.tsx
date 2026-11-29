@@ -7,9 +7,8 @@ export default {
      gallery: 'Gallery',
 
      Arduino: 'Arduino',
-     InteractiveInstalation: 'Interactive Instalation',
+     Installation: 'Installation',
      GraphicDesign: 'Graphic Design',
-     GenerativeDesign: 'Generative Design',
      Processing: 'Processing',
      VJing: "VJing",
      Web: 'Web',
