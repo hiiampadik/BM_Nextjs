@@ -9,6 +9,7 @@ import Slider from '@/components/Playground/Slider';
 import BrushPicker from '@/components/Playground/BrushPicker';
 import Checkbox from '@/components/Playground/Checkbox';
 import Pad from '@/components/Playground/Pad';
+import {PageLinks} from '@/components/Navigation';
 import {defaultParams} from '@/playground/types';
 import {findSketch, sketchSourceUrl, sketches} from '@/playground/registry';
 import {classNames} from '@/utils/classNames';
@@ -73,20 +74,9 @@ export default function PlaygroundSketch({pageProps}: { pageProps: PlaygroundSke
     }, []);
 
     useEffect(() => {
-        // Back and language buttons live in components/Navigation and hide together with the panel
-        const root = document.documentElement;
-        if (mode === 'default') {
-            delete root.dataset.playgroundPanel;
-        } else {
-            root.dataset.playgroundPanel = 'hidden';
-        }
         // Sketches resize their canvas in p.windowResized, but hiding the panel changes only the stage
         window.dispatchEvent(new Event('resize'));
     }, [mode]);
-
-    useEffect(() => () => {
-        delete document.documentElement.dataset.playgroundPanel;
-    }, []);
 
     const switchMode = () => {
         if (mode === 'default') {
@@ -143,6 +133,8 @@ export default function PlaygroundSketch({pageProps}: { pageProps: PlaygroundSke
     return (
         <Layout title={isCs ? entry.title.cs : entry.title.en}>
             <section className={classNames([styles.info, mode !== 'default' && styles.infoHidden])}>
+                {/* Inside the panel, so they scroll and hide together with it */}
+                <PageLinks inPanel={true}/>
                 <div className={styles.titleContainer}>
                     <h1>{isCs ? entry.title.cs : entry.title.en}</h1>
                 </div>

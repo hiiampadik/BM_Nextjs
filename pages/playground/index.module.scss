@@ -147,6 +147,8 @@ $titleHeight: 307;
 $detailInfoWidth: $playgroundDetailInfoWidth;
 
 .info {
+  // Containing block of the back and language buttons (PageLinks), fixed from the small tablet up
+  position: relative;
   padding: $padding * 2;
   background-color: white;
 
@@ -173,10 +175,9 @@ $detailInfoWidth: $playgroundDetailInfoWidth;
 }
 
 // The title sits right below the back button (fixed in the corner, 26px tall, $padding * 2 from the top),
-// the former space above the title is now below it and there is no line
+// with no space below it and no line
 .titleContainer {
   margin-top: $radius3 * 2 + $padding * 2;
-  margin-bottom: 100px;
 
   h1 {
     font-size: 2.375rem;

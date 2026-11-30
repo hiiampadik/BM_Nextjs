@@ -18,15 +18,9 @@ const Navigation: FunctionComponent<NavigationProps> = ({handleShowAbout, handle
     const router = useRouter();
     const pathname =  usePathname()
     const locale = useLocale();
-    const t = useTranslations();
     const languageButton = locale === "cs" ? "EN" : "CZ";
     const languageHref = localizePath(router.asPath, locale === "cs" ? "en" : "cs");
     const homeHref = localizePath('/', locale);
-    const strippedPath = stripLocale(pathname ?? '/');
-    const backHref = strippedPath.startsWith('/playground/') ? localizePath('/playground', locale) : homeHref;
-    // The playground overview has no left panel, so the language switch sits at the page edge like on the homepage
-    const isFullWidthPage = strippedPath === '/playground';
-    const isPlaygroundDetail = strippedPath.startsWith('/playground/');
 
     if (pathname === null) {
         return <></>
@@ -55,20 +49,46 @@ const Navigation: FunctionComponent<NavigationProps> = ({handleShowAbout, handle
                    </Link>
                </div>
                :
-               <>
-                   <Link href={backHref} className={styles.back}>
-                       <span className={styles.backArrow} aria-hidden={true}>←</span> {t.Back}
-                   </Link>
-
-                   <Link
-                       href={languageHref}
-                       className={classNames([styles.languageContainer, styles.languageContainerProject, isFullWidthPage && styles.languageContainerFullWidth, isPlaygroundDetail && styles.languageContainerPlaygroundDetail])}
-                   >
-                       {languageButton}
-                   </Link>
-               </>
+               // The playground sketch detail renders them in its side panel, so they scroll with it
+               !stripLocale(pathname).startsWith('/playground/') && <PageLinks/>
            }
        </>
+    );
+};
+
+interface PageLinksProps {
+    /** Placed at the top of the playground sketch side panel instead of fixed to the window */
+    readonly inPanel?: boolean;
+}
+
+/** Back and language buttons of the pages other than the homepage */
+export const PageLinks: FunctionComponent<PageLinksProps> = ({inPanel = false}) => {
+    const router = useRouter();
+    const pathname = usePathname();
+    const locale = useLocale();
+    const t = useTranslations();
+    const languageButton = locale === "cs" ? "EN" : "CZ";
+    const languageHref = localizePath(router.asPath, locale === "cs" ? "en" : "cs");
+    const strippedPath = stripLocale(pathname ?? '/');
+    const backHref = strippedPath.startsWith('/playground/') ? localizePath('/playground', locale) : localizePath('/', locale);
+    // The playground overview has no left panel, so the language switch sits at the page edge like on the homepage
+    const isFullWidthPage = strippedPath === '/playground';
+
+    return (
+        <>
+            <Link href={backHref} className={classNames([styles.back, inPanel && styles.backInPanel])}>
+                <span className={styles.backArrow} aria-hidden={true}>←</span> {t.Back}
+            </Link>
+
+            <Link
+                href={languageHref}
+                className={inPanel
+                    ? classNames([styles.languageContainer, styles.languageContainerInPanel])
+                    : classNames([styles.languageContainer, styles.languageContainerProject, isFullWidthPage && styles.languageContainerFullWidth])}
+            >
+                {languageButton}
+            </Link>
+        </>
     );
 };
 

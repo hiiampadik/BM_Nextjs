@@ -76,18 +76,12 @@
   }
 }
 
-// Right edge of the narrow left column on the playground sketch detail
-.languageContainerPlaygroundDetail{
-  @media only screen and (min-width: $breakpoint-smalltablet-min) {
-    right: calc(100vw - #{$playgroundDetailInfoWidth} + #{$padding * 2});
-  }
-}
-
-// The playground sketch detail sets this attribute while its side panel is hidden
-:global(html[data-playground-panel='hidden']) {
-  .back, .languageContainerPlaygroundDetail {
-    display: none;
-  }
+// At the top of the playground sketch side panel, which is their containing block, so they scroll with it
+.languageContainerInPanel{
+  position: absolute;
+  z-index: 1;
+  top: $padding * 2;
+  right: $padding * 2;
 }
 
 .back{
@@ -100,6 +94,12 @@
 
   @media only screen and (max-width: $breakpoint-largetablet-max) {
     top: $padding;
+  }
+
+  &.backInPanel {
+    position: absolute;
+    z-index: 1;
+    top: $padding * 2;
   }
 
   .backArrow {

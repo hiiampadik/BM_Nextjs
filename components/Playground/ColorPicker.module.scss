@@ -45,6 +45,22 @@
   gap: $padding;
 }
 
+// The hex code with a square of the chosen color next to it
+.value {
+  display: flex;
+  align-items: center;
+  gap: $padding;
+}
+
+// Bordered, so a white color stays visible on the white panel. Same size as the checkbox (Checkbox.module.scss).
+.swatch {
+  flex: none;
+  width: $radius3 * 2;
+  height: $radius3 * 2;
+  border: 1px black solid;
+  border-radius: 3px;
+}
+
 .hex {
   width: 8ch;
   padding: 0;

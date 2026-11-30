@@ -9,14 +9,14 @@ const MIN_TILT = 5;
 // From this tilt on the animation runs at its fastest
 const MAX_TILT = 45;
 // Time between two animation steps at MIN_TILT and at MAX_TILT, in ms – the steeper, the faster it flows
-const SLOWEST_STEP = 1000;
-const FASTEST_STEP = 80;
+const SLOWEST_STEP = 200;
+const FASTEST_STEP = 16;
 // The interval from the painted color to white (in HSL lightness) is split into this many parts.
 // The trail goes through the shades on the inner splits and ends before white.
 const SHADE_PARTS = 4;
 // How many tiles in a row every shade of the trail takes at MIN_TILT and at MAX_TILT – the steeper, the longer the trail
 const FEWEST_REPEATS = 1;
-const MOST_REPEATS = 4;
+const MOST_REPEATS = 6;
 
 interface Tilt {
     readonly x: number;
@@ -94,9 +94,10 @@ const sketch: Sketch = (p, {container, params, actions, setControlVisible}) => {
 
     // Painted tiles keyed by "column,row". `shades` come from the color at the time of painting, `shade` is the index
     // of the one shown and `repeat` counts the tiles of that shade before this one in the trail.
+    // `byHand` marks tiles painted with the pointer, the rest are copies made by the animation.
     // They stay in their cells, so changing the tile size scales the drawing from the top left corner.
     // Cells outside the canvas stay stored and come back when the tiles get smaller again.
-    const painted = new Map<string, { column: number, row: number, shades: string[], shade: number, repeat: number }>();
+    const painted = new Map<string, { column: number, row: number, shades: string[], shade: number, repeat: number, byHand: boolean }>();
 
     // Tiles keep their size, so the last column and row are cut off by the canvas edge.
     // The ratio slider shrinks the width (left) or the height (right), anything but 1 breaks the 1:1 ratio.
@@ -113,7 +114,7 @@ const sketch: Sketch = (p, {container, params, actions, setControlVisible}) => {
             const brushColumn = column + dx;
             const brushRow = row + dy;
             if (brushColumn >= 0 && brushColumn < columns && brushRow >= 0 && brushRow < rows) {
-                painted.set(`${brushColumn},${brushRow}`, {column: brushColumn, row: brushRow, shades: cachedShades(params.color), shade: 0, repeat: 0});
+                painted.set(`${brushColumn},${brushRow}`, {column: brushColumn, row: brushRow, shades: cachedShades(params.color), shade: 0, repeat: 0, byHand: true});
             }
         }
     };
@@ -136,20 +137,25 @@ const sketch: Sketch = (p, {container, params, actions, setControlVisible}) => {
     actions.clear = () => painted.clear();
 
     // Copies all tiles one cell in the direction of the tilt (downhill: x > 0 is the right edge down,
-    // y > 0 the bottom edge), but only onto empty cells inside the canvas, so the drawing leaves a trail.
+    // y > 0 the bottom edge), onto cells inside the canvas, so the drawing leaves a trail.
     // Every shade takes `repeats` tiles in a row, then the next lighter one follows. After the lightest the trail ends.
+    // A trail overwrites copies of other colors in its way, so the color upstream wins. Tiles of its own color stay,
+    // otherwise every tile would be replaced by a lighter copy of its neighbour and the painting would fade away.
+    // Tiles painted by hand stay too, so a new color painted into a trail holds and flows on from there.
     const animationStep = (direction: { dx: number, dy: number }, repeats: number) => {
         const {columns, rows} = grid();
         for (const {column, row, shades, shade, repeat} of [...painted.values()]) {
             const targetColumn = column + direction.dx;
             const targetRow = row + direction.dy;
             const key = `${targetColumn},${targetRow}`;
-            if (targetColumn < 0 || targetColumn >= columns || targetRow < 0 || targetRow >= rows || painted.has(key)) {
+            const target = painted.get(key);
+            // The shades are shared per color (cachedShades), so the same array means the same color
+            if (targetColumn < 0 || targetColumn >= columns || targetRow < 0 || targetRow >= rows || target?.byHand || target?.shades === shades) {
                 continue;
             }
             const next = repeat + 1 < repeats ? {shade, repeat: repeat + 1} : {shade: shade + 1, repeat: 0};
             if (next.shade < shades.length) {
-                painted.set(key, {column: targetColumn, row: targetRow, shades, ...next});
+                painted.set(key, {column: targetColumn, row: targetRow, shades, ...next, byHand: false});
             }
         }
     };
@@ -171,14 +177,16 @@ const sketch: Sketch = (p, {container, params, actions, setControlVisible}) => {
     };
 
     // p5 maps touch to the mouse handlers, so these cover mouse, touch and pen.
-    // They fire for the whole window, so a stroke counts only when it started on the canvas.
+    // They fire for the whole window, so a stroke counts only when it started on the canvas itself –
+    // the bounds alone are not enough, the fullscreen button lies over the canvas.
     // Alternative: native `pointerdown`/`pointermove` listeners on the canvas element with `setPointerCapture`.
     // That needs no bounds check and keeps the stroke when the pointer leaves the canvas, at the cost of leaving the p5 idiom.
     let painting = false;
+    let canvasElement: HTMLCanvasElement | null = null;
 
-    p.mousePressed = () => {
+    p.mousePressed = (event?: MouseEvent) => {
         // The tap on the play icon (iOS asks for permission on it) must not paint a tile
-        painting = orientation.permission === 'granted'
+        painting = orientation.permission === 'granted' && event?.target === canvasElement
             && p.mouseX >= 0 && p.mouseX < p.width && p.mouseY >= 0 && p.mouseY < p.height;
         if (painting) {
             paintTile(p.mouseX, p.mouseY);
@@ -200,6 +208,7 @@ const sketch: Sketch = (p, {container, params, actions, setControlVisible}) => {
 
     p.setup = async () => {
         const canvas = p.createCanvas(container.clientWidth, container.clientHeight);
+        canvasElement = canvas.elt;
         // Without this the browser scrolls the page instead of delivering touch moves
         canvas.elt.style.touchAction = 'none';
         await orientation.setup(canvas);

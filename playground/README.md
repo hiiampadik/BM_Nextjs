@@ -46,6 +46,8 @@ Hotovo — sketch se objeví na `/playground` a `/playground/<slug>` (včetně s
 - **Velikost z kontejneru, ne z okna.** Na webu má canvas celou šířku kromě 300px levého sloupce (na telefonu 80 % výšky).
 - **Události myši chodí z celého okna.** `p.mousePressed` se zavolá i při kliku do textu vedle canvasu —
   když na tom záleží, zkontroluj, že je `p.mouseX/mouseY` uvnitř `0..p.width / 0..p.height`.
+  Nad canvasem ale leží i tlačítko fullscreenu, takže spolehlivější je `event.target === canvas.elt`
+  (`p.mousePressed` dostává událost jako parametr).
 - **Assety** dej do `/public` a načítej absolutní cestou (`/playground/<slug>/foo.png`).
   V p5 2.x je `preload()` pryč; načítání dělej v `p.setup = async () => { img = await p.loadImage(…) }`.
 - **Senzory** (gyroskop, natočení zařízení) ber přes `playground/lib/sensors.ts` — řeší povolení na iOS

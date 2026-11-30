@@ -14,7 +14,10 @@ const ColorPicker: FunctionComponent<ColorPickerProps> = ({label, value, onChang
     <div className={styles.colorPicker}>
         <label className={styles.header}>
             <span>{label}</span>
-            <HexColorInput color={value} onChange={onChange} prefixed={true} className={styles.hex}/>
+            <span className={styles.value}>
+                <HexColorInput color={value} onChange={onChange} prefixed={true} className={styles.hex}/>
+                <span className={styles.swatch} style={{backgroundColor: value}} aria-hidden={true}/>
+            </span>
         </label>
         <HexColorPicker color={value} onChange={onChange} className={styles.picker}/>
     </div>
