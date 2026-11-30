@@ -11,24 +11,47 @@ const MAX_TILT = 45;
 // Time between two animation steps at MIN_TILT and at MAX_TILT, in ms – the steeper, the faster it flows
 const SLOWEST_STEP = 1000;
 const FASTEST_STEP = 80;
-// Every copy keeps this fraction of the color of its source, so the trail darkens with the distance in visible steps
-const DARKEN = 0.6;
-// A copy whose brightest channel would fall below this counts as black and is not placed, so the trail ends
-const BLACK = 20;
+// The interval from the painted color to white (in HSL lightness) is split into this many parts.
+// The trail goes through the shades on the inner splits and ends before white.
+const SHADE_PARTS = 4;
+// How many tiles in a row every shade of the trail takes at MIN_TILT and at MAX_TILT – the steeper, the longer the trail
+const FEWEST_REPEATS = 1;
+const MOST_REPEATS = 4;
 
 interface Tilt {
     readonly x: number;
     readonly y: number;
 }
 
-/** `#rrggbb` (or the short `#rgb` the hex input allows) with every channel multiplied by `factor`, null once it is black */
-const darken = (color: string, factor: number): string | null => {
+/** `#rrggbb` (or the short `#rgb` the hex input allows) as hue (0–360), saturation and lightness (0–1) */
+const hexToHsl = (color: string): { h: number, s: number, l: number } => {
     const hex = color.length === 4 ? [...color.slice(1)].map((digit) => digit + digit).join('') : color.slice(1);
-    const channels = [0, 2, 4].map((start) => Math.round(parseInt(hex.slice(start, start + 2), 16) * factor));
-    if (Math.max(...channels) < BLACK) {
-        return null;
+    const [r, g, b] = [0, 2, 4].map((start) => parseInt(hex.slice(start, start + 2), 16) / 255);
+    const max = Math.max(r, g, b);
+    const min = Math.min(r, g, b);
+    const l = (max + min) / 2;
+    const chroma = max - min;
+    if (chroma === 0) {
+        return {h: 0, s: 0, l};
     }
-    return '#' + channels.map((channel) => channel.toString(16).padStart(2, '0')).join('');
+    const s = chroma / (1 - Math.abs(2 * l - 1));
+    const h = max === r ? ((g - b) / chroma + 6) % 6 : max === g ? (b - r) / chroma + 2 : (r - g) / chroma + 4;
+    return {h: h * 60, s, l};
+};
+
+const hslToHex = ({h, s, l}: { h: number, s: number, l: number }): string => {
+    const channel = (n: number) => {
+        const k = (n + h / 30) % 12;
+        const value = l - s * Math.min(l, 1 - l) * Math.max(-1, Math.min(k - 3, 9 - k, 1));
+        return Math.round(value * 255).toString(16).padStart(2, '0');
+    };
+    return '#' + channel(0) + channel(8) + channel(4);
+};
+
+/** The color followed by the shades on the inner splits of the interval from it to white, each one lighter */
+const shadesOf = (color: string): string[] => {
+    const {h, s, l} = hexToHsl(color);
+    return [color, ...Array.from({length: SHADE_PARTS - 1}, (_, i) => hslToHex({h, s, l: l + (1 - l) * (i + 1) / SHADE_PARTS}))];
 };
 
 /** One of the 8 directions (dx, dy in tiles) closest to the tilt, null below MIN_TILT */
@@ -40,11 +63,14 @@ const tiltDirection = ({x, y}: Tilt): { dx: number, dy: number } | null => {
     return {dx: Math.round(Math.cos(angle)), dy: Math.round(Math.sin(angle))};
 };
 
+/** 0 at MIN_TILT and below, 1 at MAX_TILT and above */
+const steepness = ({x, y}: Tilt): number => Math.min(1, Math.max(0, (Math.hypot(x, y) - MIN_TILT) / (MAX_TILT - MIN_TILT)));
+
 /** Time between two animation steps for the tilt, from SLOWEST_STEP at MIN_TILT to FASTEST_STEP at MAX_TILT */
-const stepInterval = ({x, y}: Tilt): number => {
-    const steepness = Math.min(1, Math.max(0, (Math.hypot(x, y) - MIN_TILT) / (MAX_TILT - MIN_TILT)));
-    return SLOWEST_STEP + (FASTEST_STEP - SLOWEST_STEP) * steepness;
-};
+const stepInterval = (tilt: Tilt): number => SLOWEST_STEP + (FASTEST_STEP - SLOWEST_STEP) * steepness(tilt);
+
+/** Tiles in a row of one shade for the tilt, from FEWEST_REPEATS at MIN_TILT to MOST_REPEATS at MAX_TILT */
+const shadeRepeats = (tilt: Tilt): number => Math.round(FEWEST_REPEATS + (MOST_REPEATS - FEWEST_REPEATS) * steepness(tilt));
 
 /** Value of the tilt pad (`<x>,<y>` from -1 to 1) in degrees, the edge of the pad is MAX_TILT */
 const padTilt = (value: string): Tilt => {
@@ -55,10 +81,22 @@ const padTilt = (value: string): Tilt => {
 const sketch: Sketch = (p, {container, params, actions, setControlVisible}) => {
     const orientation = createDeviceOrientation(p);
 
-    // Painted tiles keyed by "column,row", the value is the color at the time of painting.
+    // Shades of every painted color, computed once and shared by its tiles
+    const shadeCache = new Map<string, string[]>();
+    const cachedShades = (color: string) => {
+        let shades = shadeCache.get(color);
+        if (!shades) {
+            shades = shadesOf(color);
+            shadeCache.set(color, shades);
+        }
+        return shades;
+    };
+
+    // Painted tiles keyed by "column,row". `shades` come from the color at the time of painting, `shade` is the index
+    // of the one shown and `repeat` counts the tiles of that shade before this one in the trail.
     // They stay in their cells, so changing the tile size scales the drawing from the top left corner.
     // Cells outside the canvas stay stored and come back when the tiles get smaller again.
-    const painted = new Map<string, { column: number, row: number, color: string }>();
+    const painted = new Map<string, { column: number, row: number, shades: string[], shade: number, repeat: number }>();
 
     // Tiles keep their size, so the last column and row are cut off by the canvas edge.
     // The ratio slider shrinks the width (left) or the height (right), anything but 1 breaks the 1:1 ratio.
@@ -75,7 +113,7 @@ const sketch: Sketch = (p, {container, params, actions, setControlVisible}) => {
             const brushColumn = column + dx;
             const brushRow = row + dy;
             if (brushColumn >= 0 && brushColumn < columns && brushRow >= 0 && brushRow < rows) {
-                painted.set(`${brushColumn},${brushRow}`, {column: brushColumn, row: brushRow, color: params.color});
+                painted.set(`${brushColumn},${brushRow}`, {column: brushColumn, row: brushRow, shades: cachedShades(params.color), shade: 0, repeat: 0});
             }
         }
     };
@@ -85,11 +123,11 @@ const sketch: Sketch = (p, {container, params, actions, setControlVisible}) => {
         const {tileWidth, tileHeight} = grid();
         const number = (value: number) => Number(value.toFixed(2));
         const rects: string[] = [];
-        for (const {column, row, color} of painted.values()) {
+        for (const {column, row, shades, shade} of painted.values()) {
             const x = column * tileWidth;
             const y = row * tileHeight;
             if (x < p.width && y < p.height) {
-                rects.push(`<rect x="${number(x)}" y="${number(y)}" width="${number(Math.min(tileWidth, p.width - x))}" height="${number(Math.min(tileHeight, p.height - y))}" fill="${color}"/>`);
+                rects.push(`<rect x="${number(x)}" y="${number(y)}" width="${number(Math.min(tileWidth, p.width - x))}" height="${number(Math.min(tileHeight, p.height - y))}" fill="${shades[shade]}"/>`);
             }
         }
         return `<svg xmlns="http://www.w3.org/2000/svg" width="${p.width}" height="${p.height}" viewBox="0 0 ${p.width} ${p.height}" shape-rendering="crispEdges">\n${rects.join('\n')}\n</svg>\n`;
@@ -98,19 +136,20 @@ const sketch: Sketch = (p, {container, params, actions, setControlVisible}) => {
     actions.clear = () => painted.clear();
 
     // Copies all tiles one cell in the direction of the tilt (downhill: x > 0 is the right edge down,
-    // y > 0 the bottom edge), but only onto empty cells inside the canvas, so the drawing leaves a trail
-    const animationStep = (direction: { dx: number, dy: number }) => {
+    // y > 0 the bottom edge), but only onto empty cells inside the canvas, so the drawing leaves a trail.
+    // Every shade takes `repeats` tiles in a row, then the next lighter one follows. After the lightest the trail ends.
+    const animationStep = (direction: { dx: number, dy: number }, repeats: number) => {
         const {columns, rows} = grid();
-        for (const {column, row, color} of [...painted.values()]) {
+        for (const {column, row, shades, shade, repeat} of [...painted.values()]) {
             const targetColumn = column + direction.dx;
             const targetRow = row + direction.dy;
             const key = `${targetColumn},${targetRow}`;
             if (targetColumn < 0 || targetColumn >= columns || targetRow < 0 || targetRow >= rows || painted.has(key)) {
                 continue;
             }
-            const darker = darken(color, DARKEN);
-            if (darker) {
-                painted.set(key, {column: targetColumn, row: targetRow, color: darker});
+            const next = repeat + 1 < repeats ? {shade, repeat: repeat + 1} : {shade: shade + 1, repeat: 0};
+            if (next.shade < shades.length) {
+                painted.set(key, {column: targetColumn, row: targetRow, shades, ...next});
             }
         }
     };
@@ -177,6 +216,7 @@ const sketch: Sketch = (p, {container, params, actions, setControlVisible}) => {
             return;
         }
 
+
         // Without a real sensor the tilt comes from the pad in the panel – the pointer over the canvas paints
         const fromPointer = orientation.source === 'pointer';
         setControlVisible('tilt', fromPointer);
@@ -187,7 +227,7 @@ const sketch: Sketch = (p, {container, params, actions, setControlVisible}) => {
             stepProgress = Math.min(1, stepProgress + p.deltaTime / stepInterval(tilt));
             if (stepProgress >= 1) {
                 stepProgress = 0;
-                animationStep(direction);
+                animationStep(direction, shadeRepeats(tilt));
             }
         } else {
             stepProgress = 0;
@@ -195,20 +235,21 @@ const sketch: Sketch = (p, {container, params, actions, setControlVisible}) => {
 
         const {tileWidth, tileHeight} = grid();
 
-        p.noStroke();
-        for (const {column, row, color} of painted.values()) {
-            p.fill(color);
-            p.rect(column * tileWidth, row * tileHeight, tileWidth, tileHeight);
-        }
-
         // Instead of grid lines only a dot on every inner intersection
-        p.stroke(100, 80);
+        p.stroke(255, 30);
         p.strokeWeight(2);
         for (let xStep = tileWidth; xStep < p.width; xStep += tileWidth) {
             for (let yStep = tileHeight; yStep < p.height; yStep += tileHeight) {
                 p.point(xStep, yStep);
             }
         }
+
+        p.noStroke();
+        for (const {column, row, shades, shade} of painted.values()) {
+            p.fill(shades[shade]);
+            p.rect(column * tileWidth, row * tileHeight, tileWidth, tileHeight);
+        }
+
     };
 
     p.windowResized = () => {
