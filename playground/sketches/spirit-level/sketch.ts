@@ -4,12 +4,55 @@ import {tileDimensions} from '../../lib/grid';
 import {brushOffsets, parseBrush} from '../../lib/brush';
 import {copySvg, downloadSvg} from '../../lib/svg';
 
-// Tilt at which the bubble reaches the edge of the vial
+// Below this tilt the animation stands still, so a device lying on a table or held in hand doesn't flow
+const MIN_TILT = 5;
+// From this tilt on the animation runs at its fastest
 const MAX_TILT = 45;
-// Within this tilt the device counts as level
-const LEVEL_TOLERANCE = 1;
+// Time between two animation steps at MIN_TILT and at MAX_TILT, in ms – the steeper, the faster it flows
+const SLOWEST_STEP = 1000;
+const FASTEST_STEP = 80;
+// Every copy keeps this fraction of the color of its source, so the trail darkens with the distance in visible steps
+const DARKEN = 0.6;
+// A copy whose brightest channel would fall below this counts as black and is not placed, so the trail ends
+const BLACK = 20;
 
-const sketch: Sketch = (p, {container, params, actions}) => {
+interface Tilt {
+    readonly x: number;
+    readonly y: number;
+}
+
+/** `#rrggbb` (or the short `#rgb` the hex input allows) with every channel multiplied by `factor`, null once it is black */
+const darken = (color: string, factor: number): string | null => {
+    const hex = color.length === 4 ? [...color.slice(1)].map((digit) => digit + digit).join('') : color.slice(1);
+    const channels = [0, 2, 4].map((start) => Math.round(parseInt(hex.slice(start, start + 2), 16) * factor));
+    if (Math.max(...channels) < BLACK) {
+        return null;
+    }
+    return '#' + channels.map((channel) => channel.toString(16).padStart(2, '0')).join('');
+};
+
+/** One of the 8 directions (dx, dy in tiles) closest to the tilt, null below MIN_TILT */
+const tiltDirection = ({x, y}: Tilt): { dx: number, dy: number } | null => {
+    if (Math.hypot(x, y) < MIN_TILT) {
+        return null;
+    }
+    const angle = Math.round(Math.atan2(y, x) / (Math.PI / 4)) * (Math.PI / 4);
+    return {dx: Math.round(Math.cos(angle)), dy: Math.round(Math.sin(angle))};
+};
+
+/** Time between two animation steps for the tilt, from SLOWEST_STEP at MIN_TILT to FASTEST_STEP at MAX_TILT */
+const stepInterval = ({x, y}: Tilt): number => {
+    const steepness = Math.min(1, Math.max(0, (Math.hypot(x, y) - MIN_TILT) / (MAX_TILT - MIN_TILT)));
+    return SLOWEST_STEP + (FASTEST_STEP - SLOWEST_STEP) * steepness;
+};
+
+/** Value of the tilt pad (`<x>,<y>` from -1 to 1) in degrees, the edge of the pad is MAX_TILT */
+const padTilt = (value: string): Tilt => {
+    const [x, y] = value.split(',').map(Number);
+    return {x: (x || 0) * MAX_TILT, y: (y || 0) * MAX_TILT};
+};
+
+const sketch: Sketch = (p, {container, params, actions, setControlVisible}) => {
     const orientation = createDeviceOrientation(p);
 
     // Painted tiles keyed by "column,row", the value is the color at the time of painting.
@@ -53,6 +96,27 @@ const sketch: Sketch = (p, {container, params, actions}) => {
     };
 
     actions.clear = () => painted.clear();
+
+    // Copies all tiles one cell in the direction of the tilt (downhill: x > 0 is the right edge down,
+    // y > 0 the bottom edge), but only onto empty cells inside the canvas, so the drawing leaves a trail
+    const animationStep = (direction: { dx: number, dy: number }) => {
+        const {columns, rows} = grid();
+        for (const {column, row, color} of [...painted.values()]) {
+            const targetColumn = column + direction.dx;
+            const targetRow = row + direction.dy;
+            const key = `${targetColumn},${targetRow}`;
+            if (targetColumn < 0 || targetColumn >= columns || targetRow < 0 || targetRow >= rows || painted.has(key)) {
+                continue;
+            }
+            const darker = darken(color, DARKEN);
+            if (darker) {
+                painted.set(key, {column: targetColumn, row: targetRow, color: darker});
+            }
+        }
+    };
+
+    // Fraction of the interval to the next animation step, it grows with the time and its speed follows the tilt
+    let stepProgress = 0;
 
     actions.download = () => downloadSvg(toSvg(), 'spirit-level.svg');
 
@@ -113,6 +177,22 @@ const sketch: Sketch = (p, {container, params, actions}) => {
             return;
         }
 
+        // Without a real sensor the tilt comes from the pad in the panel – the pointer over the canvas paints
+        const fromPointer = orientation.source === 'pointer';
+        setControlVisible('tilt', fromPointer);
+        const tilt = fromPointer ? padTilt(params.tilt) : orientation.value!;
+        const direction = params.animate === 'true' ? tiltDirection(tilt) : null;
+        if (direction) {
+            // At most one step per frame, a slow frame doesn't make the trail jump
+            stepProgress = Math.min(1, stepProgress + p.deltaTime / stepInterval(tilt));
+            if (stepProgress >= 1) {
+                stepProgress = 0;
+                animationStep(direction);
+            }
+        } else {
+            stepProgress = 0;
+        }
+
         const {tileWidth, tileHeight} = grid();
 
         p.noStroke();
@@ -121,14 +201,13 @@ const sketch: Sketch = (p, {container, params, actions}) => {
             p.rect(column * tileWidth, row * tileHeight, tileWidth, tileHeight);
         }
 
-        p.noFill();
-        p.stroke(30);
-        p.strokeWeight(1);
+        // Instead of grid lines only a dot on every inner intersection
+        p.stroke(100, 80);
+        p.strokeWeight(2);
         for (let xStep = tileWidth; xStep < p.width; xStep += tileWidth) {
-            p.line(xStep, 0, xStep, p.height);
-        }
-        for (let yStep = tileHeight; yStep < p.height; yStep += tileHeight) {
-            p.line(0, yStep, p.width, yStep);
+            for (let yStep = tileHeight; yStep < p.height; yStep += tileHeight) {
+                p.point(xStep, yStep);
+            }
         }
     };
 

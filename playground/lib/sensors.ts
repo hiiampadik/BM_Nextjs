@@ -5,6 +5,8 @@ export type SensorPermission = 'unknown' | 'granted' | 'denied';
 export interface Sensor<T> {
     /** Latest reading, null until the first event arrives */
     readonly value: T | null;
+    /** Where `value` comes from: the device, the pointer fallback, or nowhere yet */
+    readonly source: 'device' | 'pointer' | null;
     readonly permission: SensorPermission;
     /**
      * Call from p.setup right after createCanvas. Loads the play icon and the label font
@@ -235,6 +237,9 @@ function createSensor<K extends 'devicemotion' | 'deviceorientation', T>(
     return {
         get value() {
             return current();
+        },
+        get source() {
+            return value !== null ? 'device' : readFallback ? 'pointer' : null;
         },
         get permission() {
             return permission;

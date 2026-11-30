@@ -8,6 +8,8 @@ interface MountOptions {
     readonly params?: Readonly<Record<string, string>>;
     /** Object the sketch assigns its handlers to as `ctx.actions`; the caller calls them from its buttons. */
     readonly actions?: SketchContext['actions'];
+    /** Called when the sketch shows or hides a control, see `ctx.setControlVisible`. */
+    readonly setControlVisible?: SketchContext['setControlVisible'];
 }
 
 /**
@@ -16,12 +18,12 @@ interface MountOptions {
 export async function mountSketch(
     entry: PlaygroundEntry,
     container: HTMLElement,
-    {friendlyErrors = true, params = defaultParams(entry), actions = {}}: MountOptions = {},
+    {friendlyErrors = true, params = defaultParams(entry), actions = {}, setControlVisible = () => {}}: MountOptions = {},
 ): Promise<p5> {
     const [{default: P5}, {default: sketch}] = await Promise.all([import('p5'), entry.load()]);
 
     // Typy p5 ho deklarují jen na instanci, za běhu je to ale statická vlastnost třídy.
     (P5 as unknown as { disableFriendlyErrors: boolean }).disableFriendlyErrors = !friendlyErrors;
 
-    return new P5((p) => sketch(p, {container, params, actions}), container);
+    return new P5((p) => sketch(p, {container, params, actions, setControlVisible}), container);
 }

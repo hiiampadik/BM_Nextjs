@@ -221,6 +221,11 @@ $detailInfoWidth: $playgroundDetailInfoWidth;
   gap: $padding;
 }
 
+// The checkboxes after the buttons go to the other end of the row
+.actionsWithExtra {
+  justify-content: space-between;
+}
+
 .actionButton {
   @include whiteBoxStyle;
   cursor: pointer;

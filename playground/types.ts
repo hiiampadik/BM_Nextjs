@@ -12,6 +12,8 @@ export interface SketchContext {
     readonly params: Readonly<Record<string, string>>;
     /** Handlers of `entry.actions`, keyed like the actions. The sketch assigns them (usually in the body of the sketch), the buttons in the left column call them. */
     readonly actions: Record<string, () => void | Promise<void>>;
+    /** Shows or hides a control declared with `hidden: true`, e.g. when only the sketch knows whether it applies. Cheap to call every frame. */
+    readonly setControlVisible: (key: string, visible: boolean) => void;
 }
 
 /** Button at the top of the left column of the sketch detail, the sketch provides what it does via `ctx.actions` */
@@ -50,7 +52,28 @@ export interface BrushControl {
     readonly default: string;
 }
 
-export type Control = ColorControl | SliderControl | BrushControl;
+/** Checkbox in the row of the top actions (those without a section), at its end. The value is `'true'` or `'false'`. */
+export interface CheckboxControl {
+    readonly type: 'checkbox';
+    readonly label: Localized;
+    readonly default: boolean;
+}
+
+/**
+ * Box with X and Y axes and a draggable dot, shown under the row of the top actions.
+ * The value is `<x>,<y>`, both from -1 to 1, x grows to the right and y down.
+ */
+export interface PadControl {
+    readonly type: 'pad';
+    readonly label: Localized;
+    readonly default: string;
+    /** Key of a checkbox control – the pad is shown only while it is checked */
+    readonly showWhen?: string;
+    /** Hidden until the sketch shows it through `ctx.setControlVisible` */
+    readonly hidden?: boolean;
+}
+
+export type Control = ColorControl | SliderControl | BrushControl | CheckboxControl | PadControl;
 
 /** p5 sketch v instance módu — místo globálních funkcí přiřazuje `p.setup`, `p.draw`, … */
 export type Sketch = (p: p5, ctx: SketchContext) => void;

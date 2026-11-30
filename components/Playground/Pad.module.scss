@@ -1,0 +1,79 @@
+@import '../../styles/variables';
+
+$dotSize: 18px;
+
+.pad {
+  display: flex;
+  flex-direction: column;
+  gap: $padding;
+  font-family: "PPNeueMontrealMono", monospace;
+  font-weight: 500;
+  font-size: 0.875rem;
+}
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: $padding;
+}
+
+// Same frame as the color picker and the slider: 1px black border, 3px radius
+.box {
+  position: relative;
+  aspect-ratio: 1;
+  border: 1px black solid;
+  border-radius: 3px;
+  background: white;
+  cursor: pointer;
+  // Otherwise dragging a finger over the box scrolls the panel
+  touch-action: none;
+  user-select: none;
+}
+
+.axisX, .axisY {
+  position: absolute;
+  background: lightgrey;
+}
+
+.axisX {
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 1px;
+}
+
+.axisY {
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 1px;
+}
+
+.labelX, .labelY {
+  position: absolute;
+  color: lightgrey;
+  line-height: 1;
+}
+
+// At the positive ends of the axes – right and bottom
+.labelX {
+  right: 4px;
+  top: calc(50% + 4px);
+}
+
+.labelY {
+  bottom: 4px;
+  left: calc(50% + 4px);
+}
+
+// Same dot as the slider thumb
+.dot {
+  position: absolute;
+  width: $dotSize;
+  height: $dotSize;
+  border-radius: 50%;
+  background: black;
+  translate: -50% -50%;
+  pointer-events: none;
+}

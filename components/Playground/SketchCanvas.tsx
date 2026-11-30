@@ -11,10 +11,12 @@ interface SketchCanvasProps {
     readonly params?: Readonly<Record<string, string>>;
     /** Filled by the sketch with the handlers of `entry.actions` */
     readonly actions?: SketchContext['actions'];
+    /** Called when the sketch shows or hides a control */
+    readonly onControlVisible?: SketchContext['setControlVisible'];
     readonly className?: string;
 }
 
-const SketchCanvas: FunctionComponent<SketchCanvasProps> = ({entry, params, actions, className}) => {
+const SketchCanvas: FunctionComponent<SketchCanvasProps> = ({entry, params, actions, onControlVisible, className}) => {
     const containerRef = useRef<HTMLDivElement>(null);
 
     // The sketch keeps reading this one object (ctx.params), new values are copied into it
@@ -23,6 +25,11 @@ const SketchCanvas: FunctionComponent<SketchCanvasProps> = ({entry, params, acti
     useEffect(() => {
         Object.assign(liveParams.current, params);
     }, [params]);
+
+    // Sketches may call it every frame, so only changes go through and a new callback doesn't restart the sketch
+    const onControlVisibleRef = useRef(onControlVisible);
+    onControlVisibleRef.current = onControlVisible;
+
     const [error, setError] = useState<string | null>(null);
     const [size, setSize] = useState<{width: number, height: number} | null>(null);
 
@@ -51,7 +58,15 @@ const SketchCanvas: FunctionComponent<SketchCanvasProps> = ({entry, params, acti
         });
         mutationObserver.observe(container, {childList: true});
 
-        mountSketch(entry, container, {friendlyErrors: process.env.NODE_ENV !== 'production', params: liveParams.current, actions})
+        const visibility: Record<string, boolean> = {};
+        const setControlVisible = (key: string, visible: boolean) => {
+            if (visibility[key] !== visible) {
+                visibility[key] = visible;
+                onControlVisibleRef.current?.(key, visible);
+            }
+        };
+
+        mountSketch(entry, container, {friendlyErrors: process.env.NODE_ENV !== 'production', params: liveParams.current, actions, setControlVisible})
             .then((created) => {
                 if (cancelled) {
                     created.remove();

@@ -7,6 +7,8 @@ import SketchCanvas from '@/components/Playground/SketchCanvas';
 import ColorPicker from '@/components/Playground/ColorPicker';
 import Slider from '@/components/Playground/Slider';
 import BrushPicker from '@/components/Playground/BrushPicker';
+import Checkbox from '@/components/Playground/Checkbox';
+import Pad from '@/components/Playground/Pad';
 import {defaultParams} from '@/playground/types';
 import {findSketch, sketchSourceUrl, sketches} from '@/playground/registry';
 import {classNames} from '@/utils/classNames';
@@ -37,6 +39,14 @@ export default function PlaygroundSketch({pageProps}: { pageProps: PlaygroundSke
     const setParam = (key: string, value: string) => {
         if (entry) {
             setChangedParams((current) => ({...current, [entry.slug]: {...current[entry.slug], [key]: value}}));
+        }
+    };
+
+    // Controls the sketch showed or hid (ctx.setControlVisible), per sketch like the params
+    const [controlVisibility, setControlVisibility] = useState<Record<string, Record<string, boolean>>>({});
+    const setControlVisible = (key: string, visible: boolean) => {
+        if (entry) {
+            setControlVisibility((current) => ({...current, [entry.slug]: {...current[entry.slug], [key]: visible}}));
         }
     };
 
@@ -106,13 +116,27 @@ export default function PlaygroundSketch({pageProps}: { pageProps: PlaygroundSke
     const sections = [...new Set(actionEntries.flatMap(([, action]) => action.section ? [action.section.cs] : []))]
         .map((cs) => actionEntries.filter(([, action]) => action.section?.cs === cs));
 
-    const renderActions = (list: typeof actionEntries) => (
-        <div className={styles.actions}>
+    const controlEntries = Object.entries(entry.controls ?? {});
+    // Checkboxes sit in the row of the top actions and pads under it, the rest of the controls below the section
+    const checkboxes = controlEntries.filter(([, control]) => control.type === 'checkbox');
+    const pads = controlEntries.flatMap(([key, control]) => {
+        if (control.type !== 'pad') {
+            return [];
+        }
+        const visible = controlVisibility[entry.slug]?.[key] ?? !control.hidden;
+        const shown = visible && (!control.showWhen || params[control.showWhen] === 'true');
+        return shown ? [[key, control] as const] : [];
+    });
+    const panelControls = controlEntries.filter(([, control]) => control.type !== 'checkbox' && control.type !== 'pad');
+
+    const renderActions = (list: typeof actionEntries, extra?: React.ReactNode) => (
+        <div className={classNames([styles.actions, extra !== undefined && styles.actionsWithExtra])}>
             {list.map(([key, action]) => (
                 <button key={key} className={styles.actionButton} onClick={() => actions[key]?.()}>
                     {isCs ? action.label.cs : action.label.en}
                 </button>
             ))}
+            {extra}
         </div>
     );
 
@@ -122,15 +146,31 @@ export default function PlaygroundSketch({pageProps}: { pageProps: PlaygroundSke
                 <div className={styles.titleContainer}>
                     <h1>{isCs ? entry.title.cs : entry.title.en}</h1>
                 </div>
-                {topActions.length > 0 &&
+                {(topActions.length > 0 || checkboxes.length > 0) &&
                     <div className={styles.section}>
-                        {renderActions(topActions)}
+                        {renderActions(topActions, checkboxes.length > 0 ? checkboxes.map(([key, control]) => (
+                            <Checkbox key={key}
+                                      label={isCs ? control.label.cs : control.label.en}
+                                      checked={params[key] === 'true'}
+                                      onChange={(checked) => setParam(key, String(checked))}
+                            />
+                        )) : undefined)}
+                        {pads.map(([key, control]) => (
+                            <Pad key={key}
+                                 label={isCs ? control.label.cs : control.label.en}
+                                 value={params[key]}
+                                 onChange={(value) => setParam(key, value)}
+                            />
+                        ))}
                     </div>
                 }
-                {entry.controls &&
+                {panelControls.length > 0 &&
                     <div className={styles.controls}>
-                        {Object.entries(entry.controls ?? {}).map(([key, control]) => {
+                        {panelControls.map(([key, control]) => {
                             const label = isCs ? control.label.cs : control.label.en;
+                            if (control.type === 'checkbox' || control.type === 'pad') {
+                                return null;
+                            }
                             if (control.type === 'brush') {
                                 return <BrushPicker key={key}
                                                     label={label}
@@ -173,7 +213,7 @@ export default function PlaygroundSketch({pageProps}: { pageProps: PlaygroundSke
                 </div>
             </section>
             <section ref={stageRef} className={classNames([styles.stage, mode !== 'default' && styles.stageExpanded])}>
-                <SketchCanvas key={entry.slug} entry={entry} params={params} actions={actions} className={styles.canvas}/>
+                <SketchCanvas key={entry.slug} entry={entry} params={params} actions={actions} onControlVisible={setControlVisible} className={styles.canvas}/>
                 <button className={styles.fullscreenButton}
                         onClick={switchMode}
                         aria-label={modeLabel}
