@@ -5,12 +5,10 @@ Interaktivní p5.js projekty pro `/playground` na webu.
 ## Vývoj
 
 ```bash
-yarn playground
+yarn dev
 ```
 
-Spustí samostatný Vite server na http://localhost:5173 (bez Next.js a Sanity, startuje za zlomek sekundy).
-Vlevo je seznam sketchů, vpravo běží vybraný. Uložení souboru sketch znovu spustí bez reloadu stránky.
-Klávesa `\` skryje boční panel, sketch se pak roztáhne na celé okno.
+Sketche běží na Next.js dev serveru: http://localhost:3000/playground (mřížka) a http://localhost:3000/playground/<slug>.
 
 ## Nový projekt
 
@@ -39,7 +37,7 @@ Klávesa `\` skryje boční panel, sketch se pak roztáhne na celé okno.
    Volitelně `cover: '/playground/<slug>/cover.jpg'` — náhled v mřížce na `/playground`.
    Bez coveru se v mřížce místo obrázku ukáže ikona `code.svg` (velká jako kurzor, řídí ji tlačítko GET BIG!).
 
-Hotovo — sketch se objeví v dev serveru i na webu (`/playground` a `/playground/<slug>`, včetně sitemapy).
+Hotovo — sketch se objeví na `/playground` a `/playground/<slug>` (včetně sitemapy).
 
 ## Pravidla
 
@@ -48,7 +46,7 @@ Hotovo — sketch se objeví v dev serveru i na webu (`/playground` a `/playgrou
 - **Velikost z kontejneru, ne z okna.** Na webu má canvas celou šířku kromě 300px levého sloupce (na telefonu 80 % výšky).
 - **Události myši chodí z celého okna.** `p.mousePressed` se zavolá i při kliku do textu vedle canvasu —
   když na tom záleží, zkontroluj, že je `p.mouseX/mouseY` uvnitř `0..p.width / 0..p.height`.
-- **Assety** dej do `/public` a načítej absolutní cestou (`/playground/<slug>/foo.png`) — funguje v obou prostředích.
+- **Assety** dej do `/public` a načítej absolutní cestou (`/playground/<slug>/foo.png`).
   V p5 2.x je `preload()` pryč; načítání dělej v `p.setup = async () => { img = await p.loadImage(…) }`.
 - **Senzory** (gyroskop, natočení zařízení) ber přes `playground/lib/sensors.ts` — řeší povolení na iOS
   (ikona play, klepnutí do canvasu), hlášky bez dat a úklid listenerů. Na telefonu fungují jen přes HTTPS.

@@ -158,6 +158,9 @@ $detailInfoWidth: $playgroundDetailInfoWidth;
     height: 100dvh;
     overflow-y: auto;
     z-index: 10;
+    // The meta block (GitHub link) sits at the bottom of the panel
+    display: flex;
+    flex-direction: column;
   }
 
   @media only screen and (max-width: $breakpoint-mobile-max) {
@@ -169,25 +172,58 @@ $detailInfoWidth: $playgroundDetailInfoWidth;
   display: none;
 }
 
+// The title sits right below the back button (fixed in the corner, 26px tall, $padding * 2 from the top),
+// the former space above the title is now below it and there is no line
 .titleContainer {
-  margin-top: 100px;
-  padding-bottom: $padding * 1.5;
-  margin-bottom: $padding * 1.5;
-  border-bottom: 1px black solid;
+  margin-top: $radius3 * 2 + $padding * 2;
+  margin-bottom: 100px;
 
   h1 {
     font-size: 2.375rem;
   }
 }
 
-// Sketch controls between the title and the meta, divided by the same lines
+// Sketch controls between the title and the meta
 .controls {
   display: flex;
   flex-direction: column;
   gap: $padding * 2;
-  padding-bottom: $padding * 1.5;
-  margin-bottom: $padding * 1.5;
+  margin-bottom: $padding * 3;
+}
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: $padding * 1.5;
+  padding: $padding * 3 0;
+  border-top: 1px black solid;
   border-bottom: 1px black solid;
+  // Two sections or a section followed by the meta share one line
+  & + & {
+    border-top: none;
+  }
+
+  & + .controls {
+    margin-top: $padding * 3;
+  }
+
+  h2 {
+    font-family: "PPNeueMontrealMono", monospace;
+    font-weight: 500;
+    font-size: 0.875rem;
+    text-transform: uppercase;
+  }
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $padding;
+}
+
+.actionButton {
+  @include whiteBoxStyle;
+  cursor: pointer;
 }
 
 .meta {
@@ -198,9 +234,8 @@ $detailInfoWidth: $playgroundDetailInfoWidth;
   }
 
   font-size: 0.875rem;
-  padding-bottom: $padding * 1.5;
-  margin-bottom: $padding * 1.5;
-  border-bottom: 1px black solid;
+  // Pushes the block to the bottom of the panel, no borders around it
+  margin-top: auto;
 
   a {
     text-decoration: underline;

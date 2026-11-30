@@ -13,6 +13,7 @@ export interface Sensor<T> {
     setup(canvas: { elt: HTMLElement }): Promise<void>;
     /**
      * Draws the play icon, the denied message or the no-data message, whichever applies.
+     * While a granted sensor is still waiting for its first reading, nothing is drawn.
      * Returns false once there is a value to draw, so a sketch can do `if (sensor.drawState()) return;`.
      */
     drawState(): boolean;
@@ -216,14 +217,18 @@ function createSensor<K extends 'devicemotion' | 'deviceorientation', T>(
     // Real readings win over the fallback, even when they start arriving late
     const current = () => value ?? readFallback?.() ?? null;
 
+    // True once a granted sensor stayed silent for NO_DATA_TIMEOUT, i.e. there is no source of data to wait for
+    let waitedForData = false;
+
     const startFallbackTimer = (canvas: HTMLElement) => {
-        if (!fallback) {
-            return;
-        }
         setTimeout(() => {
-            if (value === null && !listeners.signal.aborted) {
+            if (listeners.signal.aborted) {
+                return;
+            }
+            if (value === null && fallback) {
                 readFallback = fallback(canvas, listeners.signal);
             }
+            waitedForData = true;
         }, NO_DATA_TIMEOUT);
     };
 
@@ -268,6 +273,11 @@ function createSensor<K extends 'devicemotion' | 'deviceorientation', T>(
                 const size = Math.min(p.width, p.height) / 7;
                 (p.drawingContext as CanvasRenderingContext2D)
                     .drawImage(playIcon, (p.width - size) / 2, (p.height - size) / 2, size, size);
+                return true;
+            }
+
+            // Still waiting for the first event – an empty canvas instead of a message that may turn out wrong
+            if (permission === 'granted' && !waitedForData) {
                 return true;
             }
 

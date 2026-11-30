@@ -5,6 +5,8 @@ import {GetStaticPaths, GetStaticProps} from 'next';
 import Layout from '@/components/Layout';
 import SketchCanvas from '@/components/Playground/SketchCanvas';
 import ColorPicker from '@/components/Playground/ColorPicker';
+import Slider from '@/components/Playground/Slider';
+import BrushPicker from '@/components/Playground/BrushPicker';
 import {defaultParams} from '@/playground/types';
 import {findSketch, sketchSourceUrl, sketches} from '@/playground/registry';
 import {classNames} from '@/utils/classNames';
@@ -22,6 +24,9 @@ export default function PlaygroundSketch({pageProps}: { pageProps: PlaygroundSke
     const entry = findSketch(pageProps.slug);
 
     const stageRef = useRef<HTMLElement>(null);
+
+    // The sketch fills this with the handlers of its actions, a new object per sketch so none are left over
+    const actions = useMemo<Record<string, () => void | Promise<void>>>(() => ({}), [entry?.slug]); // eslint-disable-line react-hooks/exhaustive-deps
 
     // Control values per sketch, so moving to another sketch starts from its own defaults
     const [changedParams, setChangedParams] = useState<Record<string, Record<string, string>>>({});
@@ -95,23 +100,72 @@ export default function PlaygroundSketch({pageProps}: { pageProps: PlaygroundSke
         return null;
     }
 
+    const actionEntries = Object.entries(entry.actions ?? {});
+    const topActions = actionEntries.filter(([, action]) => !action.section);
+    // Sections in the order of their first action
+    const sections = [...new Set(actionEntries.flatMap(([, action]) => action.section ? [action.section.cs] : []))]
+        .map((cs) => actionEntries.filter(([, action]) => action.section?.cs === cs));
+
+    const renderActions = (list: typeof actionEntries) => (
+        <div className={styles.actions}>
+            {list.map(([key, action]) => (
+                <button key={key} className={styles.actionButton} onClick={() => actions[key]?.()}>
+                    {isCs ? action.label.cs : action.label.en}
+                </button>
+            ))}
+        </div>
+    );
+
     return (
         <Layout title={isCs ? entry.title.cs : entry.title.en}>
             <section className={classNames([styles.info, mode !== 'default' && styles.infoHidden])}>
                 <div className={styles.titleContainer}>
                     <h1>{isCs ? entry.title.cs : entry.title.en}</h1>
                 </div>
-                {entry.controls &&
-                    <div className={styles.controls}>
-                        {Object.entries(entry.controls).map(([key, control]) => (
-                            <ColorPicker key={key}
-                                         label={isCs ? control.label.cs : control.label.en}
-                                         value={params[key]}
-                                         onChange={(value) => setParam(key, value)}
-                            />
-                        ))}
+                {topActions.length > 0 &&
+                    <div className={styles.section}>
+                        {renderActions(topActions)}
                     </div>
                 }
+                {entry.controls &&
+                    <div className={styles.controls}>
+                        {Object.entries(entry.controls ?? {}).map(([key, control]) => {
+                            const label = isCs ? control.label.cs : control.label.en;
+                            if (control.type === 'brush') {
+                                return <BrushPicker key={key}
+                                                    label={label}
+                                                    labels={isCs
+                                                        ? {size: 'Velikost štětce', round: 'Kulatý', square: 'Hranatý'}
+                                                        : {size: 'Brush size', round: 'Round', square: 'Square'}}
+                                                    value={params[key]}
+                                                    minSize={control.minSize}
+                                                    maxSize={control.maxSize}
+                                                    onChange={(value) => setParam(key, value)}
+                                />;
+                            }
+                            return control.type === 'slider'
+                                ? <Slider key={key}
+                                          label={label}
+                                          value={Number(params[key])}
+                                          min={control.min}
+                                          max={control.max}
+                                          step={control.step}
+                                          onChange={(value) => setParam(key, String(value))}
+                                />
+                                : <ColorPicker key={key}
+                                               label={label}
+                                               value={params[key]}
+                                               onChange={(value) => setParam(key, value)}
+                                />;
+                        })}
+                    </div>
+                }
+                {sections.map((list) => (
+                    <div key={list[0][1].section?.cs} className={styles.section}>
+                        <h2>{isCs ? list[0][1].section?.cs : list[0][1].section?.en}</h2>
+                        {renderActions(list)}
+                    </div>
+                ))}
                 <div className={styles.meta}>
                     <a href={sketchSourceUrl(entry.slug)} target={'_blank'} rel={'noreferrer'}>
                         GitHub
@@ -119,7 +173,7 @@ export default function PlaygroundSketch({pageProps}: { pageProps: PlaygroundSke
                 </div>
             </section>
             <section ref={stageRef} className={classNames([styles.stage, mode !== 'default' && styles.stageExpanded])}>
-                <SketchCanvas key={entry.slug} entry={entry} params={params} className={styles.canvas}/>
+                <SketchCanvas key={entry.slug} entry={entry} params={params} actions={actions} className={styles.canvas}/>
                 <button className={styles.fullscreenButton}
                         onClick={switchMode}
                         aria-label={modeLabel}

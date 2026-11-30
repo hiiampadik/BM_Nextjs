@@ -8,13 +8,25 @@ export const sketches: PlaygroundEntry[] = [
     {
         slug: 'gyroscope',
         title: {cs: 'Gyroskop', en: 'Gyroscope'},
+        controls: {
+            tileSize: {type: 'slider', label: {cs: 'Velikost čtverečku', en: 'Tile size'}, min: 5, max: 30, step: 1, default: 20},
+            tileRatio: {type: 'slider', label: {cs: 'Poměr čtverečku', en: 'Tile ratio'}, min: 0.25, max: 1.75, step: 0.05, default: 1},
+        },
         load: () => import('./sketches/gyroscope/sketch'),
     },
     {
         slug: 'spirit-level',
         title: {cs: 'Vodováha', en: 'Spirit level'},
+        actions: {
+            clear: {label: {cs: 'Vymazat', en: 'Clear'}},
+            download: {label: {cs: 'Stáhnout SVG', en: 'Download SVG'}, section: {cs: 'Stažení', en: 'Download'}},
+            copy: {label: {cs: 'Kopírovat SVG', en: 'Copy SVG'}, section: {cs: 'Stažení', en: 'Download'}},
+        },
         controls: {
             color: {type: 'color', label: {cs: 'Barva', en: 'Color'}, default: '#ffffff'},
+            tileSize: {type: 'slider', label: {cs: 'Velikost čtverečku', en: 'Tile size'}, min: 5, max: 30, step: 1, default: 20},
+            tileRatio: {type: 'slider', label: {cs: 'Poměr čtverečku', en: 'Tile ratio'}, min: 0.25, max: 1.75, step: 0.05, default: 1},
+            brush: {type: 'brush', label: {cs: 'Štětec', en: 'Brush'}, minSize: 1, maxSize: 12, default: 'square-1'},
         },
         load: () => import('./sketches/spirit-level/sketch'),
     },
