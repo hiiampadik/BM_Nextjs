@@ -10,12 +10,12 @@ interface CheckboxProps {
 
 const Checkbox: FunctionComponent<CheckboxProps> = ({label, checked, onChange}) => (
     <label className={styles.checkbox}>
+        <span>{label}</span>
         <input type={'checkbox'}
                checked={checked}
                onChange={(event) => onChange(event.target.checked)}
                className={styles.input}
         />
-        <span>{label}</span>
     </label>
 );
 

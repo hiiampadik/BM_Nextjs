@@ -16,17 +16,21 @@
   gap: $padding;
 }
 
-// A rectangular container (1px black border, 3px radius like the color picker) with a filled
-// black circle inside, 2px from the border on every side. The padding of the input is also
-// the travel limit of the thumb, so the circle never touches the border.
+// A light grey rounded container with a filled black circle inside, 2px from the edge on every side.
+// The padding of the input is also the travel limit of the thumb, so the circle never touches the edge.
 @mixin thumb {
   box-sizing: border-box;
   width: 18px;
   height: 18px;
   border: none;
   border-radius: 50%;
-  // White tick in the middle, same size as the step ticks
   background: black;
+  transition: transform 0.2s ease;
+}
+
+// While held (Slider.tsx) the thumb grows over the track
+@mixin heldThumb {
+  transform: scale(1.6);
 }
 
 .input {
@@ -36,14 +40,14 @@
   height: 24px;
   margin: 0;
   padding: 2px;
-  border: 1px black solid;
+  border: none;
   border-radius: 14px;
   // 1px ticks, 4px tall, in the vertical middle – one per step. The first tick lies under the center of the
   // thumb at min (2px padding + 9px radius = 11px), the spacing is the thumb's travel divided by the step count.
   // --steps is the number of steps between min and max, set by the component.
   background:
-    linear-gradient(90deg, lightgrey 1px, transparent 1px) 10.5px center / calc((100% - 22px) / var(--steps)) 4px repeat-x,
-    white;
+    linear-gradient(90deg, darkgrey 1px, transparent 1px) 10.5px center / calc((100% - 22px) / var(--steps)) 4px repeat-x,
+    $controlGrey;
   cursor: pointer;
 
   &::-webkit-slider-runnable-track {
@@ -63,5 +67,13 @@
 
   &::-moz-range-thumb {
     @include thumb;
+  }
+
+  &.held::-webkit-slider-thumb {
+    @include heldThumb;
+  }
+
+  &.held::-moz-range-thumb {
+    @include heldThumb;
   }
 }

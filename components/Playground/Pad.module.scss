@@ -18,10 +18,10 @@ $dotSize: 18px;
   gap: $padding;
 }
 
-// Same frame as the color picker and the slider: 1px black border, 3px radius
+// 1px black border, 3px radius. Half as tall as wide, both axes still go from -1 to 1 (Pad.tsx maps the size).
 .box {
   position: relative;
-  aspect-ratio: 1;
+  aspect-ratio: 2;
   border: 1px black solid;
   border-radius: 3px;
   background: white;

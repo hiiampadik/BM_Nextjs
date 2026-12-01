@@ -14,7 +14,7 @@
   display: flex;
 }
 
-// As tall as the action buttons, with the border and radius of the white buttons (whiteBoxStyle).
+// As tall as the action buttons, light grey like the sliders, with the radius of the white buttons (whiteBoxStyle).
 // The native arrow is hidden, the one drawn over the right end looks the same in every browser.
 .input {
   appearance: none;
@@ -22,9 +22,9 @@
   height: $radius3 * 2;
   margin: 0;
   padding: 0 ($padding * 3) 0 $padding;
-  border: 1px black solid;
+  border: none;
   border-radius: 3px;
-  background-color: white;
+  background-color: $controlGrey;
   color: black;
   font: inherit;
   cursor: pointer;

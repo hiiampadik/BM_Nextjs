@@ -110,6 +110,7 @@ export default function PlaygroundSketch({pageProps}: { pageProps: PlaygroundSke
         <div className={classNames([styles.actions, extra !== undefined && styles.actionsWithExtra])}>
             {list.map(([key, action]) => (
                 <button key={key} className={styles.actionButton} onClick={() => actions[key]?.()}>
+                    {action.icon && <Image src={action.icon} alt={''} width={12} height={12}/>}
                     {isCs ? action.label.cs : action.label.en}
                 </button>
             ))}

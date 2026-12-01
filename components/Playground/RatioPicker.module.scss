@@ -1,13 +1,11 @@
 @import '../../styles/variables';
 
 .ratioPicker {
-  // One container split into equal segments, the selected one is inverted (white on black).
+  // Equal segments with a gap, light grey like the sliders, the selected one inverted (white on black).
   // The radio inputs stay in the DOM for keyboard and screen readers, only their dots are hidden.
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  border: 1px black solid;
-  border-radius: 3px;
-  overflow: hidden;
+  gap: $padding * 0.5;
   font-family: "PPNeueMontrealMono", monospace;
   font-weight: 500;
   font-size: 0.875rem;
@@ -17,10 +15,6 @@
   position: relative;
   display: flex;
   cursor: pointer;
-
-  & + & {
-    border-left: 1px black solid;
-  }
 
   input {
     position: absolute;
@@ -37,7 +31,8 @@
     align-items: center;
     gap: $padding;
     padding: $padding 0;
-    background: white;
+    border-radius: 3px;
+    background: $controlGrey;
     color: black;
   }
 

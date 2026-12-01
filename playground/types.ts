@@ -19,6 +19,8 @@ export interface SketchContext {
 /** Button at the top of the left column of the sketch detail, the sketch provides what it does via `ctx.actions` */
 export interface Action {
     readonly label: Localized;
+    /** Icon before the label, absolute path into /public */
+    readonly icon?: string;
     /** Actions with the same section are shown together under its heading, between two lines. Without it they stay at the very top. */
     readonly section?: Localized;
 }

@@ -246,16 +246,8 @@ $panelInsetTablet: $padding;
   flex-direction: column;
   gap: $padding * 1.5;
   padding: $padding * 3 0;
+  // Only a line above, the controls under the top actions and the meta under the last section go without one
   border-top: 1px black solid;
-  border-bottom: 1px black solid;
-  // Two sections or a section followed by the meta share one line
-  & + & {
-    border-top: none;
-  }
-
-  & + .controls {
-    margin-top: $padding * 3;
-  }
 
   h2 {
     font-family: "PPNeueMontrealMono", monospace;
@@ -278,6 +270,10 @@ $panelInsetTablet: $padding;
 
 .actionButton {
   @include whiteBoxStyle;
+  // The icon of the action sits before the label
+  display: flex;
+  align-items: center;
+  gap: $padding * 0.75;
   cursor: pointer;
 }
 

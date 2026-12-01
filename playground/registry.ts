@@ -10,7 +10,7 @@ export const sketches: PlaygroundEntry[] = [
         title: {cs: 'Sketch_01', en: 'Sketch_01'},
         cover: '/playground/spirit-level/cover.png',
         actions: {
-            clear: {label: {cs: 'Vymazat', en: 'Clear'}},
+            clear: {label: {cs: 'Vymazat', en: 'Clear'}, icon: '/trash.svg'},
             download: {label: {cs: 'Stáhnout SVG', en: 'Download SVG'}, section: {cs: 'Stažení', en: 'Download'}},
             copy: {label: {cs: 'Kopírovat SVG', en: 'Copy SVG'}, section: {cs: 'Stažení', en: 'Download'}},
             downloadPng: {label: {cs: 'Stáhnout PNG', en: 'Download PNG'}, section: {cs: 'Stažení', en: 'Download'}},
@@ -20,11 +20,11 @@ export const sketches: PlaygroundEntry[] = [
             // Stands in for the tilt of the device when the animation runs on a computer
             tilt: {type: 'pad', label: {cs: 'Náklon', en: 'Tilt'}, default: '0,0', showWhen: 'animate', hidden: true},
             color: {type: 'color', label: {cs: 'Barva', en: 'Color'}, default: '#ffffff'},
-            tileSize: {type: 'slider', label: {cs: 'Velikost čtverečku', en: 'Tile size'}, min: 2, max: 20, step: 1, default: 20},
+            tileSize: {type: 'slider', label: {cs: 'Velikost čtverečku', en: 'Tile size'}, min: 2, max: 20, step: 1, default: 12},
             tileRatio: {type: 'ratio', label: {cs: 'Poměr čtverečku', en: 'Tile ratio'}, options: [0.5, 1, 1.5], default: 1},
             brushSize: {type: 'slider', label: {cs: 'Velikost štětce', en: 'Brush size'}, min: 1, max: 12, step: 1, default: 1},
             // Tiles in a row of one shade at the steepest tilt
-            mostRepeats: {type: 'slider', label: {cs: 'Opakování odstínu', en: 'Shade repeats'}, min: 1, max: 12, step: 1, default: 6},
+            mostRepeats: {type: 'slider', label: {cs: 'Délka trailu', en: 'Trail length'}, min: 1, max: 12, step: 1, default: 6},
             shadeMode: {
                 type: 'select',
                 label: {cs: 'Stopa', en: 'Trail'},
