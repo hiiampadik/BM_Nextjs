@@ -88,78 +88,80 @@ export default function PlaygroundSketch({pageProps}: { pageProps: PlaygroundSke
     return (
         <Layout title={isCs ? entry.title.cs : entry.title.en}>
             <section className={classNames([styles.info, panelMinimized && styles.infoHidden])}>
-                {/* Inside the panel, so they scroll and hide together with it */}
-                <PageLinks inPanel={true}/>
-                <button className={classNames([styles.panelButton, styles.minimizeButton])}
-                        onClick={() => setPanelMinimized(true)}
-                        aria-label={minimizeLabel}
-                        title={minimizeLabel}
-                >
-                    <span className={styles.dash}/>
-                </button>
-                <div className={styles.titleContainer}>
-                    <h1>{isCs ? entry.title.cs : entry.title.en}</h1>
-                </div>
-                {(topActions.length > 0 || checkboxes.length > 0) &&
-                    <div className={styles.section}>
-                        {renderActions(topActions, checkboxes.length > 0 ? checkboxes.map(([key, control]) => (
-                            <Checkbox key={key}
-                                      label={isCs ? control.label.cs : control.label.en}
-                                      checked={params[key] === 'true'}
-                                      onChange={(checked) => setParam(key, String(checked))}
-                            />
-                        )) : undefined)}
-                        {pads.map(([key, control]) => (
-                            <Pad key={key}
-                                 label={isCs ? control.label.cs : control.label.en}
-                                 value={params[key]}
-                                 onChange={(value) => setParam(key, value)}
-                            />
-                        ))}
-                    </div>
-                }
-                {panelControls.length > 0 &&
-                    <div className={styles.controls}>
-                        {panelControls.map(([key, control]) => {
-                            const label = isCs ? control.label.cs : control.label.en;
-                            if (control.type === 'checkbox' || control.type === 'pad') {
-                                return null;
-                            }
-                            if (control.type === 'ratio') {
-                                return <RatioPicker key={key}
-                                                    label={label}
-                                                    value={params[key]}
-                                                    options={control.options}
-                                                    onChange={(value) => setParam(key, value)}
-                                />;
-                            }
-                            return control.type === 'slider'
-                                ? <Slider key={key}
-                                          label={label}
-                                          value={Number(params[key])}
-                                          min={control.min}
-                                          max={control.max}
-                                          step={control.step}
-                                          onChange={(value) => setParam(key, String(value))}
+                {/* Stays at the top of the panel, only the content under it scrolls */}
+                <header className={styles.panelHeader}>
+                    <PageLinks inPanel={true}/>
+                    <h1 className={styles.panelTitle}>{isCs ? entry.title.cs : entry.title.en}</h1>
+                    <button className={classNames([styles.panelButton, styles.minimizeButton])}
+                            onClick={() => setPanelMinimized(true)}
+                            aria-label={minimizeLabel}
+                            title={minimizeLabel}
+                    >
+                        <span className={styles.dash}/>
+                    </button>
+                </header>
+                <div className={styles.panelBody}>
+                    {(topActions.length > 0 || checkboxes.length > 0) &&
+                        <div className={styles.section}>
+                            {renderActions(topActions, checkboxes.length > 0 ? checkboxes.map(([key, control]) => (
+                                <Checkbox key={key}
+                                          label={isCs ? control.label.cs : control.label.en}
+                                          checked={params[key] === 'true'}
+                                          onChange={(checked) => setParam(key, String(checked))}
                                 />
-                                : <ColorPicker key={key}
-                                               label={label}
-                                               value={params[key]}
-                                               onChange={(value) => setParam(key, value)}
-                                />;
-                        })}
+                            )) : undefined)}
+                            {pads.map(([key, control]) => (
+                                <Pad key={key}
+                                     label={isCs ? control.label.cs : control.label.en}
+                                     value={params[key]}
+                                     onChange={(value) => setParam(key, value)}
+                                />
+                            ))}
+                        </div>
+                    }
+                    {panelControls.length > 0 &&
+                        <div className={styles.controls}>
+                            {panelControls.map(([key, control]) => {
+                                const label = isCs ? control.label.cs : control.label.en;
+                                if (control.type === 'checkbox' || control.type === 'pad') {
+                                    return null;
+                                }
+                                if (control.type === 'ratio') {
+                                    return <RatioPicker key={key}
+                                                        label={label}
+                                                        value={params[key]}
+                                                        options={control.options}
+                                                        onChange={(value) => setParam(key, value)}
+                                    />;
+                                }
+                                return control.type === 'slider'
+                                    ? <Slider key={key}
+                                              label={label}
+                                              value={Number(params[key])}
+                                              min={control.min}
+                                              max={control.max}
+                                              step={control.step}
+                                              onChange={(value) => setParam(key, String(value))}
+                                    />
+                                    : <ColorPicker key={key}
+                                                   label={label}
+                                                   value={params[key]}
+                                                   onChange={(value) => setParam(key, value)}
+                                    />;
+                            })}
+                        </div>
+                    }
+                    {sections.map((list) => (
+                        <div key={list[0][1].section?.cs} className={styles.section}>
+                            <h2>{isCs ? list[0][1].section?.cs : list[0][1].section?.en}</h2>
+                            {renderActions(list)}
+                        </div>
+                    ))}
+                    <div className={styles.meta}>
+                        <a href={sketchSourceUrl(entry.slug)} target={'_blank'} rel={'noreferrer'}>
+                            GitHub
+                        </a>
                     </div>
-                }
-                {sections.map((list) => (
-                    <div key={list[0][1].section?.cs} className={styles.section}>
-                        <h2>{isCs ? list[0][1].section?.cs : list[0][1].section?.en}</h2>
-                        {renderActions(list)}
-                    </div>
-                ))}
-                <div className={styles.meta}>
-                    <a href={sketchSourceUrl(entry.slug)} target={'_blank'} rel={'noreferrer'}>
-                        GitHub
-                    </a>
                 </div>
             </section>
             <section className={styles.stage}>

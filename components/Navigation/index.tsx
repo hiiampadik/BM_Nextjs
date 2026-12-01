@@ -57,7 +57,7 @@ const Navigation: FunctionComponent<NavigationProps> = ({handleShowAbout, handle
 };
 
 interface PageLinksProps {
-    /** Placed at the top of the playground sketch side panel instead of fixed to the window, without the language button */
+    /** Placed in the header of the playground sketch panel instead of fixed to the window, without the language button */
     readonly inPanel?: boolean;
 }
 

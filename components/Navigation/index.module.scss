@@ -88,10 +88,10 @@
     top: $padding;
   }
 
+  // In the header of the playground sketch panel, in its flow
   &.backInPanel {
-    position: absolute;
-    z-index: 1;
-    top: $padding * 2;
+    position: static;
+    flex-shrink: 0;
   }
 
   .backArrow {

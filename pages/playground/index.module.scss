@@ -149,10 +149,9 @@ $panelInset: $padding * 2;
 // same top offset as the back and language buttons (components/Navigation)
 $panelInsetTablet: $padding;
 
+// Fixed from the small tablet up, the header stays and only the body scrolls
 .info {
-  // Containing block of the back and minimize buttons, fixed from the small tablet up
   position: relative;
-  padding: $padding * 2;
   background-color: white;
 
   @media only screen and (min-width: $breakpoint-smalltablet-min) {
@@ -164,9 +163,8 @@ $panelInsetTablet: $padding;
     border: 1px black solid;
     // Same corners as the white buttons
     border-radius: 3px;
-    overflow-y: auto;
+    overflow: hidden;
     z-index: 20;
-    // The meta block (GitHub link) sits at the bottom of the panel
     display: flex;
     flex-direction: column;
   }
@@ -177,22 +175,61 @@ $panelInsetTablet: $padding;
     left: $panelInsetTablet;
   }
 
-  @media only screen and (max-width: $breakpoint-mobile-max) {
-    padding-bottom: 5vh;
-  }
 }
 
 .infoHidden {
   display: none;
 }
 
-// The title sits right below the back button (fixed in the corner, 26px tall, $padding * 2 from the top),
-// with no space below it and no line
-.titleContainer {
-  margin-top: $radius3 * 2 + $padding * 2;
+// Back button, the name of the sketch and the minimize button. The line under it reaches the panel edges.
+.panelHeader {
+  display: flex;
+  align-items: center;
+  gap: $padding;
+  flex-shrink: 0;
+  padding: $padding * 2;
+  border-bottom: 1px black solid;
+  background-color: white;
 
-  h1 {
-    font-size: 2.375rem;
+  // On the phone the whole page scrolls, so the header sticks to the top of the window
+  @media only screen and (max-width: $breakpoint-mobile-max) {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+  }
+}
+
+.panelTitle {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: "PPNeueMontrealMono", monospace;
+  font-weight: 500;
+  font-size: 0.75rem;
+}
+
+.panelBody {
+  padding: $padding * 2;
+
+  @media only screen and (min-width: $breakpoint-smalltablet-min) {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    // The meta block (GitHub link) sits at the bottom of the panel
+    display: flex;
+    flex-direction: column;
+  }
+
+  @media only screen and (max-width: $breakpoint-mobile-max) {
+    padding-bottom: 5vh;
+  }
+
+  // The line of the header is right above, a second one would double it
+  > .section:first-child {
+    border-top: none;
+    padding-top: 0;
   }
 }
 
@@ -278,12 +315,9 @@ $panelInsetTablet: $padding;
   padding: 0;
 }
 
-// Top right corner of the panel, black on the white panel
+// Right end of the panel header, black on the white panel
 .minimizeButton {
-  position: absolute;
-  z-index: 1;
-  top: $padding * 2;
-  right: $padding * 2;
+  flex-shrink: 0;
   background-color: black;
   color: white;
 }

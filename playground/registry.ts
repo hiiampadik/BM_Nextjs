@@ -8,7 +8,7 @@ export const sketches: PlaygroundEntry[] = [
     {
         slug: 'spirit-level',
         title: {cs: 'Sketch_01', en: 'Sketch_01'},
-        cover: '/playground/spirit-level/cover.jpg',
+        cover: '/playground/spirit-level/cover.png',
         actions: {
             clear: {label: {cs: 'Vymazat', en: 'Clear'}},
             download: {label: {cs: 'Stáhnout SVG', en: 'Download SVG'}, section: {cs: 'Stažení', en: 'Download'}},
