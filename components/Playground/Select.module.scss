@@ -1,0 +1,44 @@
+@import '../../styles/variables';
+
+.select {
+  display: flex;
+  flex-direction: column;
+  gap: $padding;
+  font-family: "PPNeueMontrealMono", monospace;
+  font-weight: 500;
+  font-size: 0.875rem;
+}
+
+.field {
+  position: relative;
+  display: flex;
+}
+
+// As tall as the action buttons, with the border and radius of the white buttons (whiteBoxStyle).
+// The native arrow is hidden, the one drawn over the right end looks the same in every browser.
+.input {
+  appearance: none;
+  flex: 1;
+  height: $radius3 * 2;
+  margin: 0;
+  padding: 0 ($padding * 3) 0 $padding;
+  border: 1px black solid;
+  border-radius: 3px;
+  background-color: white;
+  color: black;
+  font: inherit;
+  cursor: pointer;
+
+  &:focus-visible {
+    outline: 2px black solid;
+    outline-offset: 2px;
+  }
+}
+
+.arrow {
+  position: absolute;
+  top: 50%;
+  right: $padding;
+  transform: translateY(-50%);
+  pointer-events: none;
+}

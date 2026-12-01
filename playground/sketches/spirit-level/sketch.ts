@@ -11,12 +11,9 @@ const MAX_TILT = 45;
 // Time between two animation steps at MIN_TILT and at MAX_TILT, in ms – the steeper, the faster it flows
 const SLOWEST_STEP = 200;
 const FASTEST_STEP = 16;
-// The interval from the painted color to white (in HSL lightness) is split into this many parts.
-// The trail goes through the shades on the inner splits and ends before white.
-const SHADE_PARTS = 4;
-// How many tiles in a row every shade of the trail takes at MIN_TILT and at MAX_TILT – the steeper, the longer the trail
+// How many tiles in a row every shade of the trail takes at MIN_TILT – the steeper, the longer the trail,
+// up to the `mostRepeats` control at MAX_TILT
 const FEWEST_REPEATS = 1;
-const MOST_REPEATS = 6;
 // Up to this tile size the dot grid shows only every second intersection, so it doesn't get too dense
 const SPARSE_DOTS_TILE_SIZE = 11;
 
@@ -50,10 +47,19 @@ const hslToHex = ({h, s, l}: { h: number, s: number, l: number }): string => {
     return '#' + channel(0) + channel(8) + channel(4);
 };
 
-/** The color followed by the shades on the inner splits of the interval from it to white, each one lighter */
-const shadesOf = (color: string): string[] => {
+/**
+ * Colors of the trail of the painted color for the `shadeMode` control, the first one is the color itself.
+ * `lighten` and `darken` split the interval from the color to white or black (in HSL lightness) into `parts`
+ * and go through the shades on the inner splits, so the trail ends before white or black.
+ * `complementary` switches once to the opposite hue (the same color for greys, they have no hue).
+ */
+const shadesOf = (color: string, mode: string, parts: number): string[] => {
     const {h, s, l} = hexToHsl(color);
-    return [color, ...Array.from({length: SHADE_PARTS - 1}, (_, i) => hslToHex({h, s, l: l + (1 - l) * (i + 1) / SHADE_PARTS}))];
+    if (mode === 'complementary') {
+        return [color, hslToHex({h: (h + 180) % 360, s, l})];
+    }
+    const target = mode === 'darken' ? 0 : 1;
+    return [color, ...Array.from({length: parts - 1}, (_, i) => hslToHex({h, s, l: l + (target - l) * (i + 1) / parts}))];
 };
 
 /** One of the 8 directions (dx, dy in tiles) closest to the tilt, null below MIN_TILT */
@@ -71,8 +77,8 @@ const steepness = ({x, y}: Tilt): number => Math.min(1, Math.max(0, (Math.hypot(
 /** Time between two animation steps for the tilt, from SLOWEST_STEP at MIN_TILT to FASTEST_STEP at MAX_TILT */
 const stepInterval = (tilt: Tilt): number => SLOWEST_STEP + (FASTEST_STEP - SLOWEST_STEP) * steepness(tilt);
 
-/** Tiles in a row of one shade for the tilt, from FEWEST_REPEATS at MIN_TILT to MOST_REPEATS at MAX_TILT */
-const shadeRepeats = (tilt: Tilt): number => Math.round(FEWEST_REPEATS + (MOST_REPEATS - FEWEST_REPEATS) * steepness(tilt));
+/** Tiles in a row of one shade for the tilt, from FEWEST_REPEATS at MIN_TILT to `mostRepeats` at MAX_TILT */
+const shadeRepeats = (tilt: Tilt, mostRepeats: number): number => Math.round(FEWEST_REPEATS + (mostRepeats - FEWEST_REPEATS) * steepness(tilt));
 
 /**
  * Tiles the square brush of `size` × `size` tiles covers, as offsets from the tile under the pointer
@@ -92,18 +98,22 @@ const padTilt = (value: string): Tilt => {
 const sketch: Sketch = (p, {container, params, actions, setControlVisible}) => {
     const orientation = createDeviceOrientation(p);
 
-    // Shades of every painted color, computed once and shared by its tiles
+    // Shades of every painted color and trail setting, computed once and shared by its tiles
     const shadeCache = new Map<string, string[]>();
-    const cachedShades = (color: string) => {
-        let shades = shadeCache.get(color);
+    const cachedShades = () => {
+        const {color, shadeMode} = params;
+        // Complementary trails don't use the shade count, so changing it doesn't split them
+        const parts = shadeMode === 'complementary' ? 0 : Number(params.shadeParts);
+        const key = `${color},${shadeMode},${parts}`;
+        let shades = shadeCache.get(key);
         if (!shades) {
-            shades = shadesOf(color);
-            shadeCache.set(color, shades);
+            shades = shadesOf(color, shadeMode, parts);
+            shadeCache.set(key, shades);
         }
         return shades;
     };
 
-    // Painted tiles keyed by "column,row". `shades` come from the color at the time of painting, `shade` is the index
+    // Painted tiles keyed by "column,row". `shades` come from the color and trail setting at the time of painting, `shade` is the index
     // of the one shown and `repeat` counts the tiles of that shade before this one in the trail.
     // `byHand` marks tiles painted with the pointer, the rest are copies made by the animation.
     // They stay in their cells, so changing the tile size scales the drawing from the top left corner.
@@ -125,7 +135,7 @@ const sketch: Sketch = (p, {container, params, actions, setControlVisible}) => {
             const brushColumn = column + dx;
             const brushRow = row + dy;
             if (brushColumn >= 0 && brushColumn < columns && brushRow >= 0 && brushRow < rows) {
-                painted.set(`${brushColumn},${brushRow}`, {column: brushColumn, row: brushRow, shades: cachedShades(params.color), shade: 0, repeat: 0, byHand: true});
+                painted.set(`${brushColumn},${brushRow}`, {column: brushColumn, row: brushRow, shades: cachedShades(), shade: 0, repeat: 0, byHand: true});
             }
         }
     };
@@ -188,9 +198,9 @@ const sketch: Sketch = (p, {container, params, actions, setControlVisible}) => {
 
     // Copies all tiles one cell in the direction of the tilt (downhill: x > 0 is the right edge down,
     // y > 0 the bottom edge), onto cells inside the canvas, so the drawing leaves a trail.
-    // Every shade takes `repeats` tiles in a row, then the next lighter one follows. After the lightest the trail ends.
+    // Every shade takes `repeats` tiles in a row, then the next one follows. After the last the trail ends.
     // A trail overwrites copies of other colors in its way, so the color upstream wins. Tiles of its own color stay,
-    // otherwise every tile would be replaced by a lighter copy of its neighbour and the painting would fade away.
+    // otherwise every tile would be replaced by a shifted copy of its neighbour and the painting would fade away.
     // Tiles painted by hand stay too, so a new color painted into a trail holds and flows on from there.
     const animationStep = (direction: { dx: number, dy: number }, repeats: number) => {
         const {columns, rows} = grid();
@@ -199,7 +209,7 @@ const sketch: Sketch = (p, {container, params, actions, setControlVisible}) => {
             const targetRow = row + direction.dy;
             const key = `${targetColumn},${targetRow}`;
             const target = painted.get(key);
-            // The shades are shared per color (cachedShades), so the same array means the same color
+            // The shades are shared per color and trail setting (cachedShades), so the same array means the same color
             if (targetColumn < 0 || targetColumn >= columns || targetRow < 0 || targetRow >= rows || target?.byHand || target?.shades === shades) {
                 continue;
             }
@@ -293,7 +303,7 @@ const sketch: Sketch = (p, {container, params, actions, setControlVisible}) => {
             stepProgress = Math.min(1, stepProgress + p.deltaTime / stepInterval(tilt));
             if (stepProgress >= 1) {
                 stepProgress = 0;
-                animationStep(direction, shadeRepeats(tilt));
+                animationStep(direction, shadeRepeats(tilt, Number(params.mostRepeats)));
             }
         } else {
             stepProgress = 0;

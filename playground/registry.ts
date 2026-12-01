@@ -23,6 +23,22 @@ export const sketches: PlaygroundEntry[] = [
             tileSize: {type: 'slider', label: {cs: 'Velikost čtverečku', en: 'Tile size'}, min: 2, max: 20, step: 1, default: 20},
             tileRatio: {type: 'ratio', label: {cs: 'Poměr čtverečku', en: 'Tile ratio'}, options: [0.5, 1, 1.5], default: 1},
             brushSize: {type: 'slider', label: {cs: 'Velikost štětce', en: 'Brush size'}, min: 1, max: 12, step: 1, default: 1},
+            // Tiles in a row of one shade at the steepest tilt
+            mostRepeats: {type: 'slider', label: {cs: 'Opakování odstínu', en: 'Shade repeats'}, min: 1, max: 12, step: 1, default: 6},
+            shadeMode: {
+                type: 'select',
+                label: {cs: 'Stopa', en: 'Trail'},
+                options: {
+                    lighten: {cs: 'Zesvětlovat', en: 'Lighten'},
+                    darken: {cs: 'Ztmavovat', en: 'Darken'},
+                    complementary: {cs: 'Komplementární barva', en: 'Complementary color'},
+                },
+                default: 'lighten',
+            },
+            shadeParts: {
+                type: 'slider', label: {cs: 'Počet odstínů', en: 'Shade count'}, min: 2, max: 10, step: 1, default: 4,
+                showWhen: {key: 'shadeMode', values: ['lighten', 'darken']},
+            },
         },
         load: () => import('./sketches/spirit-level/sketch'),
     },

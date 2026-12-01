@@ -6,6 +6,7 @@ import SketchCanvas from '@/components/Playground/SketchCanvas';
 import ColorPicker from '@/components/Playground/ColorPicker';
 import Slider from '@/components/Playground/Slider';
 import RatioPicker from '@/components/Playground/RatioPicker';
+import Select from '@/components/Playground/Select';
 import Checkbox from '@/components/Playground/Checkbox';
 import Pad from '@/components/Playground/Pad';
 import {PageLinks} from '@/components/Navigation';
@@ -72,7 +73,8 @@ export default function PlaygroundSketch({pageProps}: { pageProps: PlaygroundSke
         const shown = visible && (!control.showWhen || params[control.showWhen] === 'true');
         return shown ? [[key, control] as const] : [];
     });
-    const panelControls = controlEntries.filter(([, control]) => control.type !== 'checkbox' && control.type !== 'pad');
+    const panelControls = controlEntries.filter(([, control]) => control.type !== 'checkbox' && control.type !== 'pad'
+        && (control.type !== 'slider' || !control.showWhen || control.showWhen.values.includes(params[control.showWhen.key])));
 
     const renderActions = (list: typeof actionEntries, extra?: React.ReactNode) => (
         <div className={classNames([styles.actions, extra !== undefined && styles.actionsWithExtra])}>
@@ -125,6 +127,14 @@ export default function PlaygroundSketch({pageProps}: { pageProps: PlaygroundSke
                                 const label = isCs ? control.label.cs : control.label.en;
                                 if (control.type === 'checkbox' || control.type === 'pad') {
                                     return null;
+                                }
+                                if (control.type === 'select') {
+                                    return <Select key={key}
+                                                   label={label}
+                                                   value={params[key]}
+                                                   options={Object.entries(control.options).map(([option, optionLabel]) => [option, isCs ? optionLabel.cs : optionLabel.en] as const)}
+                                                   onChange={(value) => setParam(key, value)}
+                                    />;
                                 }
                                 if (control.type === 'ratio') {
                                     return <RatioPicker key={key}

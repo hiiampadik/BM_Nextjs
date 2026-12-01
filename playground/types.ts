@@ -38,6 +38,19 @@ export interface SliderControl {
     readonly max: number;
     readonly step: number;
     readonly default: number;
+    /** Shown only while the control `key` has one of `values`, e.g. a select */
+    readonly showWhen?: {
+        readonly key: string;
+        readonly values: readonly string[];
+    };
+}
+
+/** Dropdown in the left column of the sketch detail. The value is a key of `options`, they are listed in their order. */
+export interface SelectControl {
+    readonly type: 'select';
+    readonly label: Localized;
+    readonly options: Readonly<Record<string, Localized>>;
+    readonly default: string;
 }
 
 /**
@@ -72,7 +85,7 @@ export interface PadControl {
     readonly hidden?: boolean;
 }
 
-export type Control = ColorControl | SliderControl | RatioControl | CheckboxControl | PadControl;
+export type Control = ColorControl | SliderControl | SelectControl | RatioControl | CheckboxControl | PadControl;
 
 /** p5 sketch v instance módu — místo globálních funkcí přiřazuje `p.setup`, `p.draw`, … */
 export type Sketch = (p: p5, ctx: SketchContext) => void;
