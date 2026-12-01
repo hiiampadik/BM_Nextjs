@@ -142,27 +142,39 @@ $titleHeight: 307;
   }
 }
 
-// Levý panel — stejné rozložení jako detail projektu (pages/projects/index.module.scss).
-// Detail sketche: úzký levý sloupec, zbytek patří canvasu. Pod sebe až na telefonu.
+// Detail sketche: the canvas fills the whole window and the panel floats over it, inset from the window edges
+// like the button that shows it again. Pod sebe až na telefonu.
 $detailInfoWidth: $playgroundDetailInfoWidth;
+$panelInset: $padding * 2;
+// same top offset as the back and language buttons (components/Navigation)
+$panelInsetTablet: $padding;
 
 .info {
-  // Containing block of the back and language buttons (PageLinks), fixed from the small tablet up
+  // Containing block of the back and minimize buttons, fixed from the small tablet up
   position: relative;
   padding: $padding * 2;
   background-color: white;
 
   @media only screen and (min-width: $breakpoint-smalltablet-min) {
     position: fixed;
-    top: 0;
-    left: 0;
+    top: $panelInset;
+    bottom: $panelInset;
+    left: $panelInset;
     width: $detailInfoWidth;
-    height: 100dvh;
+    border: 1px black solid;
+    // Same corners as the white buttons
+    border-radius: 3px;
     overflow-y: auto;
-    z-index: 10;
+    z-index: 20;
     // The meta block (GitHub link) sits at the bottom of the panel
     display: flex;
     flex-direction: column;
+  }
+
+  @media only screen and (min-width: $breakpoint-smalltablet-min) and (max-width: $breakpoint-largetablet-max) {
+    top: $panelInsetTablet;
+    bottom: $panelInsetTablet;
+    left: $panelInsetTablet;
   }
 
   @media only screen and (max-width: $breakpoint-mobile-max) {
@@ -256,76 +268,60 @@ $detailInfoWidth: $playgroundDetailInfoWidth;
   }
 }
 
-// Top right corner of the canvas – white with difference blending like the canvas size label
-// (components/Playground/SketchCanvas.module.scss)
-.fullscreenButton {
-  position: absolute;
-  top: $padding * 2;
-  left: $padding * 2;
-  border: none;
+// Square buttons with a single glyph that minimize the panel and show it again
+.panelButton {
   @include whiteBoxStyle;
-  cursor: pointer;
   display: flex;
-
-  // same top offset as the back and language buttons (components/Navigation)
-  @media only screen and (max-width: $breakpoint-largetablet-max) {
-    top: $padding;
-  }
-  background-color: white;
-  width: 26px;
-  height: 26px;
+  justify-content: center;
+  align-items: center;
+  width: $radius3 * 2;
   padding: 0;
+}
 
-  img {
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    width: 12px;
-    height: 12px;
-  }
+// Top right corner of the panel, black on the white panel
+.minimizeButton {
+  position: absolute;
+  z-index: 1;
+  top: $padding * 2;
+  right: $padding * 2;
+  background-color: black;
+  color: white;
+}
 
-  // Touch browsers have their own way out of fullscreen (close button in iPad Safari, back gesture
-  // on Android). Desktop browsers only hint at Esc, so there the button stays.
-  @media (hover: none) and (pointer: coarse) {
-    :fullscreen > & {
-      display: none;
-    }
+// Drawn instead of the − glyph, which sits below the middle of the line in the mono font
+.dash {
+  width: 10px;
+  height: 1px;
+  background-color: currentColor;
+}
+
+// Top left corner of the stage, where the panel starts. On the black canvas it needs no border.
+.showButton {
+  position: absolute;
+  top: $panelInset;
+  left: $panelInset;
+  border: none;
+
+  @media only screen and (max-width: $breakpoint-largetablet-max) {
+    top: $panelInsetTablet;
+    left: $panelInsetTablet;
   }
 }
 
-// Pravý panel s canvasem.
+// Canvas under the panel, the whole window from the small tablet up
 .stage {
   position: relative;
   background-color: black;
-  border-left: 1px black solid;
   overflow: hidden;
 
   @media only screen and (min-width: $breakpoint-smalltablet-min) {
     position: fixed;
-    top: 0;
-    // Not height: 100dvh – iPad Safari keeps a stale dvh after leaving fullscreen with its own close button
-    bottom: 0;
-    left: $detailInfoWidth;
-    width: calc(100vw - #{$detailInfoWidth});
+    inset: 0;
     z-index: 10;
   }
 
   @media only screen and (max-width: $breakpoint-mobile-max) {
     height: 80dvh;
-  }
-
-  &.stageExpanded {
-    left: 0;
-    width: 100vw;
-    border-left: none;
-  }
-
-  &:fullscreen {
-    left: 0;
-    width: 100vw;
-    height: 100vh;
-    border: none;
   }
 }
 

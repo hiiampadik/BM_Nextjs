@@ -57,7 +57,7 @@ const Navigation: FunctionComponent<NavigationProps> = ({handleShowAbout, handle
 };
 
 interface PageLinksProps {
-    /** Placed at the top of the playground sketch side panel instead of fixed to the window */
+    /** Placed at the top of the playground sketch side panel instead of fixed to the window, without the language button */
     readonly inPanel?: boolean;
 }
 
@@ -80,14 +80,14 @@ export const PageLinks: FunctionComponent<PageLinksProps> = ({inPanel = false}) 
                 <span className={styles.backArrow} aria-hidden={true}>←</span> {t.Back}
             </Link>
 
-            <Link
-                href={languageHref}
-                className={inPanel
-                    ? classNames([styles.languageContainer, styles.languageContainerInPanel])
-                    : classNames([styles.languageContainer, styles.languageContainerProject, isFullWidthPage && styles.languageContainerFullWidth])}
-            >
-                {languageButton}
-            </Link>
+            {!inPanel &&
+                <Link
+                    href={languageHref}
+                    className={classNames([styles.languageContainer, styles.languageContainerProject, isFullWidthPage && styles.languageContainerFullWidth])}
+                >
+                    {languageButton}
+                </Link>
+            }
         </>
     );
 };

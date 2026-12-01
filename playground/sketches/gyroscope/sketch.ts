@@ -18,7 +18,7 @@ const sketch: Sketch = (p, {container, params}) => {
         }
 
         // Tiles keep their size, so the last column and row are cut off by the canvas edge.
-        // The ratio slider shrinks the width (left) or the height (right), anything but 1 breaks the 1:1 ratio.
+        // The ratio choice halves the width (1:2) or the height (2:1).
         const {tileWidth, tileHeight} = tileDimensions(params);
         p.noFill();
         p.stroke(30);

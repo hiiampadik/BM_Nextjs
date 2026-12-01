@@ -76,14 +76,6 @@
   }
 }
 
-// At the top of the playground sketch side panel, which is their containing block, so they scroll with it
-.languageContainerInPanel{
-  position: absolute;
-  z-index: 1;
-  top: $padding * 2;
-  right: $padding * 2;
-}
-
 .back{
   @include whiteBoxStyle;
 

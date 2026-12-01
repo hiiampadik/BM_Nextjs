@@ -1,12 +1,11 @@
-import React, {useEffect, useMemo, useRef, useState} from 'react';
-import Image from 'next/image';
+import React, {useMemo, useState} from 'react';
 import {useLocale} from '@/utils/locale';
 import {GetStaticPaths, GetStaticProps} from 'next';
 import Layout from '@/components/Layout';
 import SketchCanvas from '@/components/Playground/SketchCanvas';
 import ColorPicker from '@/components/Playground/ColorPicker';
 import Slider from '@/components/Playground/Slider';
-import BrushPicker from '@/components/Playground/BrushPicker';
+import RatioPicker from '@/components/Playground/RatioPicker';
 import Checkbox from '@/components/Playground/Checkbox';
 import Pad from '@/components/Playground/Pad';
 import {PageLinks} from '@/components/Navigation';
@@ -14,8 +13,6 @@ import {defaultParams} from '@/playground/types';
 import {findSketch, sketchSourceUrl, sketches} from '@/playground/registry';
 import {classNames} from '@/utils/classNames';
 import styles from './index.module.scss';
-
-type ViewMode ='default' | 'panelHidden' | 'fullscreen';
 
 interface PlaygroundSketchProps {
     readonly slug: string;
@@ -25,8 +22,6 @@ interface PlaygroundSketchProps {
 export default function PlaygroundSketch({pageProps}: { pageProps: PlaygroundSketchProps }) {
     const isCs = useLocale() === 'cs';
     const entry = findSketch(pageProps.slug);
-
-    const stageRef = useRef<HTMLElement>(null);
 
     // The sketch fills this with the handlers of its actions, a new object per sketch so none are left over
     const actions = useMemo<Record<string, () => void | Promise<void>>>(() => ({}), [entry?.slug]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -51,50 +46,10 @@ export default function PlaygroundSketch({pageProps}: { pageProps: PlaygroundSke
         }
     };
 
-    // The button cycles default → panel hidden → fullscreen → default.
-    // iPhone Safari can't put an element into fullscreen, so there it only toggles the panel.
-    const [mode, setMode] = useState<ViewMode>('default');
-    const [canFullscreen, setCanFullscreen] = useState(false);
-    useEffect(() => {
-        setCanFullscreen(document.fullscreenEnabled);
-    }, []);
-
-    // Esc leaves fullscreen without the button, so the mode follows the browser
-    useEffect(() => {
-        const handleFullscreenChange = () => {
-            if (!document.fullscreenElement) {
-                setMode((current) => current === 'fullscreen' ? 'default' : current);
-                // Safari animates the page back after its own close button and the size the sketch
-                // reads right after the change is still the fullscreen one – resize once more when it settles
-                setTimeout(() => window.dispatchEvent(new Event('resize')), 500);
-            }
-        };
-        document.addEventListener('fullscreenchange', handleFullscreenChange);
-        return () => document.removeEventListener('fullscreenchange', handleFullscreenChange);
-    }, []);
-
-    useEffect(() => {
-        // Sketches resize their canvas in p.windowResized, but hiding the panel changes only the stage
-        window.dispatchEvent(new Event('resize'));
-    }, [mode]);
-
-    const switchMode = () => {
-        if (mode === 'default') {
-            setMode('panelHidden');
-        } else if (mode === 'panelHidden' && canFullscreen) {
-            stageRef.current?.requestFullscreen().then(() => setMode('fullscreen'), () => setMode('default'));
-        } else if (document.fullscreenElement) {
-            document.exitFullscreen();
-        } else {
-            setMode('default');
-        }
-    };
-
-    const modeLabel = {
-        default: isCs ? 'Skrýt panel' : 'Hide panel',
-        panelHidden: canFullscreen ? (isCs ? 'Celá obrazovka' : 'Fullscreen') : (isCs ? 'Zobrazit panel' : 'Show panel'),
-        fullscreen: isCs ? 'Ukončit celou obrazovku' : 'Exit fullscreen',
-    }[mode];
+    // The panel floats over the sketch; minimized, only the button to bring it back stays in the corner of the stage
+    const [panelMinimized, setPanelMinimized] = useState(false);
+    const minimizeLabel = isCs ? 'Minimalizovat panel' : 'Minimize panel';
+    const showLabel = isCs ? 'Zobrazit panel' : 'Show panel';
 
     if (!entry) {
         return null;
@@ -132,9 +87,16 @@ export default function PlaygroundSketch({pageProps}: { pageProps: PlaygroundSke
 
     return (
         <Layout title={isCs ? entry.title.cs : entry.title.en}>
-            <section className={classNames([styles.info, mode !== 'default' && styles.infoHidden])}>
+            <section className={classNames([styles.info, panelMinimized && styles.infoHidden])}>
                 {/* Inside the panel, so they scroll and hide together with it */}
                 <PageLinks inPanel={true}/>
+                <button className={classNames([styles.panelButton, styles.minimizeButton])}
+                        onClick={() => setPanelMinimized(true)}
+                        aria-label={minimizeLabel}
+                        title={minimizeLabel}
+                >
+                    <span className={styles.dash}/>
+                </button>
                 <div className={styles.titleContainer}>
                     <h1>{isCs ? entry.title.cs : entry.title.en}</h1>
                 </div>
@@ -163,15 +125,11 @@ export default function PlaygroundSketch({pageProps}: { pageProps: PlaygroundSke
                             if (control.type === 'checkbox' || control.type === 'pad') {
                                 return null;
                             }
-                            if (control.type === 'brush') {
-                                return <BrushPicker key={key}
+                            if (control.type === 'ratio') {
+                                return <RatioPicker key={key}
                                                     label={label}
-                                                    labels={isCs
-                                                        ? {size: 'Velikost štětce', round: 'Kulatý', square: 'Hranatý'}
-                                                        : {size: 'Brush size', round: 'Round', square: 'Square'}}
                                                     value={params[key]}
-                                                    minSize={control.minSize}
-                                                    maxSize={control.maxSize}
+                                                    options={control.options}
                                                     onChange={(value) => setParam(key, value)}
                                 />;
                             }
@@ -204,15 +162,17 @@ export default function PlaygroundSketch({pageProps}: { pageProps: PlaygroundSke
                     </a>
                 </div>
             </section>
-            <section ref={stageRef} className={classNames([styles.stage, mode !== 'default' && styles.stageExpanded])}>
+            <section className={styles.stage}>
                 <SketchCanvas key={entry.slug} entry={entry} params={params} actions={actions} onControlVisible={setControlVisible} className={styles.canvas}/>
-                <button className={styles.fullscreenButton}
-                        onClick={switchMode}
-                        aria-label={modeLabel}
-                        title={modeLabel}
-                >
-                    <Image src={'/fullScreen.svg'} alt={''} width={0} height={0}/>
-                </button>
+                {panelMinimized &&
+                    <button className={classNames([styles.panelButton, styles.showButton])}
+                            onClick={() => setPanelMinimized(false)}
+                            aria-label={showLabel}
+                            title={showLabel}
+                    >
+                        <span aria-hidden={true}>+</span>
+                    </button>
+                }
             </section>
         </Layout>
     );

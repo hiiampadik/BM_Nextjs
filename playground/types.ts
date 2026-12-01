@@ -41,15 +41,14 @@ export interface SliderControl {
 }
 
 /**
- * Brush in the left column of the sketch detail: a size slider and a choice of shape, both with a preview
- * drawn from the current tile size. The value is `<round|square>-<size in tiles>`, see playground/lib/brush.ts.
+ * Choice of the tile ratio in the left column of the sketch detail: one segment per option, each with a preview
+ * of the tile and the ratio written as width:height. The value is the ratio as a string, see playground/lib/grid.ts.
  */
-export interface BrushControl {
-    readonly type: 'brush';
+export interface RatioControl {
+    readonly type: 'ratio';
     readonly label: Localized;
-    readonly minSize: number;
-    readonly maxSize: number;
-    readonly default: string;
+    readonly options: readonly number[];
+    readonly default: number;
 }
 
 /** Checkbox in the row of the top actions (those without a section), at its end. The value is `'true'` or `'false'`. */
@@ -73,7 +72,7 @@ export interface PadControl {
     readonly hidden?: boolean;
 }
 
-export type Control = ColorControl | SliderControl | BrushControl | CheckboxControl | PadControl;
+export type Control = ColorControl | SliderControl | RatioControl | CheckboxControl | PadControl;
 
 /** p5 sketch v instance módu — místo globálních funkcí přiřazuje `p.setup`, `p.draw`, … */
 export type Sketch = (p: p5, ctx: SketchContext) => void;

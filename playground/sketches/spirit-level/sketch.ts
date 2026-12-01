@@ -1,8 +1,8 @@
 import type {Sketch} from '../../types';
 import {createDeviceOrientation, LABEL_FONT} from '../../lib/sensors';
 import {tileDimensions} from '../../lib/grid';
-import {brushOffsets, parseBrush} from '../../lib/brush';
 import {copySvg, downloadSvg} from '../../lib/svg';
+import {downloadPng} from '../../lib/png';
 
 // Below this tilt the animation stands still, so a device lying on a table or held in hand doesn't flow
 const MIN_TILT = 5;
@@ -17,6 +17,8 @@ const SHADE_PARTS = 4;
 // How many tiles in a row every shade of the trail takes at MIN_TILT and at MAX_TILT – the steeper, the longer the trail
 const FEWEST_REPEATS = 1;
 const MOST_REPEATS = 6;
+// Up to this tile size the dot grid shows only every second intersection, so it doesn't get too dense
+const SPARSE_DOTS_TILE_SIZE = 11;
 
 interface Tilt {
     readonly x: number;
@@ -72,6 +74,15 @@ const stepInterval = (tilt: Tilt): number => SLOWEST_STEP + (FASTEST_STEP - SLOW
 /** Tiles in a row of one shade for the tilt, from FEWEST_REPEATS at MIN_TILT to MOST_REPEATS at MAX_TILT */
 const shadeRepeats = (tilt: Tilt): number => Math.round(FEWEST_REPEATS + (MOST_REPEATS - FEWEST_REPEATS) * steepness(tilt));
 
+/**
+ * Tiles the square brush of `size` × `size` tiles covers, as offsets from the tile under the pointer
+ * (which is the center for an odd size, for an even one the block reaches further right and down)
+ */
+const brushOffsets = (size: number): { dx: number, dy: number }[] => {
+    const start = Math.floor((size - 1) / 2);
+    return Array.from({length: size * size}, (_, i) => ({dx: i % size - start, dy: Math.floor(i / size) - start}));
+};
+
 /** Value of the tilt pad (`<x>,<y>` from -1 to 1) in degrees, the edge of the pad is MAX_TILT */
 const padTilt = (value: string): Tilt => {
     const [x, y] = value.split(',').map(Number);
@@ -100,7 +111,7 @@ const sketch: Sketch = (p, {container, params, actions, setControlVisible}) => {
     const painted = new Map<string, { column: number, row: number, shades: string[], shade: number, repeat: number, byHand: boolean }>();
 
     // Tiles keep their size, so the last column and row are cut off by the canvas edge.
-    // The ratio slider shrinks the width (left) or the height (right), anything but 1 breaks the 1:1 ratio.
+    // The ratio choice halves the width (1:2) or the height (2:1).
     const grid = () => {
         const {tileWidth, tileHeight} = tileDimensions(params);
         return {tileWidth, tileHeight, columns: Math.ceil(p.width / tileWidth), rows: Math.ceil(p.height / tileHeight)};
@@ -110,7 +121,7 @@ const sketch: Sketch = (p, {container, params, actions, setControlVisible}) => {
         const {tileWidth, tileHeight, columns, rows} = grid();
         const column = Math.floor(x / tileWidth);
         const row = Math.floor(y / tileHeight);
-        for (const {dx, dy} of brushOffsets(parseBrush(params.brush))) {
+        for (const {dx, dy} of brushOffsets(Number(params.brushSize))) {
             const brushColumn = column + dx;
             const brushRow = row + dy;
             if (brushColumn >= 0 && brushColumn < columns && brushRow >= 0 && brushRow < rows) {
@@ -132,6 +143,45 @@ const sketch: Sketch = (p, {container, params, actions, setControlVisible}) => {
             }
         }
         return `<svg xmlns="http://www.w3.org/2000/svg" width="${p.width}" height="${p.height}" viewBox="0 0 ${p.width} ${p.height}" shape-rendering="crispEdges">\n${rects.join('\n')}\n</svg>\n`;
+    };
+
+    // Only the painted tiles on a transparent background, cropped to their bounds and clipped by the canvas edge.
+    // At the pixel density of the screen, so it is as sharp as the canvas. Null when nothing is painted.
+    const toPng = (): HTMLCanvasElement | null => {
+        const {tileWidth, tileHeight} = grid();
+        const density = p.pixelDensity();
+        // Edges rounded to whole pixels, so neighbouring tiles of a fractional size leave no seam between them
+        const edge = (value: number) => Math.round(value * density);
+        const tiles = [...painted.values()]
+            .map(({column, row, shades, shade}) => ({
+                left: edge(column * tileWidth),
+                top: edge(row * tileHeight),
+                right: edge(Math.min((column + 1) * tileWidth, p.width)),
+                bottom: edge(Math.min((row + 1) * tileHeight, p.height)),
+                color: shades[shade],
+            }))
+            .filter(({left, top, right, bottom}) => right > left && bottom > top);
+        if (tiles.length === 0) {
+            return null;
+        }
+        // A loop, not Math.min(...), which runs out of arguments with tens of thousands of small tiles
+        const bounds = {left: Infinity, top: Infinity, right: -Infinity, bottom: -Infinity};
+        for (const tile of tiles) {
+            bounds.left = Math.min(bounds.left, tile.left);
+            bounds.top = Math.min(bounds.top, tile.top);
+            bounds.right = Math.max(bounds.right, tile.right);
+            bounds.bottom = Math.max(bounds.bottom, tile.bottom);
+        }
+        const {left, top} = bounds;
+        const image = document.createElement('canvas');
+        image.width = bounds.right - left;
+        image.height = bounds.bottom - top;
+        const context = image.getContext('2d')!;
+        for (const tile of tiles) {
+            context.fillStyle = tile.color;
+            context.fillRect(tile.left - left, tile.top - top, tile.right - tile.left, tile.bottom - tile.top);
+        }
+        return image;
     };
 
     actions.clear = () => painted.clear();
@@ -167,6 +217,13 @@ const sketch: Sketch = (p, {container, params, actions, setControlVisible}) => {
 
     actions.copy = () => copySvg(toSvg());
 
+    actions.downloadPng = async () => {
+        const image = toPng();
+        if (image) {
+            await downloadPng(image, 'spirit-level.png');
+        }
+    };
+
     // A fast stroke skips mouse events, so the gap between two positions is filled in steps
     const paintLine = (x0: number, y0: number, x1: number, y1: number) => {
         const {tileWidth, tileHeight} = grid();
@@ -178,7 +235,7 @@ const sketch: Sketch = (p, {container, params, actions, setControlVisible}) => {
 
     // p5 maps touch to the mouse handlers, so these cover mouse, touch and pen.
     // They fire for the whole window, so a stroke counts only when it started on the canvas itself –
-    // the bounds alone are not enough, the fullscreen button lies over the canvas.
+    // the bounds alone are not enough, the button that shows the panel lies over the canvas.
     // Alternative: native `pointerdown`/`pointermove` listeners on the canvas element with `setPointerCapture`.
     // That needs no bounds check and keeps the stroke when the pointer leaves the canvas, at the cost of leaving the p5 idiom.
     let painting = false;
@@ -244,11 +301,12 @@ const sketch: Sketch = (p, {container, params, actions, setControlVisible}) => {
 
         const {tileWidth, tileHeight} = grid();
 
-        // Instead of grid lines only a dot on every inner intersection
+        // Instead of grid lines only a dot on every inner intersection, on small tiles on every second one
+        const dotSpacing = Number(params.tileSize) <= SPARSE_DOTS_TILE_SIZE ? 2 : 1;
         p.stroke(255, 30);
         p.strokeWeight(2);
-        for (let xStep = tileWidth; xStep < p.width; xStep += tileWidth) {
-            for (let yStep = tileHeight; yStep < p.height; yStep += tileHeight) {
+        for (let xStep = tileWidth * dotSpacing; xStep < p.width; xStep += tileWidth * dotSpacing) {
+            for (let yStep = tileHeight * dotSpacing; yStep < p.height; yStep += tileHeight * dotSpacing) {
                 p.point(xStep, yStep);
             }
         }

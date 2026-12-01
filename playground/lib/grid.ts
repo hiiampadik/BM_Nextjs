@@ -1,7 +1,7 @@
 /**
- * Tile size from the `tileSize` and `tileRatio` slider values.
+ * Tile size from the `tileSize` slider and the `tileRatio` choice.
  * At the ratio 1 the tile is a square. Below 1 the width shrinks to that fraction of `tileSize`,
- * above 1 the height shrinks by the same distance (`2 - ratio`), so both ends of the slider reach the same minimum.
+ * above 1 the height shrinks by the same distance (`2 - ratio`), so 0.5 gives 1:2 and 1.5 gives 2:1.
  */
 export const tileDimensions = (params: Readonly<Record<string, string>>): { tileWidth: number, tileHeight: number } => {
     const tileSize = Number(params.tileSize);
