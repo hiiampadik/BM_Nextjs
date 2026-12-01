@@ -315,11 +315,16 @@ $panelInsetTablet: $padding;
   padding: 0;
 }
 
-// Right end of the panel header, black on the white panel
-.minimizeButton {
+// Fullscreen and minimize at the right end of the panel header, black on the white panel
+.headerButton {
   flex-shrink: 0;
   background-color: black;
   color: white;
+}
+
+// The icon is black, the button too
+.fullscreenIcon {
+  filter: invert(1);
 }
 
 // Drawn instead of the − glyph, which sits below the middle of the line in the mono font
@@ -340,6 +345,12 @@ $panelInsetTablet: $padding;
     top: $panelInsetTablet;
     left: $panelInsetTablet;
   }
+}
+
+// The page behind the sketch is black too – iPad Safari shows it under its bottom bar, where the fixed
+// stage doesn't reach, and the default white made a strip there
+:global(html):has(.stage) {
+  background-color: black;
 }
 
 // Canvas under the panel, the whole window from the small tablet up

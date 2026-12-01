@@ -1,4 +1,5 @@
-import React, {useMemo, useState} from 'react';
+import React, {useEffect, useMemo, useState} from 'react';
+import Image from 'next/image';
 import {useLocale} from '@/utils/locale';
 import {GetStaticPaths, GetStaticProps} from 'next';
 import Layout from '@/components/Layout';
@@ -52,6 +53,35 @@ export default function PlaygroundSketch({pageProps}: { pageProps: PlaygroundSke
     const minimizeLabel = isCs ? 'Minimalizovat panel' : 'Minimize panel';
     const showLabel = isCs ? 'Zobrazit panel' : 'Show panel';
 
+    // Fullscreen of the whole page, so the panel stays over the sketch and can still be minimized.
+    // iPhone Safari can't put an element into fullscreen, there the button is left out.
+    const [canFullscreen, setCanFullscreen] = useState(false);
+    const [fullscreen, setFullscreen] = useState(false);
+    useEffect(() => {
+        setCanFullscreen(document.fullscreenEnabled);
+        // Esc and the browser's own close button leave fullscreen without the button, so the state follows the browser
+        const handleFullscreenChange = () => {
+            setFullscreen(document.fullscreenElement !== null);
+            if (!document.fullscreenElement) {
+                // Safari animates the page back after its own close button and the size the sketch
+                // reads right after the change is still the fullscreen one – resize once more when it settles
+                setTimeout(() => window.dispatchEvent(new Event('resize')), 500);
+            }
+        };
+        document.addEventListener('fullscreenchange', handleFullscreenChange);
+        return () => document.removeEventListener('fullscreenchange', handleFullscreenChange);
+    }, []);
+    const toggleFullscreen = () => {
+        if (document.fullscreenElement) {
+            document.exitFullscreen();
+        } else {
+            document.documentElement.requestFullscreen();
+        }
+    };
+    const fullscreenLabel = fullscreen
+        ? (isCs ? 'Ukončit celou obrazovku' : 'Exit fullscreen')
+        : (isCs ? 'Celá obrazovka' : 'Fullscreen');
+
     if (!entry) {
         return null;
     }
@@ -94,7 +124,16 @@ export default function PlaygroundSketch({pageProps}: { pageProps: PlaygroundSke
                 <header className={styles.panelHeader}>
                     <PageLinks inPanel={true}/>
                     <h1 className={styles.panelTitle}>{isCs ? entry.title.cs : entry.title.en}</h1>
-                    <button className={classNames([styles.panelButton, styles.minimizeButton])}
+                    {canFullscreen &&
+                        <button className={classNames([styles.panelButton, styles.headerButton])}
+                                onClick={toggleFullscreen}
+                                aria-label={fullscreenLabel}
+                                title={fullscreenLabel}
+                        >
+                            <Image src={'/fullScreen.svg'} alt={''} width={12} height={12} className={styles.fullscreenIcon}/>
+                        </button>
+                    }
+                    <button className={classNames([styles.panelButton, styles.headerButton])}
                             onClick={() => setPanelMinimized(true)}
                             aria-label={minimizeLabel}
                             title={minimizeLabel}
