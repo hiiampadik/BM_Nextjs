@@ -66,11 +66,15 @@ export interface RatioControl {
     readonly default: number;
 }
 
-/** Checkbox in the row of the top actions (those without a section), at its end. The value is `'true'` or `'false'`. */
+/**
+ * Checkbox in the row of the top actions (those without a section), at its end. The value is `'true'` or `'false'`.
+ * With `inControls` it is listed among the other controls in its order instead.
+ */
 export interface CheckboxControl {
     readonly type: 'checkbox';
     readonly label: Localized;
     readonly default: boolean;
+    readonly inControls?: boolean;
 }
 
 /**

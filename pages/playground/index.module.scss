@@ -238,6 +238,12 @@ $panelInsetTablet: $padding;
   display: flex;
   flex-direction: column;
   gap: $padding * 2;
+
+  // Label on the left and the box on the right like the header of a slider, not uppercase like in the actions row
+  .controlCheckbox {
+    justify-content: space-between;
+    text-transform: none;
+  }
   margin-bottom: $padding * 3;
 }
 

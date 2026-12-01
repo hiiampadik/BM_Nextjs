@@ -93,8 +93,8 @@ export default function PlaygroundSketch({pageProps}: { pageProps: PlaygroundSke
         .map((cs) => actionEntries.filter(([, action]) => action.section?.cs === cs));
 
     const controlEntries = Object.entries(entry.controls ?? {});
-    // Checkboxes sit in the row of the top actions and pads under it, the rest of the controls below the section
-    const checkboxes = controlEntries.filter(([, control]) => control.type === 'checkbox');
+    // Checkboxes sit in the row of the top actions (unless inControls) and pads under it, the rest of the controls below the section
+    const checkboxes = controlEntries.filter(([, control]) => control.type === 'checkbox' && !control.inControls);
     const pads = controlEntries.flatMap(([key, control]) => {
         if (control.type !== 'pad') {
             return [];
@@ -103,7 +103,7 @@ export default function PlaygroundSketch({pageProps}: { pageProps: PlaygroundSke
         const shown = visible && (!control.showWhen || params[control.showWhen] === 'true');
         return shown ? [[key, control] as const] : [];
     });
-    const panelControls = controlEntries.filter(([, control]) => control.type !== 'checkbox' && control.type !== 'pad'
+    const panelControls = controlEntries.filter(([, control]) => (control.type !== 'checkbox' || control.inControls) && control.type !== 'pad'
         && (control.type !== 'slider' || !control.showWhen || control.showWhen.values.includes(params[control.showWhen.key])));
 
     const renderActions = (list: typeof actionEntries, extra?: React.ReactNode) => (
@@ -165,8 +165,16 @@ export default function PlaygroundSketch({pageProps}: { pageProps: PlaygroundSke
                         <div className={styles.controls}>
                             {panelControls.map(([key, control]) => {
                                 const label = isCs ? control.label.cs : control.label.en;
-                                if (control.type === 'checkbox' || control.type === 'pad') {
+                                if (control.type === 'pad') {
                                     return null;
+                                }
+                                if (control.type === 'checkbox') {
+                                    return <Checkbox key={key}
+                                                     label={label}
+                                                     checked={params[key] === 'true'}
+                                                     onChange={(checked) => setParam(key, String(checked))}
+                                                     className={styles.controlCheckbox}
+                                    />;
                                 }
                                 if (control.type === 'select') {
                                     return <Select key={key}

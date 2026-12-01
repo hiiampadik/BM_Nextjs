@@ -14,8 +14,9 @@ const FASTEST_STEP = 16;
 // How many tiles in a row every shade of the trail takes at MIN_TILT – the steeper, the longer the trail,
 // up to the `mostRepeats` control at MAX_TILT
 const FEWEST_REPEATS = 1;
-// Up to this tile size the dot grid shows only every second intersection, so it doesn't get too dense
+// Up to these tile sizes the dot grid shows only every second and every fourth intersection, so it doesn't get too dense
 const SPARSE_DOTS_TILE_SIZE = 11;
+const SPARSEST_DOTS_TILE_SIZE = 5;
 
 interface Tilt {
     readonly x: number;
@@ -311,13 +312,16 @@ const sketch: Sketch = (p, {container, params, actions, setControlVisible}) => {
 
         const {tileWidth, tileHeight} = grid();
 
-        // Instead of grid lines only a dot on every inner intersection, on small tiles on every second one
-        const dotSpacing = Number(params.tileSize) <= SPARSE_DOTS_TILE_SIZE ? 2 : 1;
-        p.stroke(255, 30);
-        p.strokeWeight(2);
-        for (let xStep = tileWidth * dotSpacing; xStep < p.width; xStep += tileWidth * dotSpacing) {
-            for (let yStep = tileHeight * dotSpacing; yStep < p.height; yStep += tileHeight * dotSpacing) {
-                p.point(xStep, yStep);
+        // Instead of grid lines only a dot on every inner intersection, on small tiles on every second or fourth one
+        if (params.grid === 'true') {
+            const tileSize = Number(params.tileSize);
+            const dotSpacing = tileSize <= SPARSEST_DOTS_TILE_SIZE ? 4 : tileSize <= SPARSE_DOTS_TILE_SIZE ? 2 : 1;
+            p.stroke(255, 30);
+            p.strokeWeight(2);
+            for (let xStep = tileWidth * dotSpacing; xStep < p.width; xStep += tileWidth * dotSpacing) {
+                for (let yStep = tileHeight * dotSpacing; yStep < p.height; yStep += tileHeight * dotSpacing) {
+                    p.point(xStep, yStep);
+                }
             }
         }
 

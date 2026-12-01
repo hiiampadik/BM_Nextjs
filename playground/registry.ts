@@ -39,6 +39,7 @@ export const sketches: PlaygroundEntry[] = [
                 type: 'slider', label: {cs: 'Počet odstínů', en: 'Shade count'}, min: 2, max: 10, step: 1, default: 4,
                 showWhen: {key: 'shadeMode', values: ['lighten', 'darken']},
             },
+            grid: {type: 'checkbox', label: {cs: 'Mřížka', en: 'Grid'}, default: true, inControls: true},
         },
         load: () => import('./sketches/spirit-level/sketch'),
     },
