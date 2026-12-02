@@ -1,25 +1,25 @@
 'use client'
 import React, {FunctionComponent} from 'react';
-import {HexColorInput, HexColorPicker} from 'react-colorful';
 import styles from './ColorPicker.module.scss';
 
 interface ColorPickerProps {
     readonly label: string;
     /** Hex color like `#ffffff` */
     readonly value: string;
-    readonly onChange: (value: string) => void;
+    /** Whether its popover (ColorPopover) is open */
+    readonly open: boolean;
+    /** Opens the popover where the color is picked, or closes it when open */
+    readonly onToggle: () => void;
 }
 
-const ColorPicker: FunctionComponent<ColorPickerProps> = ({label, value, onChange}) => (
+/** Row of the panel with the hex code and a square of the color, a click on them opens or closes the popover */
+const ColorPicker: FunctionComponent<ColorPickerProps> = ({label, value, open, onToggle}) => (
     <div className={styles.colorPicker}>
-        <label className={styles.header}>
-            <span>{label}</span>
-            <span className={styles.value}>
-                <HexColorInput color={value} onChange={onChange} prefixed={true} className={styles.hex}/>
-                <span className={styles.swatch} style={{backgroundColor: value}} aria-hidden={true}/>
-            </span>
-        </label>
-        <HexColorPicker color={value} onChange={onChange} className={styles.picker}/>
+        <span>{label}</span>
+        <button className={styles.value} onClick={onToggle} aria-haspopup={'dialog'} aria-expanded={open} aria-label={`${label} ${value}`}>
+            <span className={styles.hex}>{value}</span>
+            <span className={styles.swatch} style={{backgroundColor: value}}/>
+        </button>
     </div>
 );
 

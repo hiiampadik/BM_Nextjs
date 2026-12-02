@@ -3,6 +3,7 @@ import {createDeviceOrientation, LABEL_FONT} from '../../lib/sensors';
 import {tileDimensions} from '../../lib/grid';
 import {copySvg, downloadSvg} from '../../lib/svg';
 import {downloadPng} from '../../lib/png';
+import {timestampedName} from '../../lib/filename';
 
 // Below this tilt the animation stands still, so a device lying on a table or held in hand doesn't flow
 const MIN_TILT = 5;
@@ -17,6 +18,11 @@ const FEWEST_REPEATS = 1;
 // Up to these tile sizes the dot grid shows only every second and every fourth intersection, so it doesn't get too dense
 const SPARSE_DOTS_TILE_SIZE = 11;
 const SPARSEST_DOTS_TILE_SIZE = 5;
+
+// About this tool, written into the downloaded files. ASCII only, PNG text chunks are Latin-1.
+const TOOL_TITLE = 'Sketch_01';
+const TOOL_DESCRIPTION = 'Sketch_01, a p5.js sketch in the playground of Bronislav Musil';
+const TOOL_URL = 'https://www.bronislavmusil.com/playground/sketch_01';
 
 interface Tilt {
     readonly x: number;
@@ -118,7 +124,8 @@ const sketch: Sketch = (p, {container, params, actions, setControlVisible}) => {
     // of the one shown and `repeat` counts the tiles of that shade before this one in the trail.
     // `byHand` marks tiles painted with the pointer, the rest are copies made by the animation.
     // They stay in their cells, so changing the tile size scales the drawing from the top left corner.
-    // Cells outside the canvas stay stored and come back when the tiles get smaller again.
+    // Cells outside the canvas (also left of or above it, after moving the drawing) stay stored and come back
+    // when the tiles get smaller again or the drawing is moved back.
     const painted = new Map<string, { column: number, row: number, shades: string[], shade: number, repeat: number, byHand: boolean }>();
 
     // Tiles keep their size, so the last column and row are cut off by the canvas edge.
@@ -142,18 +149,36 @@ const sketch: Sketch = (p, {container, params, actions, setControlVisible}) => {
     };
 
     // Only the painted tiles, no grid. Tiles are clipped by the canvas edge, those outside of it are left out.
-    const toSvg = () => {
+    // The title, description and Dublin Core metadata tell what made the file and when.
+    const toSvg = (date: Date) => {
         const {tileWidth, tileHeight} = grid();
         const number = (value: number) => Number(value.toFixed(2));
         const rects: string[] = [];
         for (const {column, row, shades, shade} of painted.values()) {
-            const x = column * tileWidth;
-            const y = row * tileHeight;
-            if (x < p.width && y < p.height) {
-                rects.push(`<rect x="${number(x)}" y="${number(y)}" width="${number(Math.min(tileWidth, p.width - x))}" height="${number(Math.min(tileHeight, p.height - y))}" fill="${shades[shade]}"/>`);
+            const left = Math.max(0, column * tileWidth);
+            const top = Math.max(0, row * tileHeight);
+            const right = Math.min(p.width, (column + 1) * tileWidth);
+            const bottom = Math.min(p.height, (row + 1) * tileHeight);
+            if (right > left && bottom > top) {
+                rects.push(`<rect x="${number(left)}" y="${number(top)}" width="${number(right - left)}" height="${number(bottom - top)}" fill="${shades[shade]}"/>`);
             }
         }
-        return `<svg xmlns="http://www.w3.org/2000/svg" width="${p.width}" height="${p.height}" viewBox="0 0 ${p.width} ${p.height}" shape-rendering="crispEdges">\n${rects.join('\n')}\n</svg>\n`;
+        const metadata = [
+            `<title>${TOOL_TITLE}</title>`,
+            `<desc>Created with ${TOOL_DESCRIPTION}, ${TOOL_URL}</desc>`,
+            '<metadata>',
+            '<rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dc="http://purl.org/dc/elements/1.1/">',
+            '<rdf:Description rdf:about="">',
+            `<dc:title>${TOOL_TITLE}</dc:title>`,
+            `<dc:description>Created with ${TOOL_DESCRIPTION}</dc:description>`,
+            `<dc:source>${TOOL_URL}</dc:source>`,
+            `<dc:date>${date.toISOString()}</dc:date>`,
+            '<dc:format>image/svg+xml</dc:format>',
+            '</rdf:Description>',
+            '</rdf:RDF>',
+            '</metadata>',
+        ];
+        return `<svg xmlns="http://www.w3.org/2000/svg" width="${p.width}" height="${p.height}" viewBox="0 0 ${p.width} ${p.height}" shape-rendering="crispEdges">\n${[...metadata, ...rects].join('\n')}\n</svg>\n`;
     };
 
     // Only the painted tiles on a transparent background, cropped to their bounds and clipped by the canvas edge.
@@ -165,8 +190,8 @@ const sketch: Sketch = (p, {container, params, actions, setControlVisible}) => {
         const edge = (value: number) => Math.round(value * density);
         const tiles = [...painted.values()]
             .map(({column, row, shades, shade}) => ({
-                left: edge(column * tileWidth),
-                top: edge(row * tileHeight),
+                left: edge(Math.max(0, column * tileWidth)),
+                top: edge(Math.max(0, row * tileHeight)),
                 right: edge(Math.min((column + 1) * tileWidth, p.width)),
                 bottom: edge(Math.min((row + 1) * tileHeight, p.height)),
                 color: shades[shade],
@@ -224,14 +249,25 @@ const sketch: Sketch = (p, {container, params, actions, setControlVisible}) => {
     // Fraction of the interval to the next animation step, it grows with the time and its speed follows the tilt
     let stepProgress = 0;
 
-    actions.download = () => downloadSvg(toSvg(), 'spirit-level.svg');
+    // Downloads are named by the time they were made, e.g. sketch_01_2026-12-02_14-05-09.svg
+    actions.download = () => {
+        const date = new Date();
+        downloadSvg(toSvg(date), `${timestampedName('sketch_01', date)}.svg`);
+    };
 
-    actions.copy = () => copySvg(toSvg());
+    actions.copy = () => copySvg(toSvg(new Date()));
 
     actions.downloadPng = async () => {
         const image = toPng();
         if (image) {
-            await downloadPng(image, 'spirit-level.png');
+            const date = new Date();
+            await downloadPng(image, `${timestampedName('sketch_01', date)}.png`, {
+                'Title': TOOL_TITLE,
+                'Description': `Created with ${TOOL_DESCRIPTION}`,
+                'Software': TOOL_DESCRIPTION,
+                'Source': TOOL_URL,
+                'Creation Time': date.toUTCString(),
+            });
         }
     };
 
@@ -249,21 +285,58 @@ const sketch: Sketch = (p, {container, params, actions, setControlVisible}) => {
     // the bounds alone are not enough, the button that shows the panel lies over the canvas.
     // Alternative: native `pointerdown`/`pointermove` listeners on the canvas element with `setPointerCapture`.
     // That needs no bounds check and keeps the stroke when the pointer leaves the canvas, at the cost of leaving the p5 idiom.
+    // With the `move` toggle on, a stroke moves the whole drawing instead of painting
     let painting = false;
+    // Pointer at the press and the tiles the drawing has moved by since then
+    let moving: { x: number, y: number, columns: number, rows: number } | null = null;
     let canvasElement: HTMLCanvasElement | null = null;
 
-    p.mousePressed = (event?: MouseEvent) => {
-        // The tap on the play icon (iOS asks for permission on it) must not paint a tile
-        painting = orientation.permission === 'granted' && event?.target === canvasElement
-            && p.mouseX >= 0 && p.mouseX < p.width && p.mouseY >= 0 && p.mouseY < p.height;
-        if (painting) {
-            paintTile(p.mouseX, p.mouseY);
-            // Returning false calls preventDefault
-            return false;
+    // The drawing follows the pointer in whole tiles, the tiles keep their colors and place in the trail
+    const moveDrawing = () => {
+        if (!moving) {
+            return;
         }
+        const {tileWidth, tileHeight} = grid();
+        const columns = Math.round((p.mouseX - moving.x) / tileWidth) - moving.columns;
+        const rows = Math.round((p.mouseY - moving.y) / tileHeight) - moving.rows;
+        if (columns === 0 && rows === 0) {
+            return;
+        }
+        const tiles = [...painted.values()];
+        painted.clear();
+        for (const tile of tiles) {
+            const column = tile.column + columns;
+            const row = tile.row + rows;
+            painted.set(`${column},${row}`, {...tile, column, row});
+        }
+        moving.columns += columns;
+        moving.rows += rows;
+    };
+
+    p.mousePressed = (event?: MouseEvent) => {
+        painting = false;
+        moving = null;
+        // The tap on the play icon (iOS asks for permission on it) must not paint a tile
+        const onCanvas = orientation.permission === 'granted' && event?.target === canvasElement
+            && p.mouseX >= 0 && p.mouseX < p.width && p.mouseY >= 0 && p.mouseY < p.height;
+        if (!onCanvas) {
+            return;
+        }
+        if (params.move === 'true') {
+            moving = {x: p.mouseX, y: p.mouseY, columns: 0, rows: 0};
+        } else {
+            painting = true;
+            paintTile(p.mouseX, p.mouseY);
+        }
+        // Returning false calls preventDefault
+        return false;
     };
 
     p.mouseDragged = () => {
+        if (moving) {
+            moveDrawing();
+            return false;
+        }
         if (painting) {
             paintLine(p.pmouseX, p.pmouseY, p.mouseX, p.mouseY);
             return false;
@@ -272,6 +345,7 @@ const sketch: Sketch = (p, {container, params, actions, setControlVisible}) => {
 
     p.mouseReleased = () => {
         painting = false;
+        moving = null;
     };
 
     p.setup = async () => {
@@ -288,11 +362,13 @@ const sketch: Sketch = (p, {container, params, actions, setControlVisible}) => {
     };
 
     p.draw = () => {
+        // The permission and sensor screens draw in white, so they keep the black background
         p.background(0);
         if (orientation.drawState()) {
             return;
         }
-
+        p.background(params.background);
+        canvasElement!.style.cursor = params.move === 'true' ? (moving ? 'grabbing' : 'grab') : '';
 
         // Without a real sensor the tilt comes from the pad in the panel – the pointer over the canvas paints
         const fromPointer = orientation.source === 'pointer';
@@ -316,7 +392,8 @@ const sketch: Sketch = (p, {container, params, actions, setControlVisible}) => {
         if (params.grid === 'true') {
             const tileSize = Number(params.tileSize);
             const dotSpacing = tileSize <= SPARSEST_DOTS_TILE_SIZE ? 4 : tileSize <= SPARSE_DOTS_TILE_SIZE ? 2 : 1;
-            p.stroke(255, 30);
+            // White dots on a dark background, black ones on a light one
+            p.stroke(hexToHsl(params.background).l > 0.5 ? 0 : 255, 30);
             p.strokeWeight(2);
             for (let xStep = tileWidth * dotSpacing; xStep < p.width; xStep += tileWidth * dotSpacing) {
                 for (let yStep = tileHeight * dotSpacing; yStep < p.height; yStep += tileHeight * dotSpacing) {

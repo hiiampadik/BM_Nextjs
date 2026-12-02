@@ -1,17 +1,18 @@
-import React, {useEffect, useMemo, useState} from 'react';
+import React, {CSSProperties, useEffect, useMemo, useRef, useState} from 'react';
 import Image from 'next/image';
 import {useLocale} from '@/utils/locale';
 import {GetStaticPaths, GetStaticProps} from 'next';
 import Layout from '@/components/Layout';
 import SketchCanvas from '@/components/Playground/SketchCanvas';
 import ColorPicker from '@/components/Playground/ColorPicker';
+import ColorPopover, {POPOVER_WIDTH} from '@/components/Playground/ColorPopover';
+import {type Position, useDrag} from '@/components/Playground/useDrag';
 import Slider from '@/components/Playground/Slider';
 import RatioPicker from '@/components/Playground/RatioPicker';
 import Select from '@/components/Playground/Select';
-import Checkbox from '@/components/Playground/Checkbox';
 import Pad from '@/components/Playground/Pad';
 import {PageLinks} from '@/components/Navigation';
-import {defaultParams} from '@/playground/types';
+import {type Action, defaultParams} from '@/playground/types';
 import {findSketch, sketchSourceUrl, sketches} from '@/playground/registry';
 import {classNames} from '@/utils/classNames';
 import styles from './index.module.scss';
@@ -53,6 +54,49 @@ export default function PlaygroundSketch({pageProps}: { pageProps: PlaygroundSke
     const minimizeLabel = isCs ? 'Minimalizovat panel' : 'Minimize panel';
     const showLabel = isCs ? 'Zobrazit panel' : 'Show panel';
 
+    // The panel is dragged by its header, until then it sits in the corner given by the styles.
+    // It moves only where it floats (from the small tablet up), on the phone it lies in the page.
+    const panelRef = useRef<HTMLElement>(null);
+    const [panelPosition, setPanelPosition] = useState<Position | null>(null);
+    const panelDrag = useDrag(() => {
+        const panel = panelRef.current;
+        if (!panel || getComputedStyle(panel).position !== 'fixed') {
+            return null;
+        }
+        const {left, top} = panel.getBoundingClientRect();
+        return {x: left, y: top};
+    }, ({x, y}) => {
+        const panel = panelRef.current!;
+        const style = getComputedStyle(panel);
+        // Lower down the panel gets shorter to keep the inset from the bottom edge, down to its minimum height
+        const lowest = window.innerHeight - parseFloat(style.minHeight) - parseFloat(style.getPropertyValue('--panel-inset'));
+        return {
+            x: Math.min(Math.max(0, window.innerWidth - panel.offsetWidth), Math.max(0, x)),
+            y: Math.min(Math.max(0, lowest), Math.max(0, y)),
+        };
+    }, setPanelPosition);
+
+    // The color of one control is picked in a popover. It's independent of the panel, minimizing the panel leaves it open.
+    // It keeps its position once dragged, also when another color control opens it. Another click on the color closes it.
+    const [colorPopover, setColorPopover] = useState<string | null>(null);
+    const [popoverPosition, setPopoverPosition] = useState<Position | null>(null);
+    const toggleColorPopover = (key: string) => {
+        if (colorPopover === key) {
+            setColorPopover(null);
+            return;
+        }
+        setColorPopover(key);
+        if (!popoverPosition) {
+            // Right of the panel at its top, or inside the window when there's no room
+            const panel = panelRef.current?.getBoundingClientRect();
+            const gap = 16;
+            setPopoverPosition({
+                x: Math.max(0, Math.min((panel?.right ?? 0) + gap, window.innerWidth - POPOVER_WIDTH - gap)),
+                y: Math.max(gap, panel?.top ?? 0),
+            });
+        }
+    };
+
     // Fullscreen of the whole page, so the panel stays over the sketch and can still be minimized.
     // iPhone Safari can't put an element into fullscreen, there the button is left out.
     const [canFullscreen, setCanFullscreen] = useState(false);
@@ -93,8 +137,10 @@ export default function PlaygroundSketch({pageProps}: { pageProps: PlaygroundSke
         .map((cs) => actionEntries.filter(([, action]) => action.section?.cs === cs));
 
     const controlEntries = Object.entries(entry.controls ?? {});
-    // Checkboxes sit in the row of the top actions (unless inControls) and pads under it, the rest of the controls below the section
-    const checkboxes = controlEntries.filter(([, control]) => control.type === 'checkbox' && !control.inControls);
+    // Toggles and checkboxes sit after the top actions in a grid of two columns and pads under them,
+    // the rest of the controls below the section
+    const toggles = controlEntries.flatMap(([key, control]) => control.type === 'toggle' ? [[key, control] as const] : []);
+    const checkboxes = controlEntries.flatMap(([key, control]) => control.type === 'checkbox' ? [[key, control] as const] : []);
     const pads = controlEntries.flatMap(([key, control]) => {
         if (control.type !== 'pad') {
             return [];
@@ -103,26 +149,39 @@ export default function PlaygroundSketch({pageProps}: { pageProps: PlaygroundSke
         const shown = visible && (!control.showWhen || params[control.showWhen] === 'true');
         return shown ? [[key, control] as const] : [];
     });
-    const panelControls = controlEntries.filter(([, control]) => (control.type !== 'checkbox' || control.inControls) && control.type !== 'pad'
+    const panelControls = controlEntries.filter(([, control]) => control.type !== 'checkbox' && control.type !== 'toggle' && control.type !== 'pad'
         && (control.type !== 'slider' || !control.showWhen || control.showWhen.values.includes(params[control.showWhen.key])));
 
-    const renderActions = (list: typeof actionEntries, extra?: React.ReactNode) => (
-        <div className={classNames([styles.actions, extra !== undefined && styles.actionsWithExtra])}>
-            {list.map(([key, action]) => (
-                <button key={key} className={styles.actionButton} onClick={() => actions[key]?.()}>
-                    {action.icon && <Image src={action.icon} alt={''} width={12} height={12}/>}
-                    {isCs ? action.label.cs : action.label.en}
-                </button>
-            ))}
-            {extra}
-        </div>
+    const renderAction = (key: string, action: Action) => (
+        <button key={key} className={styles.actionButton} onClick={() => actions[key]?.()}>
+            {action.icon && <Image src={action.icon} alt={''} width={12} height={12}/>}
+            {isCs ? action.label.cs : action.label.en}
+        </button>
     );
+
+    // Toggles and checkboxes look the same: a button that stays pressed (inverted) until clicked again
+    const renderToggle = (key: string, label: string, icon?: string) => {
+        const pressed = params[key] === 'true';
+        return (
+            <button key={key}
+                    className={classNames([styles.actionButton, pressed && styles.actionButtonPressed])}
+                    onClick={() => setParam(key, String(!pressed))}
+                    aria-pressed={pressed}
+            >
+                {icon && <Image src={icon} alt={''} width={12} height={12}/>}
+                {label}
+            </button>
+        );
+    };
 
     return (
         <Layout title={isCs ? entry.title.cs : entry.title.en}>
-            <section className={classNames([styles.info, panelMinimized && styles.infoHidden])}>
-                {/* Stays at the top of the panel, only the content under it scrolls */}
-                <header className={styles.panelHeader}>
+            <section ref={panelRef}
+                     className={classNames([styles.info, panelMinimized && styles.infoHidden])}
+                     style={panelPosition ? {'--panel-left': `${panelPosition.x}px`, '--panel-top': `${panelPosition.y}px`} as CSSProperties : undefined}
+            >
+                {/* Stays at the top of the panel, only the content under it scrolls. The panel is dragged by it. */}
+                <header className={classNames([styles.panelHeader, panelDrag.dragging && styles.panelHeaderDragging])} {...panelDrag.handlers}>
                     <PageLinks inPanel={true}/>
                     <h1 className={styles.panelTitle}>{isCs ? entry.title.cs : entry.title.en}</h1>
                     {canFullscreen &&
@@ -143,15 +202,13 @@ export default function PlaygroundSketch({pageProps}: { pageProps: PlaygroundSke
                     </button>
                 </header>
                 <div className={styles.panelBody}>
-                    {(topActions.length > 0 || checkboxes.length > 0) &&
+                    {(topActions.length > 0 || toggles.length > 0 || checkboxes.length > 0) &&
                         <div className={styles.section}>
-                            {renderActions(topActions, checkboxes.length > 0 ? checkboxes.map(([key, control]) => (
-                                <Checkbox key={key}
-                                          label={isCs ? control.label.cs : control.label.en}
-                                          checked={params[key] === 'true'}
-                                          onChange={(checked) => setParam(key, String(checked))}
-                                />
-                            )) : undefined)}
+                            {/* Actions, then toggles, then checkboxes, two in a row */}
+                            <div className={styles.topActions}>
+                                {topActions.map(([key, action]) => renderAction(key, action))}
+                                {[...toggles, ...checkboxes].map(([key, control]) => renderToggle(key, isCs ? control.label.cs : control.label.en, control.icon))}
+                            </div>
                             {pads.map(([key, control]) => (
                                 <Pad key={key}
                                      label={isCs ? control.label.cs : control.label.en}
@@ -165,16 +222,8 @@ export default function PlaygroundSketch({pageProps}: { pageProps: PlaygroundSke
                         <div className={styles.controls}>
                             {panelControls.map(([key, control]) => {
                                 const label = isCs ? control.label.cs : control.label.en;
-                                if (control.type === 'pad') {
+                                if (control.type === 'pad' || control.type === 'checkbox' || control.type === 'toggle') {
                                     return null;
-                                }
-                                if (control.type === 'checkbox') {
-                                    return <Checkbox key={key}
-                                                     label={label}
-                                                     checked={params[key] === 'true'}
-                                                     onChange={(checked) => setParam(key, String(checked))}
-                                                     className={styles.controlCheckbox}
-                                    />;
                                 }
                                 if (control.type === 'select') {
                                     return <Select key={key}
@@ -204,7 +253,8 @@ export default function PlaygroundSketch({pageProps}: { pageProps: PlaygroundSke
                                     : <ColorPicker key={key}
                                                    label={label}
                                                    value={params[key]}
-                                                   onChange={(value) => setParam(key, value)}
+                                                   open={colorPopover === key}
+                                                   onToggle={() => toggleColorPopover(key)}
                                     />;
                             })}
                         </div>
@@ -212,7 +262,9 @@ export default function PlaygroundSketch({pageProps}: { pageProps: PlaygroundSke
                     {sections.map((list) => (
                         <div key={list[0][1].section?.cs} className={styles.section}>
                             <h2>{isCs ? list[0][1].section?.cs : list[0][1].section?.en}</h2>
-                            {renderActions(list)}
+                            <div className={styles.actions}>
+                                {list.map(([key, action]) => renderAction(key, action))}
+                            </div>
                         </div>
                     ))}
                     <div className={styles.meta}>
@@ -234,6 +286,16 @@ export default function PlaygroundSketch({pageProps}: { pageProps: PlaygroundSke
                     </button>
                 }
             </section>
+            {colorPopover && popoverPosition && entry.controls?.[colorPopover] &&
+                <ColorPopover title={isCs ? entry.controls[colorPopover].label.cs : entry.controls[colorPopover].label.en}
+                              closeLabel={isCs ? 'Zavřít' : 'Close'}
+                              value={params[colorPopover]}
+                              onChange={(value) => setParam(colorPopover, value)}
+                              onClose={() => setColorPopover(null)}
+                              position={popoverPosition}
+                              onMove={setPopoverPosition}
+                />
+            }
         </Layout>
     );
 }

@@ -66,15 +66,22 @@ export interface RatioControl {
     readonly default: number;
 }
 
-/**
- * Checkbox in the row of the top actions (those without a section), at its end. The value is `'true'` or `'false'`.
- * With `inControls` it is listed among the other controls in its order instead.
- */
+/** Checkbox after the top actions (those without a section) and the toggles, drawn as a toggle button. The value is `'true'` or `'false'`. */
 export interface CheckboxControl {
     readonly type: 'checkbox';
     readonly label: Localized;
+    /** Icon before the label, absolute path into /public */
+    readonly icon?: string;
     readonly default: boolean;
-    readonly inControls?: boolean;
+}
+
+/** Button after the top actions (those without a section) that stays pressed until clicked again. The value is `'true'` or `'false'`. */
+export interface ToggleControl {
+    readonly type: 'toggle';
+    readonly label: Localized;
+    /** Icon before the label, absolute path into /public */
+    readonly icon?: string;
+    readonly default: boolean;
 }
 
 /**
@@ -91,7 +98,7 @@ export interface PadControl {
     readonly hidden?: boolean;
 }
 
-export type Control = ColorControl | SliderControl | SelectControl | RatioControl | CheckboxControl | PadControl;
+export type Control = ColorControl | SliderControl | SelectControl | RatioControl | CheckboxControl | ToggleControl | PadControl;
 
 /** p5 sketch v instance módu — místo globálních funkcí přiřazuje `p.setup`, `p.draw`, … */
 export type Sketch = (p: p5, ctx: SketchContext) => void;

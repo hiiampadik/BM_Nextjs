@@ -149,17 +149,23 @@ $panelInset: $padding * 2;
 // same top offset as the back and language buttons (components/Navigation)
 $panelInsetTablet: $padding;
 
-// Fixed from the small tablet up, the header stays and only the body scrolls
+// Fixed from the small tablet up, the header stays and only the body scrolls.
+// As tall as its content, but never closer to the bottom edge of the window than the inset – lower down it gets
+// shorter, down to the min-height. Dragged by the header, the page sets --panel-left and --panel-top
+// (both in px), until then it sits in the corner. --panel-inset is read by the page too.
 .info {
   position: relative;
   background-color: white;
 
   @media only screen and (min-width: $breakpoint-smalltablet-min) {
+    --panel-inset: #{$panelInset};
     position: fixed;
-    top: $panelInset;
-    bottom: $panelInset;
-    left: $panelInset;
+    top: var(--panel-top, var(--panel-inset));
+    left: var(--panel-left, var(--panel-inset));
     width: $detailInfoWidth;
+    min-height: 200px;
+    max-height: calc(100vh - var(--panel-top, var(--panel-inset)) - var(--panel-inset));
+    max-height: calc(100dvh - var(--panel-top, var(--panel-inset)) - var(--panel-inset));
     border: 1px black solid;
     // Same corners as the white buttons
     border-radius: 3px;
@@ -170,9 +176,7 @@ $panelInsetTablet: $padding;
   }
 
   @media only screen and (min-width: $breakpoint-smalltablet-min) and (max-width: $breakpoint-largetablet-max) {
-    top: $panelInsetTablet;
-    bottom: $panelInsetTablet;
-    left: $panelInsetTablet;
+    --panel-inset: #{$panelInsetTablet};
   }
 
 }
@@ -190,6 +194,18 @@ $panelInsetTablet: $padding;
   padding: $padding * 2;
   border-bottom: 1px black solid;
   background-color: white;
+
+  // The handle for dragging the panel where it floats
+  @media only screen and (min-width: $breakpoint-smalltablet-min) {
+    cursor: grab;
+    // Otherwise dragging a finger over the header scrolls the page
+    touch-action: none;
+    user-select: none;
+
+    &.panelHeaderDragging {
+      cursor: grabbing;
+    }
+  }
 
   // On the phone the whole page scrolls, so the header sticks to the top of the window
   @media only screen and (max-width: $breakpoint-mobile-max) {
@@ -214,10 +230,11 @@ $panelInsetTablet: $padding;
   padding: $padding * 2;
 
   @media only screen and (min-width: $breakpoint-smalltablet-min) {
-    flex: 1;
+    // As tall as the content, shrinks with the max-height of the panel and then scrolls
+    flex: 1 1 auto;
     min-height: 0;
     overflow-y: auto;
-    // The meta block (GitHub link) sits at the bottom of the panel
+    // The meta block (GitHub link) sits at the bottom of the panel when it's stretched to its min-height
     display: flex;
     flex-direction: column;
   }
@@ -239,11 +256,6 @@ $panelInsetTablet: $padding;
   flex-direction: column;
   gap: $padding * 2;
 
-  // Label on the left and the box on the right like the header of a slider, not uppercase like in the actions row
-  .controlCheckbox {
-    justify-content: space-between;
-    text-transform: none;
-  }
   margin-bottom: $padding * 3;
 }
 
@@ -269,10 +281,17 @@ $panelInsetTablet: $padding;
   gap: $padding;
 }
 
-// The checkboxes after the buttons go to the other end of the row
-.actionsWithExtra {
-  justify-content: space-between;
+// The top actions and the toggles in two equal columns, the gap between them is the one between the rows of the section
+.topActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $padding;
+
+  .actionButton {
+    justify-content: center;
+  }
 }
+
 
 .actionButton {
   @include whiteBoxStyle;
@@ -281,6 +300,16 @@ $panelInsetTablet: $padding;
   align-items: center;
   gap: $padding * 0.75;
   cursor: pointer;
+}
+
+// A toggle that is on, inverted with its black icon
+.actionButtonPressed {
+  background-color: black;
+  color: white;
+
+  img {
+    filter: invert(1);
+  }
 }
 
 .meta {
@@ -336,12 +365,14 @@ $panelInsetTablet: $padding;
   background-color: currentColor;
 }
 
-// Top left corner of the stage, where the panel starts. On the black canvas it needs no border.
+// Top left corner of the stage, where the panel starts. Blended by difference with the canvas, so it's white
+// on a dark background and black on a light one, without a border.
 .showButton {
   position: absolute;
   top: $panelInset;
   left: $panelInset;
   border: none;
+  mix-blend-mode: difference;
 
   @media only screen and (max-width: $breakpoint-largetablet-max) {
     top: $panelInsetTablet;

@@ -6,20 +6,25 @@ import type {PlaygroundEntry} from './types';
  */
 export const sketches: PlaygroundEntry[] = [
     {
-        slug: 'spirit-level',
+        slug: 'sketch_01',
         title: {cs: 'Sketch_01', en: 'Sketch_01'},
-        cover: '/playground/spirit-level/cover.png',
+        cover: '/playground/sketch_01/cover.png',
         actions: {
             clear: {label: {cs: 'Vymazat', en: 'Clear'}, icon: '/trash.svg'},
-            download: {label: {cs: 'Stáhnout SVG', en: 'Download SVG'}, section: {cs: 'Stažení', en: 'Download'}},
+            download: {label: {cs: 'SVG', en: 'SVG'}, section: {cs: 'Stažení', en: 'Download'}},
             copy: {label: {cs: 'Kopírovat SVG', en: 'Copy SVG'}, section: {cs: 'Stažení', en: 'Download'}},
-            downloadPng: {label: {cs: 'Stáhnout PNG', en: 'Download PNG'}, section: {cs: 'Stažení', en: 'Download'}},
+            downloadPng: {label: {cs: 'PNG', en: 'PNG'}, section: {cs: 'Stažení', en: 'Download'}},
         },
         controls: {
-            animate: {type: 'checkbox', label: {cs: 'Animovat', en: 'Animate'}, default: false},
+            // Dragging over the canvas moves the whole drawing instead of painting
+            move: {type: 'toggle', label: {cs: 'Posunout', en: 'Move'}, icon: '/move.svg', default: false},
+            animate: {type: 'checkbox', label: {cs: 'Animovat', en: 'Animate'}, icon: '/animate.svg', default: false},
+            grid: {type: 'checkbox', label: {cs: 'Mřížka', en: 'Grid'}, icon: '/grid.svg', default: true},
             // Stands in for the tilt of the device when the animation runs on a computer
             tilt: {type: 'pad', label: {cs: 'Náklon', en: 'Tilt'}, default: '0,0', showWhen: 'animate', hidden: true},
-            color: {type: 'color', label: {cs: 'Barva', en: 'Color'}, default: '#ffffff'},
+            color: {type: 'color', label: {cs: 'Barva čtverečků', en: 'Tile color'}, default: '#a6ff00'},
+            // Only on the canvas, the SVG and PNG downloads stay transparent
+            background: {type: 'color', label: {cs: 'Barva pozadí', en: 'Background color'}, default: '#000000'},
             tileSize: {type: 'slider', label: {cs: 'Velikost čtverečku', en: 'Tile size'}, min: 2, max: 20, step: 1, default: 12},
             tileRatio: {type: 'ratio', label: {cs: 'Poměr čtverečku', en: 'Tile ratio'}, options: [0.5, 1, 1.5], default: 1},
             brushSize: {type: 'slider', label: {cs: 'Velikost štětce', en: 'Brush size'}, min: 1, max: 12, step: 1, default: 1},
@@ -39,9 +44,8 @@ export const sketches: PlaygroundEntry[] = [
                 type: 'slider', label: {cs: 'Počet odstínů', en: 'Shade count'}, min: 2, max: 10, step: 1, default: 4,
                 showWhen: {key: 'shadeMode', values: ['lighten', 'darken']},
             },
-            grid: {type: 'checkbox', label: {cs: 'Mřížka', en: 'Grid'}, default: true, inControls: true},
         },
-        load: () => import('./sketches/spirit-level/sketch'),
+        load: () => import('./sketches/sketch_01/sketch'),
     },
     // Hidden for now
     // {
