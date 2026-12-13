@@ -430,3 +430,23 @@ $panelInsetTablet: $padding;
   font-size: 0.875rem;
   text-transform: uppercase;
 }
+
+// Over the canvas while files are dragged over the page, they go to the upload control of the sketch
+.dropOverlay {
+  position: absolute;
+  inset: $padding * 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: $padding;
+  border: 1px white dashed;
+  border-radius: 3px;
+  background-color: rgba(0, 0, 0, 0.5);
+  color: white;
+  font-family: "PPNeueMontrealMono", monospace;
+  font-weight: 500;
+  font-size: 0.875rem;
+  text-transform: uppercase;
+  pointer-events: none;
+}

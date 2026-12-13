@@ -11,6 +11,7 @@ import Slider from '@/components/Playground/Slider';
 import RatioPicker from '@/components/Playground/RatioPicker';
 import Select from '@/components/Playground/Select';
 import Pad from '@/components/Playground/Pad';
+import Upload from '@/components/Playground/Upload';
 import {PageLinks} from '@/components/Navigation';
 import {type Action, defaultParams} from '@/playground/types';
 import {findSketch, sketchSourceUrl, sketches} from '@/playground/registry';
@@ -28,6 +29,8 @@ export default function PlaygroundSketch({pageProps}: { pageProps: PlaygroundSke
 
     // The sketch fills this with the handlers of its actions, a new object per sketch so none are left over
     const actions = useMemo<Record<string, () => void | Promise<void>>>(() => ({}), [entry?.slug]); // eslint-disable-line react-hooks/exhaustive-deps
+    // The same for the handlers of the upload controls
+    const uploads = useMemo<Record<string, (files: File[]) => void | Promise<void>>>(() => ({}), [entry?.slug]); // eslint-disable-line react-hooks/exhaustive-deps
 
     // Control values per sketch, so moving to another sketch starts from its own defaults
     const [changedParams, setChangedParams] = useState<Record<string, Record<string, string>>>({});
@@ -126,6 +129,58 @@ export default function PlaygroundSketch({pageProps}: { pageProps: PlaygroundSke
         ? (isCs ? 'Ukončit celou obrazovku' : 'Exit fullscreen')
         : (isCs ? 'Celá obrazovka' : 'Fullscreen');
 
+    // Images dropped anywhere on the page go to the first upload control of the sketch.
+    // The counter follows dragenter/dragleave of the nested elements, the overlay hides only when the drag leaves the window.
+    const uploadKey = Object.entries(entry?.controls ?? {}).find(([, control]) => control.type === 'upload')?.[0];
+    const [draggingFiles, setDraggingFiles] = useState(false);
+    useEffect(() => {
+        if (!uploadKey) {
+            return;
+        }
+        let depth = 0;
+        const hasFiles = (event: DragEvent) => event.dataTransfer?.types.includes('Files') ?? false;
+        const handleEnter = (event: DragEvent) => {
+            if (hasFiles(event)) {
+                depth++;
+                setDraggingFiles(true);
+            }
+        };
+        const handleLeave = (event: DragEvent) => {
+            if (hasFiles(event) && --depth <= 0) {
+                depth = 0;
+                setDraggingFiles(false);
+            }
+        };
+        const handleOver = (event: DragEvent) => {
+            if (hasFiles(event)) {
+                // Without it the browser opens the dropped file instead of handing it over
+                event.preventDefault();
+            }
+        };
+        const handleDrop = (event: DragEvent) => {
+            if (!hasFiles(event)) {
+                return;
+            }
+            event.preventDefault();
+            depth = 0;
+            setDraggingFiles(false);
+            const files = [...(event.dataTransfer?.files ?? [])];
+            if (files.length > 0) {
+                uploads[uploadKey]?.(files);
+            }
+        };
+        window.addEventListener('dragenter', handleEnter);
+        window.addEventListener('dragleave', handleLeave);
+        window.addEventListener('dragover', handleOver);
+        window.addEventListener('drop', handleDrop);
+        return () => {
+            window.removeEventListener('dragenter', handleEnter);
+            window.removeEventListener('dragleave', handleLeave);
+            window.removeEventListener('dragover', handleOver);
+            window.removeEventListener('drop', handleDrop);
+        };
+    }, [uploadKey, uploads]);
+
     if (!entry) {
         return null;
     }
@@ -151,6 +206,12 @@ export default function PlaygroundSketch({pageProps}: { pageProps: PlaygroundSke
     });
     const panelControls = controlEntries.filter(([, control]) => control.type !== 'checkbox' && control.type !== 'toggle' && control.type !== 'pad'
         && (control.type !== 'slider' || !control.showWhen || control.showWhen.values.includes(params[control.showWhen.key])));
+
+    // While files are dragged over the page, the overlay names where they go, e.g. the current option of the layer select
+    const upload = uploadKey ? entry.controls?.[uploadKey] : undefined;
+    const dropTargetKey = upload?.type === 'upload' ? upload.target : undefined;
+    const dropTargetControl = dropTargetKey ? entry.controls?.[dropTargetKey] : undefined;
+    const dropTarget = dropTargetKey && dropTargetControl?.type === 'select' ? dropTargetControl.options[params[dropTargetKey]] : undefined;
 
     const renderAction = (key: string, action: Action) => (
         <button key={key} className={styles.actionButton} onClick={() => actions[key]?.()}>
@@ -225,6 +286,14 @@ export default function PlaygroundSketch({pageProps}: { pageProps: PlaygroundSke
                                 if (control.type === 'pad' || control.type === 'checkbox' || control.type === 'toggle') {
                                     return null;
                                 }
+                                if (control.type === 'upload') {
+                                    return <Upload key={key}
+                                                   label={label}
+                                                   hint={isCs ? control.hint.cs : control.hint.en}
+                                                   accept={control.accept}
+                                                   onFiles={(files) => uploads[key]?.(files)}
+                                    />;
+                                }
                                 if (control.type === 'select') {
                                     return <Select key={key}
                                                    label={label}
@@ -275,7 +344,13 @@ export default function PlaygroundSketch({pageProps}: { pageProps: PlaygroundSke
                 </div>
             </section>
             <section className={styles.stage}>
-                <SketchCanvas key={entry.slug} entry={entry} params={params} actions={actions} onControlVisible={setControlVisible} className={styles.canvas}/>
+                <SketchCanvas key={entry.slug} entry={entry} params={params} actions={actions} uploads={uploads} onControlVisible={setControlVisible} className={styles.canvas}/>
+                {draggingFiles &&
+                    <div className={styles.dropOverlay} aria-hidden={true}>
+                        <span>{isCs ? 'Pusť obrázky' : 'Drop the images'}</span>
+                        {dropTarget && <span>→ {isCs ? dropTarget.cs : dropTarget.en}</span>}
+                    </div>
+                }
                 {panelMinimized &&
                     <button className={classNames([styles.panelButton, styles.showButton])}
                             onClick={() => setPanelMinimized(false)}

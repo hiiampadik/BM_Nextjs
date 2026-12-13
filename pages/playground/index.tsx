@@ -8,8 +8,8 @@ import {SOURCE_URL, sketches} from '@/playground/registry';
 import styles from './index.module.scss';
 
 const PLAYGROUND_DESCRIPTION = {
-    cs: 'Interaktivní experimenty a generativní skici v p5.js.',
-    en: 'Interactive experiments and generative sketches made with p5.js.',
+    cs: 'Interaktivní experimenty a generativní skici v p5.js a three.js.',
+    en: 'Interactive experiments and generative sketches made with p5.js and three.js.',
 };
 
 export default function Playground() {

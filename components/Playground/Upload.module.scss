@@ -1,0 +1,44 @@
+@import '../../styles/variables';
+
+.upload {
+  display: flex;
+  flex-direction: column;
+  gap: $padding;
+  font-family: "PPNeueMontrealMono", monospace;
+  font-weight: 500;
+  font-size: 0.875rem;
+}
+
+// Light grey like the other controls, with a dashed border that turns solid while files are dragged over it
+.box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: $padding * 0.5;
+  min-height: $radius3 * 2 * 3;
+  padding: $padding * 1.5;
+  border: 1px black dashed;
+  border-radius: 3px;
+  background-color: $controlGrey;
+  color: black;
+  font: inherit;
+  text-align: center;
+  cursor: pointer;
+
+  &:focus-visible {
+    outline: 2px black solid;
+    outline-offset: 2px;
+  }
+}
+
+.boxOver {
+  border-style: solid;
+  background-color: black;
+  color: white;
+}
+
+.plus {
+  font-size: 1.25rem;
+  line-height: 1;
+}

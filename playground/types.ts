@@ -14,6 +14,8 @@ export interface SketchContext {
     readonly actions: Record<string, () => void | Promise<void>>;
     /** Shows or hides a control declared with `hidden: true`, e.g. when only the sketch knows whether it applies. Cheap to call every frame. */
     readonly setControlVisible: (key: string, visible: boolean) => void;
+    /** Handlers of the `upload` controls, keyed like the controls. The sketch assigns them, the upload box and files dropped on the page call them. */
+    readonly uploads: Record<string, (files: File[]) => void | Promise<void>>;
 }
 
 /** Button at the top of the left column of the sketch detail, the sketch provides what it does via `ctx.actions` */
@@ -98,12 +100,33 @@ export interface PadControl {
     readonly hidden?: boolean;
 }
 
-export type Control = ColorControl | SliderControl | SelectControl | RatioControl | CheckboxControl | ToggleControl | PadControl;
+/**
+ * Box for adding images in the left column of the sketch detail – click to pick files or drop them on it.
+ * Files dropped anywhere on the page go to it too. It has no value, the files reach the sketch through `ctx.uploads[key]`.
+ */
+export interface UploadControl {
+    readonly type: 'upload';
+    readonly label: Localized;
+    /** Text inside the box */
+    readonly hint: Localized;
+    /** `accept` of the file input, e.g. `image/*` */
+    readonly accept: string;
+    /** Key of a select control whose current option is named while files are dragged over the page, e.g. the target layer */
+    readonly target?: string;
+}
+
+export type Control = ColorControl | SliderControl | SelectControl | RatioControl | CheckboxControl | ToggleControl | PadControl | UploadControl;
 
 /** p5 sketch v instance módu — místo globálních funkcí přiřazuje `p.setup`, `p.draw`, … */
 export type Sketch = (p: p5, ctx: SketchContext) => void;
 
-export interface PlaygroundEntry {
+/**
+ * Sketch without p5 (e.g. three.js or plain WebGL): it builds its own canvas in `ctx.container`
+ * and returns a function that stops it and removes everything it created.
+ */
+export type DomSketch = (ctx: SketchContext) => () => void;
+
+interface EntryBase {
     /** Část URL: /playground/<slug> */
     readonly slug: string;
     readonly title: Localized;
@@ -113,8 +136,21 @@ export interface PlaygroundEntry {
     readonly controls?: Readonly<Record<string, Control>>;
     /** Buttons shown above the controls, keyed by the name the sketch registers its handler under in `ctx.actions` */
     readonly actions?: Readonly<Record<string, Action>>;
+}
+
+interface P5Entry extends EntryBase {
+    /** p5 by default */
+    readonly runtime?: 'p5';
     readonly load: () => Promise<{ default: Sketch }>;
 }
 
+interface DomEntry extends EntryBase {
+    readonly runtime: 'dom';
+    readonly load: () => Promise<{ default: DomSketch }>;
+}
+
+export type PlaygroundEntry = P5Entry | DomEntry;
+
 export const defaultParams = (entry: PlaygroundEntry): Record<string, string> =>
-    Object.fromEntries(Object.entries(entry.controls ?? {}).map(([key, control]) => [key, String(control.default)]));
+    Object.fromEntries(Object.entries(entry.controls ?? {}).flatMap(([key, control]) =>
+        control.type === 'upload' ? [] : [[key, String(control.default)]]));

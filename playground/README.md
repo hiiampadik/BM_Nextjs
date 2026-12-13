@@ -1,6 +1,6 @@
 # Playground
 
-Interaktivní p5.js projekty pro `/playground` na webu.
+Interaktivní p5.js (a three.js) projekty pro `/playground` na webu.
 
 ## Vývoj
 
@@ -36,6 +36,18 @@ Sketche běží na Next.js dev serveru: http://localhost:3000/playground (mří�
 2. Přidej záznam do `playground/registry.ts` (slug, název cs/en, `load`).
    Volitelně `cover: '/playground/<slug>/cover.jpg'` — náhled v mřížce na `/playground`.
    Bez coveru se v mřížce místo obrázku ukáže ikona `code.svg` (velká jako kurzor, řídí ji tlačítko GET BIG!).
+
+### Sketch bez p5
+
+Když se hodí jiný nástroj (three.js, čisté WebGL), dej záznamu `runtime: 'dom'` a ze `sketch.ts`
+exportuj `DomSketch`: dostane `ctx`, sám si vytvoří canvas v `ctx.container` a vrátí funkci, která ho zastaví
+a uklidí po sobě (listenery, WebGL zdroje, canvas). Příklad: `sketches/sketch_03` (three.js).
+
+### Nahrávání obrázků
+
+Ovládací prvek `{type: 'upload', …}` přidá do panelu box na výběr souborů. Soubory přetažené kamkoliv
+na stránku jdou do stejného handleru — sketch ho přiřadí do `ctx.uploads[<klíč prvku>] = (files) => …`.
+`target` (klíč selectu) pojmenuje při přetahování, kam obrázky půjdou.
 
 Hotovo — sketch se objeví na `/playground` a `/playground/<slug>` (včetně sitemapy).
 

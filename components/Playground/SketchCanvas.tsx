@@ -1,8 +1,7 @@
 'use client'
 import React, {FunctionComponent, useEffect, useRef, useState} from 'react';
-import type p5 from 'p5';
 import {defaultParams, type PlaygroundEntry, type SketchContext} from '@/playground/types';
-import {mountSketch} from '@/playground/mount';
+import {type MountedSketch, mountSketch} from '@/playground/mount';
 import styles from './SketchCanvas.module.scss';
 
 interface SketchCanvasProps {
@@ -11,12 +10,14 @@ interface SketchCanvasProps {
     readonly params?: Readonly<Record<string, string>>;
     /** Filled by the sketch with the handlers of `entry.actions` */
     readonly actions?: SketchContext['actions'];
+    /** Filled by the sketch with the handlers of its `upload` controls */
+    readonly uploads?: SketchContext['uploads'];
     /** Called when the sketch shows or hides a control */
     readonly onControlVisible?: SketchContext['setControlVisible'];
     readonly className?: string;
 }
 
-const SketchCanvas: FunctionComponent<SketchCanvasProps> = ({entry, params, actions, onControlVisible, className}) => {
+const SketchCanvas: FunctionComponent<SketchCanvasProps> = ({entry, params, actions, uploads, onControlVisible, className}) => {
     const containerRef = useRef<HTMLDivElement>(null);
 
     // The sketch keeps reading this one object (ctx.params), new values are copied into it
@@ -39,7 +40,7 @@ const SketchCanvas: FunctionComponent<SketchCanvasProps> = ({entry, params, acti
             return;
         }
 
-        let instance: p5 | undefined;
+        let instance: MountedSketch | undefined;
         let cancelled = false;
         setError(null);
         setSize(null);
@@ -66,7 +67,7 @@ const SketchCanvas: FunctionComponent<SketchCanvasProps> = ({entry, params, acti
             }
         };
 
-        mountSketch(entry, container, {friendlyErrors: process.env.NODE_ENV !== 'production', params: liveParams.current, actions, setControlVisible})
+        mountSketch(entry, container, {friendlyErrors: process.env.NODE_ENV !== 'production', params: liveParams.current, actions, uploads, setControlVisible})
             .then((created) => {
                 if (cancelled) {
                     created.remove();
@@ -87,7 +88,7 @@ const SketchCanvas: FunctionComponent<SketchCanvasProps> = ({entry, params, acti
             resizeObserver.disconnect();
             instance?.remove();
         };
-    }, [entry, actions]);
+    }, [entry, actions, uploads]);
 
     return (
         <div ref={containerRef} className={className}>
