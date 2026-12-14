@@ -60,7 +60,6 @@ export const sketches: PlaygroundEntry[] = [
             downloadPng: {label: {cs: 'PNG', en: 'PNG'}, section: {cs: 'Stažení', en: 'Download'}},
         },
         controls: {
-            track: {type: 'checkbox', label: {cs: 'Koleje', en: 'Track'}, default: true},
             // Where uploaded and dropped images go; the top actions work on it too
             layer: {
                 type: 'choice',
@@ -75,13 +74,13 @@ export const sketches: PlaygroundEntry[] = [
             images: {
                 type: 'upload',
                 label: {cs: 'Obrázky', en: 'Images'},
-                hint: {cs: 'Přetáhni sem nebo vyber soubory', en: 'Drop here or pick files'},
+                hint: {cs: 'Vyber soubory', en: 'Pick files'},
                 accept: 'image/*',
                 target: 'layer',
                 gallery: [
-                    {label: {cs: 'Trolejové vedení', en: 'Overhead lines'}, images: overheadLineImages},
-                    {label: {cs: 'Vlaky', en: 'Trains'}, images: trainImages},
-                    {label: {cs: 'Throwupy', en: 'Throw-ups'}, images: throwupImages},
+                    {label: {cs: 'Trolejové vedení', en: 'Overhead lines'}, target: '1', images: overheadLineImages},
+                    {label: {cs: 'Vlaky', en: 'Trains'}, target: '2', images: trainImages},
+                    {label: {cs: 'Throwupy', en: 'Throw-ups'}, target: '3', images: throwupImages},
                 ],
             },
             background: {type: 'color', label: {cs: 'Barva pozadí', en: 'Background color'}, default: '#000000'},

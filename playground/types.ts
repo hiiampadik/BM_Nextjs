@@ -17,7 +17,7 @@ export interface SketchContext {
     /** Shows or hides a control declared with `hidden: true`, e.g. when only the sketch knows whether it applies. Cheap to call every frame. */
     readonly setControlVisible: (key: string, visible: boolean) => void;
     /** Handlers of the `upload` controls, keyed like the controls. The sketch assigns them, the upload box and files dropped on the page call them. */
-    readonly uploads: Record<string, (files: File[]) => void | Promise<void>>;
+    readonly uploads: Record<string, (files: File[], target?: string) => void | Promise<void>>;
 }
 
 /** Button at the top of the left column of the sketch detail, the sketch provides what it does via `ctx.actions` */
@@ -117,13 +117,15 @@ export interface PadControl {
 
 export interface GalleryTab {
     readonly label: Localized;
+    /** Passed to the upload handler as `target` with the images dragged out of this tab, e.g. the layer they belong to. Without it the handler decides. */
+    readonly target?: string;
     /** Absolute paths into /public */
     readonly images: readonly string[];
 }
 
 /**
  * Box for adding images in the left column of the sketch detail – click to pick files or drop them on it.
- * Files dropped anywhere on the page go to it too. It has no value, the files reach the sketch through `ctx.uploads[key]`.
+ * Images dragged out of its gallery go to it when dropped anywhere on the page. It has no value, the files reach the sketch through `ctx.uploads[key]`.
  */
 export interface UploadControl {
     readonly type: 'upload';

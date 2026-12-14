@@ -18,7 +18,6 @@ import {timestampedName} from '../../lib/filename';
  *           rotates clockwise. The 2nd and 3rd quarter of its extrusion are lifted, see `depthBlocks`.
  * Layer 3 – throw-ups, outermost, every image placed once at a random spot of the ring, its bottom THROWUP_LIFT above
  *           the bottom of the trains, rotates counter-clockwise
- * Under layer 2 lies a pixel track (rails and sleepers, the `track` checkbox) that stands still.
  * The trains and throw-ups turn at the speed of their controls (`speed2`, `speed3`), the overhead lines at SPEED_1.
  *
  * The rings don't overlap: every layer is a band of its own depth (`depth1` – `depth3`, in % of the radius of layer 2),
@@ -31,19 +30,6 @@ const TAU = Math.PI * 2;
 const MIN_RING_WIDTH = 800;
 // The 2nd and 3rd quarter of the extrusion of the trains are lifted by this many pixels
 const TOOTH = 2;
-// Track under the trains: rails on top, sleepers with gaps between them under them (pixels)
-const RAIL_HEIGHT = 2;
-const SLEEPER_HEIGHT = 4;
-const SLEEPER_WIDTH = 5;
-const SLEEPER_PERIOD = 14;
-// Width of a rail and its distance from the edge of the track (pixels), the track is at least this wide even without depth
-const RAIL_WIDTH = 2;
-const RAIL_INSET = 4;
-const MIN_TRACK_WIDTH = 12;
-// Height of the track; the overhead lines stand on its bottom
-const TRACK_HEIGHT = RAIL_HEIGHT + SLEEPER_HEIGHT;
-const RAIL_COLOR = '#b4b4b4';
-const SLEEPER_COLOR = '#6b4a2f';
 // Speed of the overhead lines in degrees per second, counter-clockwise
 const SPEED_1 = 0;
 // The bottom of the throw-ups is this many pixels above the bottom of the trains
@@ -57,6 +43,8 @@ const SHADE_BOTTOM = 0.45;
 // Faces between the blocks of the extrusion that sit at different heights: the ones towards the viewer and the ones away from him
 const SHADE_STEP_FRONT = 0.8;
 const SHADE_STEP_BACK = 0.55;
+// Height the camera is aimed and fitted to, about the tallest layer (the overhead lines), whatever is in the scene
+const FIT_HEIGHT = 120;
 // Starting view: from the front, this much above the ring
 const CAMERA_ELEVATION = THREE.MathUtils.degToRad(22);
 const CAMERA_FOV = 35;
@@ -296,52 +284,6 @@ const buildRing = (strip: CanvasRenderingContext2D, radius: number, inner: numbe
     return group;
 };
 
-/**
- * Track under the trains, from above two rails along the ring with sleepers across them, from the side
- * the ends of the sleepers with the rails over them. Its top is at y = 0, `circumference` in pixels gives the number of sleepers.
- */
-const buildTrack = (circumference: number, outer: number, inner: number): THREE.Mesh => {
-    const positions: number[] = [];
-    const colors: number[] = [];
-    const count = Math.max(1, Math.round(circumference / SLEEPER_PERIOD));
-    const step = TAU / count;
-    const sleeperAngle = step * SLEEPER_WIDTH / SLEEPER_PERIOD;
-
-    /** Box between two radii, two angles and two heights; no bottom, nobody sees it */
-    const box = (r0: number, r1: number, a0: number, a1: number, y0: number, y1: number, color: THREE.Color) => {
-        const point = (radius: number, angle: number, y: number) => [radius * Math.sin(angle), y, radius * Math.cos(angle)];
-        const face = (corners: number[][], shade: number) => {
-            for (const index of [0, 1, 2, 0, 2, 3]) {
-                positions.push(...corners[index]);
-                colors.push(color.r * shade, color.g * shade, color.b * shade);
-            }
-        };
-        face([point(r0, a0, y1), point(r1, a0, y1), point(r1, a1, y1), point(r0, a1, y1)], 1);
-        face([point(r1, a0, y0), point(r1, a1, y0), point(r1, a1, y1), point(r1, a0, y1)], SHADE_SIDE);
-        face([point(r0, a0, y0), point(r0, a1, y0), point(r0, a1, y1), point(r0, a0, y1)], SHADE_SIDE);
-        face([point(r0, a0, y0), point(r1, a0, y0), point(r1, a0, y1), point(r0, a0, y1)], SHADE_SIDE);
-        face([point(r0, a1, y0), point(r1, a1, y0), point(r1, a1, y1), point(r0, a1, y1)], SHADE_SIDE);
-    };
-
-    const rail = new THREE.Color(RAIL_COLOR);
-    const sleeper = new THREE.Color(SLEEPER_COLOR);
-    const railTop = 0;
-    const railBottom = -RAIL_HEIGHT;
-    const sleeperBottom = -RAIL_HEIGHT - SLEEPER_HEIGHT;
-    for (let index = 0; index < count; index++) {
-        const angle = index * step;
-        box(inner, outer, angle, angle + sleeperAngle, sleeperBottom, railBottom, sleeper);
-        // The rails in pieces of one period, joined end to end
-        box(inner + RAIL_INSET, inner + RAIL_INSET + RAIL_WIDTH, angle, angle + step, railBottom, railTop, rail);
-        box(outer - RAIL_INSET - RAIL_WIDTH, outer - RAIL_INSET, angle, angle + step, railBottom, railTop, rail);
-    }
-
-    const geometry = new THREE.BufferGeometry();
-    geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
-    geometry.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
-    return new THREE.Mesh(geometry, new THREE.MeshBasicMaterial({vertexColors: true, side: THREE.DoubleSide}));
-};
-
 const disposeGroup = (group: THREE.Object3D) => {
     group.traverse((object) => {
         if (object instanceof THREE.Mesh) {
@@ -365,9 +307,7 @@ const sketch: DomSketch = ({container, params, actions, uploads, viewInset}) => 
 
     // Each layer turns on its own
     const layerGroups: Record<LayerKey, THREE.Group> = {'1': new THREE.Group(), '2': new THREE.Group(), '3': new THREE.Group()};
-    const trackGroup = new THREE.Group();
-    const allGroups = [...Object.values(layerGroups), trackGroup];
-    allGroups.forEach((group) => scene.add(group));
+    Object.values(layerGroups).forEach((group) => scene.add(group));
 
     const pictures: { '1': Picture[], '2': Picture[], '3': PlacedPicture[] } = {'1': [], '2': [], '3': []};
 
@@ -377,7 +317,7 @@ const sketch: DomSketch = ({container, params, actions, uploads, viewInset}) => 
     let builtWith = '';
 
     const rebuild = () => {
-        allGroups.forEach((group) => {
+        Object.values(layerGroups).forEach((group) => {
             group.children.forEach(disposeGroup);
             group.clear();
         });
@@ -401,8 +341,6 @@ const sketch: DomSketch = ({container, params, actions, uploads, viewInset}) => 
         const outerRadius = radius + depth('3');
         // The images are as tall as the tallest of the layer, all stand on the bottom of the strip
         const stripHeight = (list: readonly Picture[]) => Math.max(...list.map((picture) => px(picture.image.naturalHeight)));
-        // Height of the whole scene
-        let sceneHeight = 1;
 
         if (pictures['2'].length > 0) {
             const height = stripHeight(pictures['2']);
@@ -414,11 +352,7 @@ const sketch: DomSketch = ({container, params, actions, uploads, viewInset}) => 
                 x += widths[index];
             });
             layerGroups['2'].add(buildRing(strip, radius, innerRadius, Math.round(TOOTH * scale)));
-            sceneHeight = Math.max(sceneHeight, height);
         }
-
-        // The track under the trains, as deep as they are; it's there even without them
-        trackGroup.add(buildTrack(circumference, radius, Math.min(innerRadius, radius - MIN_TRACK_WIDTH)));
 
         if (pictures['3'].length > 0) {
             const height = stripHeight(pictures['3']);
@@ -431,7 +365,6 @@ const sketch: DomSketch = ({container, params, actions, uploads, viewInset}) => 
             const ring = buildRing(strip, outerRadius, radius);
             ring.position.y = px(THROWUP_LIFT);
             layerGroups['3'].add(ring);
-            sceneHeight = Math.max(sceneHeight, height + ring.position.y);
         }
 
         if (pictures['1'].length > 0) {
@@ -445,22 +378,20 @@ const sketch: DomSketch = ({container, params, actions, uploads, viewInset}) => 
                 const pictureHeight = px(picture.image.naturalHeight);
                 drawWrapped(strip, picture.image, (index / count) * circumference - width / 2, height - pictureHeight, width, pictureHeight);
             }
-            const ring = buildRing(strip, innerRadius, Math.max(0, innerRadius - depth('1')));
-            ring.position.y = -TRACK_HEIGHT;
-            layerGroups['1'].add(ring);
-            sceneHeight = Math.max(sceneHeight, height - TRACK_HEIGHT);
+            layerGroups['1'].add(buildRing(strip, innerRadius, Math.max(0, innerRadius - depth('1'))));
         }
 
-        fit(pictures['3'].length > 0 ? outerRadius : radius, sceneHeight);
+        fit(pictures['3'].length > 0 ? outerRadius : radius);
     };
 
     /**
      * Keeps the whole ring in view. The first time from the starting angle, later the camera keeps its direction
      * and moves by as much as the scene grew, so a zoom of the user stays.
      */
-    const fit = (radius: number, height: number) => {
-        const size = Math.hypot(radius, height / 2);
-        const target = new THREE.Vector3(0, height / 2, 0);
+    const fit = (radius: number) => {
+        // The height doesn't depend on what is in the scene, otherwise the view jumps when e.g. the tall overhead lines are added
+        const size = Math.hypot(radius, FIT_HEIGHT / 2);
+        const target = new THREE.Vector3(0, FIT_HEIGHT / 2, 0);
         if (fittedSize === 0) {
             const halfFov = THREE.MathUtils.degToRad(CAMERA_FOV / 2);
             // The scene is centered in the part of the view the panel doesn't cover, so it has to fit that
@@ -509,9 +440,9 @@ const sketch: DomSketch = ({container, params, actions, uploads, viewInset}) => 
 
     const removePictures = (list: Picture[]) => list.forEach((picture) => URL.revokeObjectURL(picture.url));
 
-    uploads.images = async (files) => {
-        // Read once, the layer may change while the files load
-        const layer = params.layer as LayerKey;
+    uploads.images = async (files, target) => {
+        // The layer the images come with (from the gallery), or the chosen one. Read once, it may change while the files load.
+        const layer = (target ?? params.layer) as LayerKey;
         const loaded = await Promise.all(files.filter((file) => file.type.startsWith('image/')).map(loadPicture));
         for (const picture of loaded) {
             if (!picture) {
@@ -578,7 +509,6 @@ const sketch: DomSketch = ({container, params, actions, uploads, viewInset}) => 
         layerGroups['2'].rotation.y -= THREE.MathUtils.degToRad(Number(params.speed2)) * delta;
         layerGroups['3'].rotation.y += THREE.MathUtils.degToRad(Number(params.speed3)) * delta;
 
-        trackGroup.visible = params.track === 'true';
         applyViewOffset();
         renderer.setClearColor(params.background);
         controls.update();
@@ -589,7 +519,7 @@ const sketch: DomSketch = ({container, params, actions, uploads, viewInset}) => 
         cancelAnimationFrame(frame);
         resizeObserver.disconnect();
         controls.dispose();
-        allGroups.forEach(disposeGroup);
+        Object.values(layerGroups).forEach(disposeGroup);
         removePictures([...pictures['1'], ...pictures['2'], ...pictures['3']]);
         renderer.dispose();
         renderer.domElement.remove();

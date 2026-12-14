@@ -16,7 +16,7 @@ import IconPicker from '@/components/Playground/IconPicker';
 import Gallery, {GALLERY_WIDTH} from '@/components/Playground/Gallery';
 import {PageLinks} from '@/components/Navigation';
 import {type Action, type Control, defaultParams, type Localized} from '@/playground/types';
-import {GALLERY_DRAG_TYPE, galleryFile} from '@/playground/lib/gallery';
+import {GALLERY_DRAG_TYPE, GALLERY_TARGET_TYPE, galleryFile} from '@/playground/lib/gallery';
 import {findSketch, sketchSourceUrl, sketches} from '@/playground/registry';
 import {classNames} from '@/utils/classNames';
 import styles from './index.module.scss';
@@ -33,7 +33,7 @@ export default function PlaygroundSketch({pageProps}: { pageProps: PlaygroundSke
     // The sketch fills this with the handlers of its actions, a new object per sketch so none are left over
     const actions = useMemo<Record<string, () => void | Promise<void>>>(() => ({}), [entry?.slug]); // eslint-disable-line react-hooks/exhaustive-deps
     // The same for the handlers of the upload controls
-    const uploads = useMemo<Record<string, (files: File[]) => void | Promise<void>>>(() => ({}), [entry?.slug]); // eslint-disable-line react-hooks/exhaustive-deps
+    const uploads = useMemo<Record<string, (files: File[], target?: string) => void | Promise<void>>>(() => ({}), [entry?.slug]); // eslint-disable-line react-hooks/exhaustive-deps
 
     // Space at the left edge of the sketch that the panel covers, the sketch centers its picture in the rest
     const viewInset = useMemo(() => ({left: 0}), [entry?.slug]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -166,20 +166,20 @@ export default function PlaygroundSketch({pageProps}: { pageProps: PlaygroundSke
         ? (isCs ? 'Ukončit celou obrazovku' : 'Exit fullscreen')
         : (isCs ? 'Celá obrazovka' : 'Fullscreen');
 
-    // Images dropped anywhere on the page go to the first upload control of the sketch.
+    // Images dragged out of the gallery and dropped anywhere on the page go to the first upload control of the sketch.
+    // Files from the computer are switched off (commented out below).
     // The counter follows dragenter/dragleave of the nested elements, the overlay hides only when the drag leaves the window.
     const uploadKey = Object.entries(entry?.controls ?? {}).find(([, control]) => control.type === 'upload')?.[0];
     const [draggingFiles, setDraggingFiles] = useState(false);
+    // Target of the tab of the gallery the dragged image comes from, e.g. the layer it lands in
+    const [galleryTarget, setGalleryTarget] = useState<string | undefined>();
     useEffect(() => {
         if (!uploadKey) {
             return;
         }
         let depth = 0;
-        // Files from the computer, or an image dragged out of the gallery
-        const hasFiles = (event: DragEvent) => {
-            const types = event.dataTransfer?.types ?? [];
-            return types.includes('Files') || types.includes(GALLERY_DRAG_TYPE);
-        };
+        // An image dragged out of the gallery; dropping files from the computer ('Files') is switched off
+        const hasFiles = (event: DragEvent) => event.dataTransfer?.types.includes(GALLERY_DRAG_TYPE) ?? false;
         const handleEnter = (event: DragEvent) => {
             if (hasFiles(event)) {
                 depth++;
@@ -205,14 +205,16 @@ export default function PlaygroundSketch({pageProps}: { pageProps: PlaygroundSke
             event.preventDefault();
             depth = 0;
             setDraggingFiles(false);
-            const files = [...(event.dataTransfer?.files ?? [])];
-            if (files.length > 0) {
-                uploads[uploadKey]?.(files);
-                return;
-            }
+            // Files from the computer:
+            // const files = [...(event.dataTransfer?.files ?? [])];
+            // if (files.length > 0) {
+            //     uploads[uploadKey]?.(files);
+            //     return;
+            // }
             const url = event.dataTransfer?.getData(GALLERY_DRAG_TYPE);
+            const target = event.dataTransfer?.getData(GALLERY_TARGET_TYPE) || undefined;
             if (url) {
-                galleryFile(url).then((file) => file && uploads[uploadKey]?.([file]));
+                galleryFile(url).then((file) => file && uploads[uploadKey]?.([file], target));
             }
         };
         window.addEventListener('dragenter', handleEnter);
@@ -259,10 +261,12 @@ export default function PlaygroundSketch({pageProps}: { pageProps: PlaygroundSke
     const dropTargetControl = dropTargetKey ? entry.controls?.[dropTargetKey] : undefined;
     const gallery = upload?.type === 'upload' ? upload.gallery : undefined;
     let dropTarget: Localized | undefined;
-    if (dropTargetKey && dropTargetControl?.type === 'select') {
-        dropTarget = dropTargetControl.options[params[dropTargetKey]];
-    } else if (dropTargetKey && dropTargetControl?.type === 'choice') {
-        dropTarget = dropTargetControl.options[params[dropTargetKey]]?.label;
+    // The tab of the gallery may name the target itself, otherwise it's the current option of the control
+    const targetValue = galleryTarget ?? (dropTargetKey ? params[dropTargetKey] : undefined);
+    if (dropTargetKey && targetValue && dropTargetControl?.type === 'select') {
+        dropTarget = dropTargetControl.options[targetValue];
+    } else if (dropTargetKey && targetValue && dropTargetControl?.type === 'choice') {
+        dropTarget = dropTargetControl.options[targetValue]?.label;
     }
 
     // Neighbouring sliders of one group are put into a section that can be collapsed, the other controls stand alone
@@ -462,7 +466,8 @@ export default function PlaygroundSketch({pageProps}: { pageProps: PlaygroundSke
             {galleryOpen && galleryPosition && gallery &&
                 <Gallery title={isCs ? 'Galerie' : 'Gallery'}
                          closeLabel={isCs ? 'Zavřít' : 'Close'}
-                         tabs={gallery.map((tab) => ({label: isCs ? tab.label.cs : tab.label.en, images: tab.images}))}
+                         tabs={gallery.map((tab) => ({label: isCs ? tab.label.cs : tab.label.en, images: tab.images, target: tab.target}))}
+                         onDragTarget={setGalleryTarget}
                          position={galleryPosition}
                          onMove={setGalleryPosition}
                          onClose={() => setGalleryOpen(false)}

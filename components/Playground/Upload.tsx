@@ -1,13 +1,12 @@
 'use client'
-import React, {FunctionComponent, useRef, useState} from 'react';
-import {classNames} from '@/utils/classNames';
+import React, {FunctionComponent} from 'react';
 import styles from './Upload.module.scss';
 
 interface UploadProps {
     readonly label: string;
-    /** Text inside the box */
+    /** Text inside the box (the box is switched off) */
     readonly hint: string;
-    /** `accept` of the file input */
+    /** `accept` of the file input (the box is switched off) */
     readonly accept: string;
     readonly onFiles: (files: File[]) => void;
     /** Text of the button that opens the gallery; without it there's no button */
@@ -15,14 +14,18 @@ interface UploadProps {
     readonly onOpenGallery?: () => void;
 }
 
-/** Dashed box: a click opens the file picker, files can also be dropped right on it */
+/**
+ * Title and the button of the gallery. The dashed box that picked files from the computer (click or drop)
+ * is switched off, it's commented out below together with its input.
+ */
 const Upload: FunctionComponent<UploadProps> = ({label, hint, accept, onFiles, galleryLabel, onOpenGallery}) => {
-    const inputRef = useRef<HTMLInputElement>(null);
-    const [over, setOver] = useState(false);
+    // const inputRef = useRef<HTMLInputElement>(null);
+    // const [over, setOver] = useState(false);
 
     return (
         <div className={styles.upload}>
             <span>{label}</span>
+            {/*
             <button type={'button'}
                     className={classNames([styles.box, over && styles.boxOver])}
                     onClick={() => inputRef.current?.click()}
@@ -36,11 +39,6 @@ const Upload: FunctionComponent<UploadProps> = ({label, hint, accept, onFiles, g
                 <span className={styles.plus} aria-hidden={true}>+</span>
                 {hint}
             </button>
-            {galleryLabel && onOpenGallery &&
-                <button type={'button'} className={styles.gallery} onClick={onOpenGallery}>
-                    {galleryLabel}
-                </button>
-            }
             <input ref={inputRef}
                    type={'file'}
                    accept={accept}
@@ -55,6 +53,12 @@ const Upload: FunctionComponent<UploadProps> = ({label, hint, accept, onFiles, g
                        }
                    }}
             />
+            */}
+            {galleryLabel && onOpenGallery &&
+                <button type={'button'} className={styles.gallery} onClick={onOpenGallery}>
+                    {galleryLabel}
+                </button>
+            }
         </div>
     );
 };
