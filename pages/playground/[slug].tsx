@@ -468,6 +468,9 @@ export default function PlaygroundSketch({pageProps}: { pageProps: PlaygroundSke
                          closeLabel={isCs ? 'Zavřít' : 'Close'}
                          tabs={gallery.map((tab) => ({label: isCs ? tab.label.cs : tab.label.en, images: tab.images, target: tab.target}))}
                          onDragTarget={setGalleryTarget}
+                         onAdd={uploadKey
+                             ? (url, target) => galleryFile(url).then((file) => file && uploads[uploadKey]?.([file], target))
+                             : undefined}
                          position={galleryPosition}
                          onMove={setGalleryPosition}
                          onClose={() => setGalleryOpen(false)}

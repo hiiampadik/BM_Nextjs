@@ -1,5 +1,5 @@
 'use client'
-import React, {FunctionComponent, useState} from 'react';
+import React, {FunctionComponent, useRef, useState} from 'react';
 import {GALLERY_DRAG_TYPE, GALLERY_TARGET_TYPE} from '@/playground/lib/gallery';
 import {classNames} from '@/utils/classNames';
 import FloatingWindow from './FloatingWindow';
@@ -16,6 +16,8 @@ interface GalleryProps {
     readonly tabs: readonly { readonly label: string, readonly images: readonly string[], readonly target?: string }[];
     /** Called with the target of the tab while an image is dragged out of it, with undefined when the drag ends */
     readonly onDragTarget?: (target: string | undefined) => void;
+    /** Adds the image with the target of its tab; called on touch screens, where images can't be dragged */
+    readonly onAdd?: (url: string, target: string | undefined) => void;
     readonly position: Position;
     readonly onMove: (position: Position) => void;
     readonly onClose: () => void;
@@ -24,10 +26,27 @@ interface GalleryProps {
 /**
  * Floating window with ready-made images in tabs. The images are dragged out of it onto the page,
  * where they land like dropped files (the page reads GALLERY_DRAG_TYPE).
+ * On a touch screen the first tap selects an image and the second tap on it adds it (`onAdd`).
  */
-const Gallery: FunctionComponent<GalleryProps> = ({title, closeLabel, tabs, onDragTarget, position, onMove, onClose}) => {
+const Gallery: FunctionComponent<GalleryProps> = ({title, closeLabel, tabs, onDragTarget, onAdd, position, onMove, onClose}) => {
     const [active, setActive] = useState(0);
     const images = tabs[active]?.images ?? [];
+    // Image selected by a tap, waiting for the second one
+    const [selected, setSelected] = useState<string | null>(null);
+    // Kind of the pointer of the last press, a click of a mouse keeps doing nothing
+    const pointerType = useRef('');
+
+    const tap = (url: string) => {
+        if (pointerType.current !== 'touch' || !onAdd) {
+            return;
+        }
+        if (selected === url) {
+            onAdd(url, tabs[active]?.target);
+            setSelected(null);
+        } else {
+            setSelected(url);
+        }
+    };
 
     return (
         <FloatingWindow title={title} closeLabel={closeLabel} width={GALLERY_WIDTH} position={position} onMove={onMove} onClose={onClose}>
@@ -39,7 +58,10 @@ const Gallery: FunctionComponent<GalleryProps> = ({title, closeLabel, tabs, onDr
                                 role={'tab'}
                                 aria-selected={index === active}
                                 className={classNames([styles.tab, index === active && styles.tabActive])}
-                                onClick={() => setActive(index)}
+                                onClick={() => {
+                                    setActive(index);
+                                    setSelected(null);
+                                }}
                         >
                             {tab.label}
                         </button>
@@ -53,7 +75,11 @@ const Gallery: FunctionComponent<GalleryProps> = ({title, closeLabel, tabs, onDr
                              alt={''}
                              title={url.split('/').pop()}
                              draggable={true}
-                             className={styles.image}
+                             className={classNames([styles.image, url === selected && styles.imageSelected])}
+                             onPointerDown={(event) => {
+                                 pointerType.current = event.pointerType;
+                             }}
+                             onClick={() => tap(url)}
                              onDragStart={(event) => {
                                  event.dataTransfer.effectAllowed = 'copy';
                                  event.dataTransfer.setData(GALLERY_DRAG_TYPE, url);

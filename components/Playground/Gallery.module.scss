@@ -62,3 +62,9 @@
     cursor: grabbing;
   }
 }
+
+// Selected by the first tap on a touch screen, the second tap adds it
+.imageSelected {
+  outline: 2px black solid;
+  outline-offset: 1px;
+}
