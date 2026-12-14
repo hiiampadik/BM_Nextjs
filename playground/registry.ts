@@ -1,4 +1,5 @@
 import type {PlaygroundEntry} from './types';
+import {overheadLineImages, throwupImages, trainImages} from './sketches/sketch_03/gallery';
 
 /**
  * Seznam projektů na /playground — v tomhle pořadí se zobrazují.
@@ -59,14 +60,15 @@ export const sketches: PlaygroundEntry[] = [
             downloadPng: {label: {cs: 'PNG', en: 'PNG'}, section: {cs: 'Stažení', en: 'Download'}},
         },
         controls: {
+            track: {type: 'checkbox', label: {cs: 'Koleje', en: 'Track'}, default: true},
             // Where uploaded and dropped images go; the top actions work on it too
             layer: {
-                type: 'select',
+                type: 'choice',
                 label: {cs: 'Vrstva', en: 'Layer'},
                 options: {
-                    '1': {cs: '1 – Proti směru, opakuje se', en: '1 – Counter-clockwise, repeated'},
-                    '2': {cs: '2 – Po směru hodin, spojuje se', en: '2 – Clockwise, joined'},
-                    '3': {cs: '3 – Proti směru, náhodně', en: '3 – Counter-clockwise, random'},
+                    '1': {label: {cs: 'Trakční vedení', en: 'Overhead lines'}, icon: '/layerOverhead.svg'},
+                    '2': {label: {cs: 'Vlaky', en: 'Trains'}, icon: '/layerTrain.svg'},
+                    '3': {label: {cs: 'Throw-upy', en: 'Throw-ups'}, icon: '/layerThrowup.svg'},
                 },
                 default: '2',
             },
@@ -76,34 +78,22 @@ export const sketches: PlaygroundEntry[] = [
                 hint: {cs: 'Přetáhni sem nebo vyber soubory', en: 'Drop here or pick files'},
                 accept: 'image/*',
                 target: 'layer',
+                gallery: [
+                    {label: {cs: 'Trolejové vedení', en: 'Overhead lines'}, images: overheadLineImages},
+                    {label: {cs: 'Vlaky', en: 'Trains'}, images: trainImages},
+                    {label: {cs: 'Throwupy', en: 'Throw-ups'}, images: throwupImages},
+                ],
             },
             background: {type: 'color', label: {cs: 'Barva pozadí', en: 'Background color'}, default: '#000000'},
-            // Height of layer 2 in pixels, every image is scaled to it without smoothing.
-            // Keys aren't plain numbers, JS would list those before `auto`.
-            resolution: {
-                type: 'select',
-                label: {cs: 'Rozlišení vrstvy 2 (px na výšku)', en: 'Resolution of layer 2 (px of height)'},
-                options: {
-                    auto: {cs: 'Podle prvního obrázku', en: 'From the first image'},
-                    '16px': {cs: '16 px', en: '16 px'},
-                    '32px': {cs: '32 px', en: '32 px'},
-                    '48px': {cs: '48 px', en: '48 px'},
-                    '64px': {cs: '64 px', en: '64 px'},
-                    '96px': {cs: '96 px', en: '96 px'},
-                    '128px': {cs: '128 px', en: '128 px'},
-                },
-                default: 'auto',
-            },
-            // How deep every ring is extruded towards the axis, in % of the radius of layer 2. The rings don't overlap,
-            // layer 1 sits inside layer 2 and ends at the axis at the latest.
-            depth1: {type: 'slider', label: {cs: 'Hloubka vrstvy 1 (% poloměru)', en: 'Depth of layer 1 (% of radius)'}, min: 0, max: 100, step: 1, default: 6},
-            depth2: {type: 'slider', label: {cs: 'Hloubka vrstvy 2 (% poloměru)', en: 'Depth of layer 2 (% of radius)'}, min: 0, max: 100, step: 1, default: 30},
-            depth3: {type: 'slider', label: {cs: 'Hloubka vrstvy 3 (% poloměru)', en: 'Depth of layer 3 (% of radius)'}, min: 0, max: 100, step: 1, default: 6},
-            // In heights of layer 2
-            spacing: {type: 'slider', label: {cs: 'Rozestup vrstvy 1', en: 'Spacing of layer 1'}, min: 0.5, max: 12, step: 0.5, default: 3},
-            speed1: {type: 'slider', label: {cs: 'Rychlost vrstvy 1 (°/s)', en: 'Speed of layer 1 (°/s)'}, min: 0, max: 90, step: 1, default: 4},
-            speed2: {type: 'slider', label: {cs: 'Rychlost vrstvy 2 (°/s)', en: 'Speed of layer 2 (°/s)'}, min: 0, max: 90, step: 1, default: 10},
-            speed3: {type: 'slider', label: {cs: 'Rychlost vrstvy 3 (°/s)', en: 'Speed of layer 3 (°/s)'}, min: 0, max: 90, step: 1, default: 6},
+            // In heights of layer 1
+            spacing: {type: 'slider', label: {cs: 'Rozestup trakčního vedení', en: 'Spacing of overhead lines'}, min: 0.25, max: 4, step: 0.25, default: 1},
+            // How deep every ring is extruded towards the axis, in % of the radius of the trains. The rings don't overlap,
+            // the overhead lines sit inside the trains and end at the axis at the latest.
+            depth1: {type: 'slider', label: {cs: 'Trakční vedení', en: 'Overhead lines'}, min: 0, max: 100, step: 1, default: 4, group: {cs: 'Hloubka (% poloměru)', en: 'Depth (% of radius)'}},
+            depth2: {type: 'slider', label: {cs: 'Vlaky', en: 'Trains'}, min: 0, max: 100, step: 1, default: 30, group: {cs: 'Hloubka (% poloměru)', en: 'Depth (% of radius)'}},
+            depth3: {type: 'slider', label: {cs: 'Throw-upy', en: 'Throw-ups'}, min: 0, max: 100, step: 1, default: 2, group: {cs: 'Hloubka (% poloměru)', en: 'Depth (% of radius)'}},
+            speed2: {type: 'slider', label: {cs: 'Vlaky', en: 'Trains'}, min: 0, max: 90, step: 1, default: 10, group: {cs: 'Rychlost (°/s)', en: 'Speed (°/s)'}},
+            speed3: {type: 'slider', label: {cs: 'Throw-upy', en: 'Throw-ups'}, min: 0, max: 90, step: 1, default: 6, group: {cs: 'Rychlost (°/s)', en: 'Speed (°/s)'}},
         },
         load: () => import('./sketches/sketch_03/sketch'),
     },

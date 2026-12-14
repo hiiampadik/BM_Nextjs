@@ -12,12 +12,14 @@ interface SketchCanvasProps {
     readonly actions?: SketchContext['actions'];
     /** Filled by the sketch with the handlers of its `upload` controls */
     readonly uploads?: SketchContext['uploads'];
+    /** Space covered by the panel at the left edge, changed live by the page */
+    readonly viewInset?: SketchContext['viewInset'];
     /** Called when the sketch shows or hides a control */
     readonly onControlVisible?: SketchContext['setControlVisible'];
     readonly className?: string;
 }
 
-const SketchCanvas: FunctionComponent<SketchCanvasProps> = ({entry, params, actions, uploads, onControlVisible, className}) => {
+const SketchCanvas: FunctionComponent<SketchCanvasProps> = ({entry, params, actions, uploads, viewInset, onControlVisible, className}) => {
     const containerRef = useRef<HTMLDivElement>(null);
 
     // The sketch keeps reading this one object (ctx.params), new values are copied into it
@@ -67,7 +69,7 @@ const SketchCanvas: FunctionComponent<SketchCanvasProps> = ({entry, params, acti
             }
         };
 
-        mountSketch(entry, container, {friendlyErrors: process.env.NODE_ENV !== 'production', params: liveParams.current, actions, uploads, setControlVisible})
+        mountSketch(entry, container, {friendlyErrors: process.env.NODE_ENV !== 'production', params: liveParams.current, actions, uploads, viewInset, setControlVisible})
             .then((created) => {
                 if (cancelled) {
                     created.remove();
@@ -88,7 +90,7 @@ const SketchCanvas: FunctionComponent<SketchCanvasProps> = ({entry, params, acti
             resizeObserver.disconnect();
             instance?.remove();
         };
-    }, [entry, actions, uploads]);
+    }, [entry, actions, uploads, viewInset]);
 
     return (
         <div ref={containerRef} className={className}>

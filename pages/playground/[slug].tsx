@@ -12,8 +12,11 @@ import RatioPicker from '@/components/Playground/RatioPicker';
 import Select from '@/components/Playground/Select';
 import Pad from '@/components/Playground/Pad';
 import Upload from '@/components/Playground/Upload';
+import IconPicker from '@/components/Playground/IconPicker';
+import Gallery, {GALLERY_WIDTH} from '@/components/Playground/Gallery';
 import {PageLinks} from '@/components/Navigation';
-import {type Action, defaultParams} from '@/playground/types';
+import {type Action, type Control, defaultParams, type Localized} from '@/playground/types';
+import {GALLERY_DRAG_TYPE, galleryFile} from '@/playground/lib/gallery';
 import {findSketch, sketchSourceUrl, sketches} from '@/playground/registry';
 import {classNames} from '@/utils/classNames';
 import styles from './index.module.scss';
@@ -31,6 +34,9 @@ export default function PlaygroundSketch({pageProps}: { pageProps: PlaygroundSke
     const actions = useMemo<Record<string, () => void | Promise<void>>>(() => ({}), [entry?.slug]); // eslint-disable-line react-hooks/exhaustive-deps
     // The same for the handlers of the upload controls
     const uploads = useMemo<Record<string, (files: File[]) => void | Promise<void>>>(() => ({}), [entry?.slug]); // eslint-disable-line react-hooks/exhaustive-deps
+
+    // Space at the left edge of the sketch that the panel covers, the sketch centers its picture in the rest
+    const viewInset = useMemo(() => ({left: 0}), [entry?.slug]); // eslint-disable-line react-hooks/exhaustive-deps
 
     // Control values per sketch, so moving to another sketch starts from its own defaults
     const [changedParams, setChangedParams] = useState<Record<string, Record<string, string>>>({});
@@ -79,6 +85,17 @@ export default function PlaygroundSketch({pageProps}: { pageProps: PlaygroundSke
         };
     }, setPanelPosition);
 
+    useEffect(() => {
+        const update = () => {
+            const panel = panelRef.current;
+            // Only where the panel floats over the sketch, on the phone it lies above it
+            viewInset.left = panel && !panelMinimized && getComputedStyle(panel).position === 'fixed' ? panel.getBoundingClientRect().right : 0;
+        };
+        update();
+        window.addEventListener('resize', update);
+        return () => window.removeEventListener('resize', update);
+    }, [viewInset, panelMinimized, panelPosition]);
+
     // The color of one control is picked in a popover. It's independent of the panel, minimizing the panel leaves it open.
     // It keeps its position once dragged, also when another color control opens it. Another click on the color closes it.
     const [colorPopover, setColorPopover] = useState<string | null>(null);
@@ -95,6 +112,26 @@ export default function PlaygroundSketch({pageProps}: { pageProps: PlaygroundSke
             const gap = 16;
             setPopoverPosition({
                 x: Math.max(0, Math.min((panel?.right ?? 0) + gap, window.innerWidth - POPOVER_WIDTH - gap)),
+                y: Math.max(gap, panel?.top ?? 0),
+            });
+        }
+    };
+
+    // The gallery of the upload control floats like the color popover, in a window of its own that keeps its position once dragged
+    const [galleryOpen, setGalleryOpen] = useState(false);
+    const [galleryPosition, setGalleryPosition] = useState<Position | null>(null);
+    const toggleGallery = () => {
+        if (galleryOpen) {
+            setGalleryOpen(false);
+            return;
+        }
+        setGalleryOpen(true);
+        if (!galleryPosition) {
+            // Right of the panel at its top, or inside the window when there's no room
+            const panel = panelRef.current?.getBoundingClientRect();
+            const gap = 16;
+            setGalleryPosition({
+                x: Math.max(0, Math.min((panel?.right ?? 0) + gap, window.innerWidth - GALLERY_WIDTH - gap)),
                 y: Math.max(gap, panel?.top ?? 0),
             });
         }
@@ -138,7 +175,11 @@ export default function PlaygroundSketch({pageProps}: { pageProps: PlaygroundSke
             return;
         }
         let depth = 0;
-        const hasFiles = (event: DragEvent) => event.dataTransfer?.types.includes('Files') ?? false;
+        // Files from the computer, or an image dragged out of the gallery
+        const hasFiles = (event: DragEvent) => {
+            const types = event.dataTransfer?.types ?? [];
+            return types.includes('Files') || types.includes(GALLERY_DRAG_TYPE);
+        };
         const handleEnter = (event: DragEvent) => {
             if (hasFiles(event)) {
                 depth++;
@@ -167,6 +208,11 @@ export default function PlaygroundSketch({pageProps}: { pageProps: PlaygroundSke
             const files = [...(event.dataTransfer?.files ?? [])];
             if (files.length > 0) {
                 uploads[uploadKey]?.(files);
+                return;
+            }
+            const url = event.dataTransfer?.getData(GALLERY_DRAG_TYPE);
+            if (url) {
+                galleryFile(url).then((file) => file && uploads[uploadKey]?.([file]));
             }
         };
         window.addEventListener('dragenter', handleEnter);
@@ -211,7 +257,81 @@ export default function PlaygroundSketch({pageProps}: { pageProps: PlaygroundSke
     const upload = uploadKey ? entry.controls?.[uploadKey] : undefined;
     const dropTargetKey = upload?.type === 'upload' ? upload.target : undefined;
     const dropTargetControl = dropTargetKey ? entry.controls?.[dropTargetKey] : undefined;
-    const dropTarget = dropTargetKey && dropTargetControl?.type === 'select' ? dropTargetControl.options[params[dropTargetKey]] : undefined;
+    const gallery = upload?.type === 'upload' ? upload.gallery : undefined;
+    let dropTarget: Localized | undefined;
+    if (dropTargetKey && dropTargetControl?.type === 'select') {
+        dropTarget = dropTargetControl.options[params[dropTargetKey]];
+    } else if (dropTargetKey && dropTargetControl?.type === 'choice') {
+        dropTarget = dropTargetControl.options[params[dropTargetKey]]?.label;
+    }
+
+    // Neighbouring sliders of one group are put into a section that can be collapsed, the other controls stand alone
+    const controlGroups = panelControls.reduce<{ group?: Localized, controls: (readonly [string, Control])[] }[]>((items, [key, control]) => {
+        const group = control.type === 'slider' ? control.group : undefined;
+        const last = items[items.length - 1];
+        if (group && last?.group?.cs === group.cs) {
+            last.controls.push([key, control]);
+        } else {
+            items.push({group, controls: [[key, control]]});
+        }
+        return items;
+    }, []);
+
+    const renderControl = (key: string, control: Control) => {
+        const label = isCs ? control.label.cs : control.label.en;
+        switch (control.type) {
+            case 'pad':
+            case 'checkbox':
+            case 'toggle':
+                return null;
+            case 'upload':
+                return <Upload key={key}
+                               label={label}
+                               hint={isCs ? control.hint.cs : control.hint.en}
+                               accept={control.accept}
+                               onFiles={(files) => uploads[key]?.(files)}
+                               galleryLabel={control.gallery ? (isCs ? 'Galerie' : 'Gallery') : undefined}
+                               onOpenGallery={toggleGallery}
+                />;
+            case 'select':
+                return <Select key={key}
+                               label={label}
+                               value={params[key]}
+                               options={Object.entries(control.options).map(([option, optionLabel]) => [option, isCs ? optionLabel.cs : optionLabel.en] as const)}
+                               onChange={(value) => setParam(key, value)}
+                />;
+            case 'choice':
+                return <IconPicker key={key}
+                                   label={label}
+                                   value={params[key]}
+                                   options={Object.entries(control.options).map(([option, {label: optionLabel, icon}]) => [option, isCs ? optionLabel.cs : optionLabel.en, icon] as const)}
+                                   onChange={(value) => setParam(key, value)}
+                />;
+            case 'ratio':
+                return <RatioPicker key={key}
+                                    label={label}
+                                    value={params[key]}
+                                    options={control.options}
+                                    onChange={(value) => setParam(key, value)}
+                />;
+            case 'slider':
+                return <Slider key={key}
+                               label={label}
+                               value={Number(params[key])}
+                               min={control.min}
+                               max={control.max}
+                               step={control.step}
+                               onChange={(value) => setParam(key, String(value))}
+                />;
+            case 'color':
+                return <ColorPicker key={key}
+                                    label={label}
+                                    value={params[key]}
+                                    open={colorPopover === key}
+                                    onToggle={() => toggleColorPopover(key)}
+                />;
+        }
+    };
 
     const renderAction = (key: string, action: Action) => (
         <button key={key} className={styles.actionButton} onClick={() => actions[key]?.()}>
@@ -281,51 +401,19 @@ export default function PlaygroundSketch({pageProps}: { pageProps: PlaygroundSke
                     }
                     {panelControls.length > 0 &&
                         <div className={styles.controls}>
-                            {panelControls.map(([key, control]) => {
-                                const label = isCs ? control.label.cs : control.label.en;
-                                if (control.type === 'pad' || control.type === 'checkbox' || control.type === 'toggle') {
-                                    return null;
-                                }
-                                if (control.type === 'upload') {
-                                    return <Upload key={key}
-                                                   label={label}
-                                                   hint={isCs ? control.hint.cs : control.hint.en}
-                                                   accept={control.accept}
-                                                   onFiles={(files) => uploads[key]?.(files)}
-                                    />;
-                                }
-                                if (control.type === 'select') {
-                                    return <Select key={key}
-                                                   label={label}
-                                                   value={params[key]}
-                                                   options={Object.entries(control.options).map(([option, optionLabel]) => [option, isCs ? optionLabel.cs : optionLabel.en] as const)}
-                                                   onChange={(value) => setParam(key, value)}
-                                    />;
-                                }
-                                if (control.type === 'ratio') {
-                                    return <RatioPicker key={key}
-                                                        label={label}
-                                                        value={params[key]}
-                                                        options={control.options}
-                                                        onChange={(value) => setParam(key, value)}
-                                    />;
-                                }
-                                return control.type === 'slider'
-                                    ? <Slider key={key}
-                                              label={label}
-                                              value={Number(params[key])}
-                                              min={control.min}
-                                              max={control.max}
-                                              step={control.step}
-                                              onChange={(value) => setParam(key, String(value))}
-                                    />
-                                    : <ColorPicker key={key}
-                                                   label={label}
-                                                   value={params[key]}
-                                                   open={colorPopover === key}
-                                                   onToggle={() => toggleColorPopover(key)}
-                                    />;
-                            })}
+                            {controlGroups.map((item) => item.group
+                                ? (
+                                    <details key={item.group.cs} className={styles.group}>
+                                        <summary className={styles.groupSummary}>
+                                            <span>{isCs ? item.group.cs : item.group.en}</span>
+                                            <span className={styles.groupArrow} aria-hidden={true}>↓</span>
+                                        </summary>
+                                        <div className={styles.groupBody}>
+                                            {item.controls.map(([key, control]) => renderControl(key, control))}
+                                        </div>
+                                    </details>
+                                )
+                                : item.controls.map(([key, control]) => renderControl(key, control)))}
                         </div>
                     }
                     {sections.map((list) => (
@@ -344,7 +432,7 @@ export default function PlaygroundSketch({pageProps}: { pageProps: PlaygroundSke
                 </div>
             </section>
             <section className={styles.stage}>
-                <SketchCanvas key={entry.slug} entry={entry} params={params} actions={actions} uploads={uploads} onControlVisible={setControlVisible} className={styles.canvas}/>
+                <SketchCanvas key={entry.slug} entry={entry} params={params} actions={actions} uploads={uploads} viewInset={viewInset} onControlVisible={setControlVisible} className={styles.canvas}/>
                 {draggingFiles &&
                     <div className={styles.dropOverlay} aria-hidden={true}>
                         <span>{isCs ? 'Pusť obrázky' : 'Drop the images'}</span>
@@ -369,6 +457,15 @@ export default function PlaygroundSketch({pageProps}: { pageProps: PlaygroundSke
                               onClose={() => setColorPopover(null)}
                               position={popoverPosition}
                               onMove={setPopoverPosition}
+                />
+            }
+            {galleryOpen && galleryPosition && gallery &&
+                <Gallery title={isCs ? 'Galerie' : 'Gallery'}
+                         closeLabel={isCs ? 'Zavřít' : 'Close'}
+                         tabs={gallery.map((tab) => ({label: isCs ? tab.label.cs : tab.label.en, images: tab.images}))}
+                         position={galleryPosition}
+                         onMove={setGalleryPosition}
+                         onClose={() => setGalleryOpen(false)}
                 />
             }
         </Layout>

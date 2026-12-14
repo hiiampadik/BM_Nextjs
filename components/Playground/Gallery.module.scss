@@ -1,0 +1,64 @@
+@import '../../styles/variables';
+
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: $padding * 1.5;
+  padding: $padding * 2;
+  font-family: "PPNeueMontrealMono", monospace;
+  font-weight: 500;
+  font-size: 0.875rem;
+}
+
+// Same segments as the ratio picker: light grey, the open tab white on black
+.tabs {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: $padding * 0.5;
+}
+
+.tab {
+  min-width: 0;
+  padding: $padding 0;
+  border: none;
+  border-radius: 3px;
+  background: $controlGrey;
+  color: black;
+  font: inherit;
+  font-size: 0.75rem;
+  cursor: pointer;
+
+  &:focus-visible {
+    outline: 2px black solid;
+    outline-offset: 2px;
+  }
+}
+
+.tabActive {
+  background: black;
+  color: white;
+}
+
+// The list scrolls, the window keeps its height
+.images {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: $padding;
+  max-height: 50vh;
+  overflow-y: auto;
+}
+
+// Pixel art stays sharp, the grey behind shows the transparent parts
+.image {
+  max-width: 100%;
+  padding: $padding * 0.5;
+  border-radius: 3px;
+  background: $controlGrey;
+  image-rendering: pixelated;
+  cursor: grab;
+
+  &:active {
+    cursor: grabbing;
+  }
+}

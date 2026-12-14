@@ -1,0 +1,60 @@
+@import '../../styles/variables';
+
+.iconPicker {
+  display: flex;
+  flex-direction: column;
+  gap: $padding;
+  font-family: "PPNeueMontrealMono", monospace;
+  font-weight: 500;
+  font-size: 0.875rem;
+}
+
+// The same segments as the ratio picker (RatioPicker.module.scss): light grey, the selected one white on black.
+// The radio inputs stay in the DOM for keyboard and screen readers, only their dots are hidden.
+.options {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: $padding * 0.5;
+}
+
+.option {
+  position: relative;
+  display: flex;
+  cursor: pointer;
+
+  input {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+
+  .content {
+    flex: 1;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: $padding 0;
+    border-radius: 3px;
+    background: $controlGrey;
+  }
+
+  input:checked + .content {
+    background: black;
+
+    // The icons are black
+    img {
+      filter: invert(1);
+    }
+  }
+
+  input:focus-visible + .content {
+    outline: 2px black solid;
+    outline-offset: -4px;
+  }
+
+  input:checked:focus-visible + .content {
+    outline-color: white;
+  }
+}

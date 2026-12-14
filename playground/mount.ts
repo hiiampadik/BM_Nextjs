@@ -9,6 +9,8 @@ interface MountOptions {
     readonly actions?: SketchContext['actions'];
     /** Object the sketch assigns its upload handlers to as `ctx.uploads`; the caller calls them with picked or dropped files. */
     readonly uploads?: SketchContext['uploads'];
+    /** Object the sketch reads as `ctx.viewInset`; the caller changes `left` live. Zero otherwise. */
+    readonly viewInset?: SketchContext['viewInset'];
     /** Called when the sketch shows or hides a control, see `ctx.setControlVisible`. */
     readonly setControlVisible?: SketchContext['setControlVisible'];
 }
@@ -24,9 +26,9 @@ export interface MountedSketch {
 export async function mountSketch(
     entry: PlaygroundEntry,
     container: HTMLElement,
-    {friendlyErrors = true, params = defaultParams(entry), actions = {}, uploads = {}, setControlVisible = () => {}}: MountOptions = {},
+    {friendlyErrors = true, params = defaultParams(entry), actions = {}, uploads = {}, viewInset = {left: 0}, setControlVisible = () => {}}: MountOptions = {},
 ): Promise<MountedSketch> {
-    const ctx: SketchContext = {container, params, actions, uploads, setControlVisible};
+    const ctx: SketchContext = {container, params, actions, uploads, viewInset, setControlVisible};
 
     if (entry.runtime === 'dom') {
         const {default: sketch} = await entry.load();

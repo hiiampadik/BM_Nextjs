@@ -42,3 +42,8 @@
   font-size: 1.25rem;
   line-height: 1;
 }
+
+// Opens the gallery, one of the action buttons
+.gallery {
+  @include whiteBoxStyle;
+}

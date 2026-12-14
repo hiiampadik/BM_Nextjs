@@ -450,3 +450,48 @@ $panelInsetTablet: $padding;
   text-transform: uppercase;
   pointer-events: none;
 }
+
+// Sliders of one group, collapsed at first: the title with an arrow, the sliders under it with the gap of the other controls
+.group {
+  font-family: "PPNeueMontrealMono", monospace;
+  font-weight: 500;
+  font-size: 0.875rem;
+
+  &[open] .groupArrow {
+    transform: rotate(180deg);
+  }
+}
+
+// As tall as the selects, light grey like them
+.groupSummary {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  height: $radius3 * 2;
+  padding: 0 $padding;
+  border-radius: 3px;
+  background-color: $controlGrey;
+  cursor: pointer;
+  list-style: none;
+  user-select: none;
+
+  &::-webkit-details-marker {
+    display: none;
+  }
+
+  &:focus-visible {
+    outline: 2px black solid;
+    outline-offset: 2px;
+  }
+}
+
+.groupArrow {
+  display: inline-block;
+}
+
+.groupBody {
+  display: flex;
+  flex-direction: column;
+  gap: $padding * 2;
+  padding-top: $padding * 2;
+}

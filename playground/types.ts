@@ -12,6 +12,8 @@ export interface SketchContext {
     readonly params: Readonly<Record<string, string>>;
     /** Handlers of `entry.actions`, keyed like the actions. The sketch assigns them (usually in the body of the sketch), the buttons in the left column call them. */
     readonly actions: Record<string, () => void | Promise<void>>;
+    /** Live space in px at the left edge of the container that the panel covers (0 when it's minimized or lies in the page). A sketch can center its picture in the rest. */
+    readonly viewInset: { readonly left: number };
     /** Shows or hides a control declared with `hidden: true`, e.g. when only the sketch knows whether it applies. Cheap to call every frame. */
     readonly setControlVisible: (key: string, visible: boolean) => void;
     /** Handlers of the `upload` controls, keyed like the controls. The sketch assigns them, the upload box and files dropped on the page call them. */
@@ -47,6 +49,8 @@ export interface SliderControl {
         readonly key: string;
         readonly values: readonly string[];
     };
+    /** Neighbouring sliders with the same group are put into one section that can be collapsed (closed at first) */
+    readonly group?: Localized;
 }
 
 /** Dropdown in the left column of the sketch detail. The value is a key of `options`, they are listed in their order. */
@@ -66,6 +70,17 @@ export interface RatioControl {
     readonly label: Localized;
     readonly options: readonly number[];
     readonly default: number;
+}
+
+/**
+ * Choice of one option in the left column of the sketch detail: one segment per option, each with an icon
+ * (the label is its tooltip). The value is the key of the option.
+ */
+export interface ChoiceControl {
+    readonly type: 'choice';
+    readonly label: Localized;
+    readonly options: Readonly<Record<string, { readonly label: Localized, /** Absolute path into /public */ readonly icon: string }>>;
+    readonly default: string;
 }
 
 /** Checkbox after the top actions (those without a section) and the toggles, drawn as a toggle button. The value is `'true'` or `'false'`. */
@@ -100,6 +115,12 @@ export interface PadControl {
     readonly hidden?: boolean;
 }
 
+export interface GalleryTab {
+    readonly label: Localized;
+    /** Absolute paths into /public */
+    readonly images: readonly string[];
+}
+
 /**
  * Box for adding images in the left column of the sketch detail – click to pick files or drop them on it.
  * Files dropped anywhere on the page go to it too. It has no value, the files reach the sketch through `ctx.uploads[key]`.
@@ -111,11 +132,13 @@ export interface UploadControl {
     readonly hint: Localized;
     /** `accept` of the file input, e.g. `image/*` */
     readonly accept: string;
-    /** Key of a select control whose current option is named while files are dragged over the page, e.g. the target layer */
+    /** Key of a select or choice control whose current option is named while files are dragged over the page, e.g. the target layer */
     readonly target?: string;
+    /** Ready-made images in a floating window with a tab for each list, opened by a button under the box. They can be dragged out like files. */
+    readonly gallery?: readonly GalleryTab[];
 }
 
-export type Control = ColorControl | SliderControl | SelectControl | RatioControl | CheckboxControl | ToggleControl | PadControl | UploadControl;
+export type Control = ColorControl | SliderControl | SelectControl | RatioControl | ChoiceControl | CheckboxControl | ToggleControl | PadControl | UploadControl;
 
 /** p5 sketch v instance módu — místo globálních funkcí přiřazuje `p.setup`, `p.draw`, … */
 export type Sketch = (p: p5, ctx: SketchContext) => void;

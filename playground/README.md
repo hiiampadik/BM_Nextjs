@@ -49,6 +49,10 @@ Ovládací prvek `{type: 'upload', …}` přidá do panelu box na výběr soubor
 na stránku jdou do stejného handleru — sketch ho přiřadí do `ctx.uploads[<klíč prvku>] = (files) => …`.
 `target` (klíč selectu) pojmenuje při přetahování, kam obrázky půjdou.
 
+Upload může mít `gallery: [{label, images}]` — pod boxem pak je tlačítko, které otevře plovoucí okno se záložkou pro každý seznam
+obrázků (cesty do `/public`). Obrázky z něj jdou tahat na stránku stejně jako soubory. Výběr vrstvy (`type: 'choice'`) je řada
+segmentů s ikonami a posuvníky se stejným `group` se skládají do sekce, která je zpočátku sbalená.
+
 Hotovo — sketch se objeví na `/playground` a `/playground/<slug>` (včetně sitemapy).
 
 ## Pravidla

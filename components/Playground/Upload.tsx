@@ -10,10 +10,13 @@ interface UploadProps {
     /** `accept` of the file input */
     readonly accept: string;
     readonly onFiles: (files: File[]) => void;
+    /** Text of the button that opens the gallery; without it there's no button */
+    readonly galleryLabel?: string;
+    readonly onOpenGallery?: () => void;
 }
 
 /** Dashed box: a click opens the file picker, files can also be dropped right on it */
-const Upload: FunctionComponent<UploadProps> = ({label, hint, accept, onFiles}) => {
+const Upload: FunctionComponent<UploadProps> = ({label, hint, accept, onFiles, galleryLabel, onOpenGallery}) => {
     const inputRef = useRef<HTMLInputElement>(null);
     const [over, setOver] = useState(false);
 
@@ -33,6 +36,11 @@ const Upload: FunctionComponent<UploadProps> = ({label, hint, accept, onFiles}) 
                 <span className={styles.plus} aria-hidden={true}>+</span>
                 {hint}
             </button>
+            {galleryLabel && onOpenGallery &&
+                <button type={'button'} className={styles.gallery} onClick={onOpenGallery}>
+                    {galleryLabel}
+                </button>
+            }
             <input ref={inputRef}
                    type={'file'}
                    accept={accept}
