@@ -163,7 +163,7 @@ interface EntryBase {
     readonly actions?: Readonly<Record<string, Action>>;
     /**
      * The sketch centers its picture in the part of the view right of the panel (`ctx.viewInset`), shifted by half
-     * of the inset, at most by 40 % of the width. The 9:16 frame of the page then moves the same way.
+     * of the inset, at most by 40 % of the width. The frames of the page (9:16, 4:5) then move the same way.
      */
     readonly centersRightOfPanel?: boolean;
 }

@@ -25,6 +25,9 @@ interface PlaygroundSketchProps {
     readonly slug: string;
 }
 
+// Sides (width, height) of the frames that can be shown over the sketch, the full height of the stage
+const FRAMES: readonly (readonly [number, number])[] = [[9, 16], [4, 5]];
+
 // _app.tsx předává props stránkám zabalené v `pageProps`.
 export default function PlaygroundSketch({pageProps}: { pageProps: PlaygroundSketchProps }) {
     const isCs = useLocale() === 'cs';
@@ -85,7 +88,7 @@ export default function PlaygroundSketch({pageProps}: { pageProps: PlaygroundSke
         };
     }, setPanelPosition);
 
-    // The same inset for the page, the 9:16 frame follows it
+    // The same inset for the page, the frames follow it
     const [panelInset, setPanelInset] = useState(0);
     useEffect(() => {
         const update = () => {
@@ -99,8 +102,9 @@ export default function PlaygroundSketch({pageProps}: { pageProps: PlaygroundSke
         return () => window.removeEventListener('resize', update);
     }, [viewInset, panelMinimized, panelPosition]);
 
-    // Frame of a 9:16 picture over the sketch, the same for all sketches
-    const [frameShown, setFrameShown] = useState(false);
+    // Frames of a picture of these sides (width, height) over the sketch, the same for all sketches
+    const [shownFrames, setShownFrames] = useState<Record<string, boolean>>({});
+    const toggleFrame = (key: string) => setShownFrames((current) => ({...current, [key]: !current[key]}));
     // Moved like the picture of a sketch that centers it right of the panel (the same limit as in sketch_03)
     const [stageWidth, setStageWidth] = useState(0);
     useEffect(() => {
@@ -416,12 +420,18 @@ export default function PlaygroundSketch({pageProps}: { pageProps: PlaygroundSke
                     {/* Not a control of the sketch, the page draws it over any sketch */}
                     <div className={styles.section}>
                         <div className={styles.topActions}>
-                            <button className={classNames([styles.actionButton, frameShown && styles.actionButtonPressed])}
-                                    onClick={() => setFrameShown(!frameShown)}
-                                    aria-pressed={frameShown}
-                            >
-                                {isCs ? 'Rámeček 9:16' : '9:16 frame'}
-                            </button>
+                            {FRAMES.map(([width, height]) => {
+                                const key = `${width}:${height}`;
+                                return (
+                                    <button key={key}
+                                            className={classNames([styles.actionButton, shownFrames[key] && styles.actionButtonPressed])}
+                                            onClick={() => toggleFrame(key)}
+                                            aria-pressed={shownFrames[key] ?? false}
+                                    >
+                                        {isCs ? `Rámeček ${key}` : `${key} frame`}
+                                    </button>
+                                );
+                            })}
                         </div>
                     </div>
                     <div className={styles.meta}>
@@ -433,9 +443,12 @@ export default function PlaygroundSketch({pageProps}: { pageProps: PlaygroundSke
             </section>
             <section className={styles.stage}>
                 <SketchCanvas key={entry.slug} entry={entry} params={params} actions={actions} uploads={uploads} viewInset={viewInset} onControlVisible={setControlVisible} className={styles.canvas}/>
-                {frameShown &&
-                    <div className={styles.frame} style={{'--frame-shift': `${frameShift}px`} as CSSProperties} aria-hidden={true}/>
-                }
+                {/* Blended as one, so the edges the frames share don't cancel each other out */}
+                <div className={styles.frames} style={{'--frame-shift': `${frameShift}px`} as CSSProperties} aria-hidden={true}>
+                    {FRAMES.filter(([width, height]) => shownFrames[`${width}:${height}`]).map(([width, height]) => (
+                        <div key={`${width}:${height}`} className={styles.frame} style={{aspectRatio: `${width} / ${height}`}}/>
+                    ))}
+                </div>
                 {panelMinimized &&
                     <button className={classNames([styles.panelButton, styles.showButton])}
                             onClick={() => setPanelMinimized(false)}

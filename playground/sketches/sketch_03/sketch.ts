@@ -422,7 +422,7 @@ const sketch: DomSketch = ({container, params, actions, uploads, viewInset}) => 
     };
 
     // The picture is shifted so that its center lies in the middle of the part of the view right of the panel.
-    // The 9:16 frame of the page shifts the same way (`centersRightOfPanel` in the registry).
+    // The frames of the page (9:16, 4:5) shift the same way (`centersRightOfPanel` in the registry).
     let appliedInset = -1;
     const applyViewOffset = () => {
         const width = container.clientWidth;

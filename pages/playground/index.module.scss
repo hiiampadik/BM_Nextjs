@@ -365,19 +365,25 @@ $panelInsetTablet: $padding;
   background-color: currentColor;
 }
 
-// 9:16 frame over the sketch: the full height of the stage, centered (shifted right of the panel by --frame-shift). A thin white line blended by difference
-// like the canvas size in the corner, so it shows on any background.
+// Frames over the sketch (9:16, 4:5): the full height of the stage, centered (shifted right of the panel by --frame-shift).
+// Thin white lines blended by difference like the canvas size in the corner, so they show on any background.
+// The layer is blended as a whole, a frame blended on its own would cancel the edges it shares with another one.
+.frames {
+  position: absolute;
+  inset: 0;
+  mix-blend-mode: difference;
+  pointer-events: none;
+}
+
+// The aspect ratio comes from the page
 .frame {
   position: absolute;
   top: 0;
   left: 50%;
   height: 100%;
-  aspect-ratio: 9 / 16;
   transform: translateX(calc(-50% + var(--frame-shift, 0px)));
   box-sizing: border-box;
   border: 1px white solid;
-  mix-blend-mode: difference;
-  pointer-events: none;
 }
 
 // Top left corner of the stage, where the panel starts. Blended by difference with the canvas, so it's white
