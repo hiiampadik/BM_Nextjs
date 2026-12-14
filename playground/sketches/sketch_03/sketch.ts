@@ -389,7 +389,8 @@ const sketch: DomSketch = ({container, params, actions, uploads, viewInset}) => 
             layerGroups['1'].add(buildRing(strip, innerRadius, Math.max(0, innerRadius - depth('1'))));
         }
 
-        fit(pictures['3'].length > 0 ? outerRadius : radius);
+        // Always with the band of the throw-ups, even an empty one, so adding the first throw-up doesn't zoom
+        fit(outerRadius);
     };
 
     /**
@@ -420,7 +421,8 @@ const sketch: DomSketch = ({container, params, actions, uploads, viewInset}) => 
         fittedSize = size;
     };
 
-    // The picture is shifted so that its center lies in the middle of the part of the view right of the panel
+    // The picture is shifted so that its center lies in the middle of the part of the view right of the panel.
+    // The 9:16 frame of the page shifts the same way (`centersRightOfPanel` in the registry).
     let appliedInset = -1;
     const applyViewOffset = () => {
         const width = container.clientWidth;
@@ -448,9 +450,12 @@ const sketch: DomSketch = ({container, params, actions, uploads, viewInset}) => 
 
     const removePictures = (list: Picture[]) => list.forEach((picture) => URL.revokeObjectURL(picture.url));
 
+    // Layers of the added images in the order they came, for "Remove last"
+    let history: LayerKey[] = [];
+
     uploads.images = async (files, target) => {
-        // The layer the images come with (from the gallery), or the chosen one. Read once, it may change while the files load.
-        const layer = (target ?? params.layer) as LayerKey;
+        // The layer comes with the images from the tab of the gallery, the trains without one
+        const layer = (target ?? '2') as LayerKey;
         const loaded = await Promise.all(files.filter((file) => file.type.startsWith('image/')).map(loadPicture));
         for (const picture of loaded) {
             if (!picture) {
@@ -462,24 +467,29 @@ const sketch: DomSketch = ({container, params, actions, uploads, viewInset}) => 
             } else {
                 pictures[layer].push(picture);
             }
+            history.push(layer);
         }
         dirty = true;
     };
 
     actions.removeLast = () => {
-        const removed = pictures[params.layer as LayerKey].pop();
+        const layer = history.pop();
+        const removed = layer ? pictures[layer].pop() : undefined;
         if (removed) {
             removePictures([removed]);
             dirty = true;
         }
     };
 
-    actions.clear = () => {
-        const layer = params.layer as LayerKey;
+    const clearLayer = (layer: LayerKey) => {
         removePictures(pictures[layer]);
         pictures[layer] = [];
+        history = history.filter((item) => item !== layer);
         dirty = true;
     };
+    actions.clear1 = () => clearLayer('1');
+    actions.clear2 = () => clearLayer('2');
+    actions.clear3 = () => clearLayer('3');
 
     // Downloads are named by the time they were made, e.g. sketch_03_2026-12-13_14-05-09.png
     actions.downloadPng = async () => {
@@ -531,7 +541,9 @@ const sketch: DomSketch = ({container, params, actions, uploads, viewInset}) => 
         renderer.domElement.remove();
         delete uploads.images;
         delete actions.removeLast;
-        delete actions.clear;
+        delete actions.clear1;
+        delete actions.clear2;
+        delete actions.clear3;
         delete actions.downloadPng;
     };
 };

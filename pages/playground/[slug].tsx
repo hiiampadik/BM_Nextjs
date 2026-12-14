@@ -85,16 +85,31 @@ export default function PlaygroundSketch({pageProps}: { pageProps: PlaygroundSke
         };
     }, setPanelPosition);
 
+    // The same inset for the page, the 9:16 frame follows it
+    const [panelInset, setPanelInset] = useState(0);
     useEffect(() => {
         const update = () => {
             const panel = panelRef.current;
             // Only where the panel floats over the sketch, on the phone it lies above it
             viewInset.left = panel && !panelMinimized && getComputedStyle(panel).position === 'fixed' ? panel.getBoundingClientRect().right : 0;
+            setPanelInset(viewInset.left);
         };
         update();
         window.addEventListener('resize', update);
         return () => window.removeEventListener('resize', update);
     }, [viewInset, panelMinimized, panelPosition]);
+
+    // Frame of a 9:16 picture over the sketch, the same for all sketches
+    const [frameShown, setFrameShown] = useState(false);
+    // Moved like the picture of a sketch that centers it right of the panel (the same limit as in sketch_03)
+    const [stageWidth, setStageWidth] = useState(0);
+    useEffect(() => {
+        const update = () => setStageWidth(window.innerWidth);
+        update();
+        window.addEventListener('resize', update);
+        return () => window.removeEventListener('resize', update);
+    }, []);
+    const frameShift = entry?.centersRightOfPanel ? Math.min(panelInset, stageWidth * 0.8) / 2 : 0;
 
     // The color of one control is picked in a popover. It's independent of the panel, minimizing the panel leaves it open.
     // It keeps its position once dragged, also when another color control opens it. Another click on the color closes it.
@@ -167,31 +182,14 @@ export default function PlaygroundSketch({pageProps}: { pageProps: PlaygroundSke
         : (isCs ? 'Celá obrazovka' : 'Fullscreen');
 
     // Images dragged out of the gallery and dropped anywhere on the page go to the first upload control of the sketch.
-    // Files from the computer are switched off (commented out below).
-    // The counter follows dragenter/dragleave of the nested elements, the overlay hides only when the drag leaves the window.
+    // Files from the computer are switched off (commented out below). Nothing is shown while an image is dragged.
     const uploadKey = Object.entries(entry?.controls ?? {}).find(([, control]) => control.type === 'upload')?.[0];
-    const [draggingFiles, setDraggingFiles] = useState(false);
-    // Target of the tab of the gallery the dragged image comes from, e.g. the layer it lands in
-    const [galleryTarget, setGalleryTarget] = useState<string | undefined>();
     useEffect(() => {
         if (!uploadKey) {
             return;
         }
-        let depth = 0;
         // An image dragged out of the gallery; dropping files from the computer ('Files') is switched off
         const hasFiles = (event: DragEvent) => event.dataTransfer?.types.includes(GALLERY_DRAG_TYPE) ?? false;
-        const handleEnter = (event: DragEvent) => {
-            if (hasFiles(event)) {
-                depth++;
-                setDraggingFiles(true);
-            }
-        };
-        const handleLeave = (event: DragEvent) => {
-            if (hasFiles(event) && --depth <= 0) {
-                depth = 0;
-                setDraggingFiles(false);
-            }
-        };
         const handleOver = (event: DragEvent) => {
             if (hasFiles(event)) {
                 // Without it the browser opens the dropped file instead of handing it over
@@ -203,8 +201,6 @@ export default function PlaygroundSketch({pageProps}: { pageProps: PlaygroundSke
                 return;
             }
             event.preventDefault();
-            depth = 0;
-            setDraggingFiles(false);
             // Files from the computer:
             // const files = [...(event.dataTransfer?.files ?? [])];
             // if (files.length > 0) {
@@ -217,13 +213,9 @@ export default function PlaygroundSketch({pageProps}: { pageProps: PlaygroundSke
                 galleryFile(url).then((file) => file && uploads[uploadKey]?.([file], target));
             }
         };
-        window.addEventListener('dragenter', handleEnter);
-        window.addEventListener('dragleave', handleLeave);
         window.addEventListener('dragover', handleOver);
         window.addEventListener('drop', handleDrop);
         return () => {
-            window.removeEventListener('dragenter', handleEnter);
-            window.removeEventListener('dragleave', handleLeave);
             window.removeEventListener('dragover', handleOver);
             window.removeEventListener('drop', handleDrop);
         };
@@ -235,9 +227,19 @@ export default function PlaygroundSketch({pageProps}: { pageProps: PlaygroundSke
 
     const actionEntries = Object.entries(entry.actions ?? {});
     const topActions = actionEntries.filter(([, action]) => !action.section);
-    // Sections in the order of their first action
+    // Sections in the order of their first action, some of them above the controls
     const sections = [...new Set(actionEntries.flatMap(([, action]) => action.section ? [action.section.cs] : []))]
         .map((cs) => actionEntries.filter(([, action]) => action.section?.cs === cs));
+    const topSections = sections.filter((list) => list[0][1].sectionOnTop);
+    const bottomSections = sections.filter((list) => !list[0][1].sectionOnTop);
+    const renderSection = (list: (readonly [string, Action])[]) => (
+        <div key={list[0][1].section?.cs} className={styles.section}>
+            <h2>{isCs ? list[0][1].section?.cs : list[0][1].section?.en}</h2>
+            <div className={styles.actions}>
+                {list.map(([key, action]) => renderAction(key, action))}
+            </div>
+        </div>
+    );
 
     const controlEntries = Object.entries(entry.controls ?? {});
     // Toggles and checkboxes sit after the top actions in a grid of two columns and pads under them,
@@ -255,19 +257,8 @@ export default function PlaygroundSketch({pageProps}: { pageProps: PlaygroundSke
     const panelControls = controlEntries.filter(([, control]) => control.type !== 'checkbox' && control.type !== 'toggle' && control.type !== 'pad'
         && (control.type !== 'slider' || !control.showWhen || control.showWhen.values.includes(params[control.showWhen.key])));
 
-    // While files are dragged over the page, the overlay names where they go, e.g. the current option of the layer select
     const upload = uploadKey ? entry.controls?.[uploadKey] : undefined;
-    const dropTargetKey = upload?.type === 'upload' ? upload.target : undefined;
-    const dropTargetControl = dropTargetKey ? entry.controls?.[dropTargetKey] : undefined;
     const gallery = upload?.type === 'upload' ? upload.gallery : undefined;
-    let dropTarget: Localized | undefined;
-    // The tab of the gallery may name the target itself, otherwise it's the current option of the control
-    const targetValue = galleryTarget ?? (dropTargetKey ? params[dropTargetKey] : undefined);
-    if (dropTargetKey && targetValue && dropTargetControl?.type === 'select') {
-        dropTarget = dropTargetControl.options[targetValue];
-    } else if (dropTargetKey && targetValue && dropTargetControl?.type === 'choice') {
-        dropTarget = dropTargetControl.options[targetValue]?.label;
-    }
 
     // Neighbouring sliders of one group are put into a section that can be collapsed, the other controls stand alone
     const controlGroups = panelControls.reduce<{ group?: Localized, controls: (readonly [string, Control])[] }[]>((items, [key, control]) => {
@@ -403,6 +394,7 @@ export default function PlaygroundSketch({pageProps}: { pageProps: PlaygroundSke
                             ))}
                         </div>
                     }
+                    {topSections.map(renderSection)}
                     {panelControls.length > 0 &&
                         <div className={styles.controls}>
                             {controlGroups.map((item) => item.group
@@ -420,14 +412,18 @@ export default function PlaygroundSketch({pageProps}: { pageProps: PlaygroundSke
                                 : item.controls.map(([key, control]) => renderControl(key, control)))}
                         </div>
                     }
-                    {sections.map((list) => (
-                        <div key={list[0][1].section?.cs} className={styles.section}>
-                            <h2>{isCs ? list[0][1].section?.cs : list[0][1].section?.en}</h2>
-                            <div className={styles.actions}>
-                                {list.map(([key, action]) => renderAction(key, action))}
-                            </div>
+                    {bottomSections.map(renderSection)}
+                    {/* Not a control of the sketch, the page draws it over any sketch */}
+                    <div className={styles.section}>
+                        <div className={styles.topActions}>
+                            <button className={classNames([styles.actionButton, frameShown && styles.actionButtonPressed])}
+                                    onClick={() => setFrameShown(!frameShown)}
+                                    aria-pressed={frameShown}
+                            >
+                                {isCs ? 'Rámeček 9:16' : '9:16 frame'}
+                            </button>
                         </div>
-                    ))}
+                    </div>
                     <div className={styles.meta}>
                         <a href={sketchSourceUrl(entry.slug)} target={'_blank'} rel={'noreferrer'}>
                             GitHub
@@ -437,11 +433,8 @@ export default function PlaygroundSketch({pageProps}: { pageProps: PlaygroundSke
             </section>
             <section className={styles.stage}>
                 <SketchCanvas key={entry.slug} entry={entry} params={params} actions={actions} uploads={uploads} viewInset={viewInset} onControlVisible={setControlVisible} className={styles.canvas}/>
-                {draggingFiles &&
-                    <div className={styles.dropOverlay} aria-hidden={true}>
-                        <span>{isCs ? 'Pusť obrázky' : 'Drop the images'}</span>
-                        {dropTarget && <span>→ {isCs ? dropTarget.cs : dropTarget.en}</span>}
-                    </div>
+                {frameShown &&
+                    <div className={styles.frame} style={{'--frame-shift': `${frameShift}px`} as CSSProperties} aria-hidden={true}/>
                 }
                 {panelMinimized &&
                     <button className={classNames([styles.panelButton, styles.showButton])}
@@ -467,7 +460,6 @@ export default function PlaygroundSketch({pageProps}: { pageProps: PlaygroundSke
                 <Gallery title={isCs ? 'Galerie' : 'Gallery'}
                          closeLabel={isCs ? 'Zavřít' : 'Close'}
                          tabs={gallery.map((tab) => ({label: isCs ? tab.label.cs : tab.label.en, images: tab.images, target: tab.target}))}
-                         onDragTarget={setGalleryTarget}
                          onAdd={uploadKey
                              ? (url, target) => galleryFile(url).then((file) => file && uploads[uploadKey]?.([file], target))
                              : undefined}

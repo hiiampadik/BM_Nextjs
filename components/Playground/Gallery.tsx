@@ -14,8 +14,6 @@ interface GalleryProps {
     readonly closeLabel: string;
     /** One tab per list of images, with the label of the tab and absolute paths of the images */
     readonly tabs: readonly { readonly label: string, readonly images: readonly string[], readonly target?: string }[];
-    /** Called with the target of the tab while an image is dragged out of it, with undefined when the drag ends */
-    readonly onDragTarget?: (target: string | undefined) => void;
     /** Adds the image with the target of its tab; called on touch screens, where images can't be dragged */
     readonly onAdd?: (url: string, target: string | undefined) => void;
     readonly position: Position;
@@ -28,7 +26,7 @@ interface GalleryProps {
  * where they land like dropped files (the page reads GALLERY_DRAG_TYPE).
  * On a touch screen the first tap selects an image and the second tap on it adds it (`onAdd`).
  */
-const Gallery: FunctionComponent<GalleryProps> = ({title, closeLabel, tabs, onDragTarget, onAdd, position, onMove, onClose}) => {
+const Gallery: FunctionComponent<GalleryProps> = ({title, closeLabel, tabs, onAdd, position, onMove, onClose}) => {
     const [active, setActive] = useState(0);
     const images = tabs[active]?.images ?? [];
     // Image selected by a tap, waiting for the second one
@@ -87,9 +85,7 @@ const Gallery: FunctionComponent<GalleryProps> = ({title, closeLabel, tabs, onDr
                                  if (target) {
                                      event.dataTransfer.setData(GALLERY_TARGET_TYPE, target);
                                  }
-                                 onDragTarget?.(target);
                              }}
-                             onDragEnd={() => onDragTarget?.(undefined)}
                         />
                     ))}
                 </div>

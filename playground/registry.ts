@@ -54,29 +54,22 @@ export const sketches: PlaygroundEntry[] = [
         cover: '/playground/sketch_03/cover.png',
         // three.js, the images are extruded into rings in 3D
         runtime: 'dom',
+        centersRightOfPanel: true,
         actions: {
+            // The image added last, whatever layer it's in
             removeLast: {label: {cs: 'Odebrat poslední', en: 'Remove last'}},
-            clear: {label: {cs: 'Vymazat vrstvu', en: 'Clear layer'}, icon: '/trash.svg'},
+            // One for every layer. Short labels without icons, so the three fit on one line.
+            clear1: {label: {cs: 'Vedení', en: 'Lines'}, section: {cs: 'Vymazat', en: 'Clear'}, sectionOnTop: true},
+            clear2: {label: {cs: 'Vlaky', en: 'Trains'}, section: {cs: 'Vymazat', en: 'Clear'}, sectionOnTop: true},
+            clear3: {label: {cs: 'Throw-upy', en: 'Throw-ups'}, section: {cs: 'Vymazat', en: 'Clear'}, sectionOnTop: true},
             downloadPng: {label: {cs: 'PNG', en: 'PNG'}, section: {cs: 'Stažení', en: 'Download'}},
         },
         controls: {
-            // Where uploaded and dropped images go; the top actions work on it too
-            layer: {
-                type: 'choice',
-                label: {cs: 'Vrstva', en: 'Layer'},
-                options: {
-                    '1': {label: {cs: 'Trakční vedení', en: 'Overhead lines'}, icon: '/layerOverhead.svg'},
-                    '2': {label: {cs: 'Vlaky', en: 'Trains'}, icon: '/layerTrain.svg'},
-                    '3': {label: {cs: 'Throw-upy', en: 'Throw-ups'}, icon: '/layerThrowup.svg'},
-                },
-                default: '2',
-            },
             images: {
                 type: 'upload',
                 label: {cs: 'Obrázky', en: 'Images'},
                 hint: {cs: 'Vyber soubory', en: 'Pick files'},
                 accept: 'image/*',
-                target: 'layer',
                 gallery: [
                     {label: {cs: 'Trolejové vedení', en: 'Overhead lines'}, target: '1', images: overheadLineImages},
                     {label: {cs: 'Vlaky', en: 'Trains'}, target: '2', images: trainImages},

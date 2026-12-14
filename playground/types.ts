@@ -27,6 +27,8 @@ export interface Action {
     readonly icon?: string;
     /** Actions with the same section are shown together under its heading, between two lines. Without it they stay at the very top. */
     readonly section?: Localized;
+    /** The section is shown at the top of the panel, under the top actions, instead of below the controls */
+    readonly sectionOnTop?: boolean;
 }
 
 /** Color control in the left column of the sketch detail, value is a hex color like `#ffffff`. */
@@ -134,8 +136,6 @@ export interface UploadControl {
     readonly hint: Localized;
     /** `accept` of the file input, e.g. `image/*` */
     readonly accept: string;
-    /** Key of a select or choice control whose current option is named while files are dragged over the page, e.g. the target layer */
-    readonly target?: string;
     /** Ready-made images in a floating window with a tab for each list, opened by a button under the box. They can be dragged out like files. */
     readonly gallery?: readonly GalleryTab[];
 }
@@ -161,6 +161,11 @@ interface EntryBase {
     readonly controls?: Readonly<Record<string, Control>>;
     /** Buttons shown above the controls, keyed by the name the sketch registers its handler under in `ctx.actions` */
     readonly actions?: Readonly<Record<string, Action>>;
+    /**
+     * The sketch centers its picture in the part of the view right of the panel (`ctx.viewInset`), shifted by half
+     * of the inset, at most by 40 % of the width. The 9:16 frame of the page then moves the same way.
+     */
+    readonly centersRightOfPanel?: boolean;
 }
 
 interface P5Entry extends EntryBase {

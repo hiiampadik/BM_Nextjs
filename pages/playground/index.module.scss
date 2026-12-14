@@ -365,6 +365,21 @@ $panelInsetTablet: $padding;
   background-color: currentColor;
 }
 
+// 9:16 frame over the sketch: the full height of the stage, centered (shifted right of the panel by --frame-shift). A thin white line blended by difference
+// like the canvas size in the corner, so it shows on any background.
+.frame {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  height: 100%;
+  aspect-ratio: 9 / 16;
+  transform: translateX(calc(-50% + var(--frame-shift, 0px)));
+  box-sizing: border-box;
+  border: 1px white solid;
+  mix-blend-mode: difference;
+  pointer-events: none;
+}
+
 // Top left corner of the stage, where the panel starts. Blended by difference with the canvas, so it's white
 // on a dark background and black on a light one, without a border.
 .showButton {
@@ -429,26 +444,6 @@ $panelInsetTablet: $padding;
   font-family: "PPNeueMontrealMono", monospace;
   font-size: 0.875rem;
   text-transform: uppercase;
-}
-
-// Over the canvas while files are dragged over the page, they go to the upload control of the sketch
-.dropOverlay {
-  position: absolute;
-  inset: $padding * 2;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: $padding;
-  border: 1px white dashed;
-  border-radius: 3px;
-  background-color: rgba(0, 0, 0, 0.5);
-  color: white;
-  font-family: "PPNeueMontrealMono", monospace;
-  font-weight: 500;
-  font-size: 0.875rem;
-  text-transform: uppercase;
-  pointer-events: none;
 }
 
 // Sliders of one group, collapsed at first: the title with an arrow, the sliders under it with the gap of the other controls
