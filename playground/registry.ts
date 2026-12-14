@@ -1,5 +1,5 @@
 import type {PlaygroundEntry} from './types';
-import {overheadLineImages, throwupImages, trainImages} from './sketches/sketch_03/gallery';
+import {overheadLineImages, throwupImages, trainImages} from './sketches/sketch_03/gallery.ts';
 
 /**
  * Seznam projektů na /playground — v tomhle pořadí se zobrazují.
