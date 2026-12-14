@@ -84,13 +84,6 @@ export const sketches: PlaygroundEntry[] = [
                 ],
             },
             background: {type: 'color', label: {cs: 'Barva pozadí', en: 'Background color'}, default: '#000000'},
-            // In heights of layer 1
-            spacing: {type: 'slider', label: {cs: 'Rozestup trakčního vedení', en: 'Spacing of overhead lines'}, min: 0.25, max: 4, step: 0.25, default: 1},
-            // How deep every ring is extruded towards the axis, in % of the radius of the trains. The rings don't overlap,
-            // the overhead lines sit inside the trains and end at the axis at the latest.
-            depth1: {type: 'slider', label: {cs: 'Trakční vedení', en: 'Overhead lines'}, min: 0, max: 100, step: 1, default: 4, group: {cs: 'Hloubka (% poloměru)', en: 'Depth (% of radius)'}},
-            depth2: {type: 'slider', label: {cs: 'Vlaky', en: 'Trains'}, min: 0, max: 100, step: 1, default: 30, group: {cs: 'Hloubka (% poloměru)', en: 'Depth (% of radius)'}},
-            depth3: {type: 'slider', label: {cs: 'Throw-upy', en: 'Throw-ups'}, min: 0, max: 100, step: 1, default: 2, group: {cs: 'Hloubka (% poloměru)', en: 'Depth (% of radius)'}},
             speed2: {type: 'slider', label: {cs: 'Vlaky', en: 'Trains'}, min: 0, max: 90, step: 1, default: 10, group: {cs: 'Rychlost (°/s)', en: 'Speed (°/s)'}},
             speed3: {type: 'slider', label: {cs: 'Throw-upy', en: 'Throw-ups'}, min: 0, max: 90, step: 1, default: 6, group: {cs: 'Rychlost (°/s)', en: 'Speed (°/s)'}},
         },

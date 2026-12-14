@@ -12,7 +12,7 @@ import {timestampedName} from '../../lib/filename';
  * Every image keeps its size, one image pixel is one unit of the scene, and stands on the ground (the bottoms are aligned).
  * Only when the ring would be wider than a texture can be, everything shrinks by the same factor.
  *
- * Layer 1 – overhead lines, innermost, its images repeat around the ring at the chosen spacing, rotates counter-clockwise
+ * Layer 1 – overhead lines, innermost, its images repeat around the ring every SPACING_1 heights, rotates counter-clockwise
  *           (seen from above)
  * Layer 2 – trains, middle, images joined one after another into one ring (so the trains differ in height),
  *           rotates clockwise. The 2nd and 3rd quarter of its extrusion are lifted, see `depthBlocks`.
@@ -20,14 +20,24 @@ import {timestampedName} from '../../lib/filename';
  *           the bottom of the trains, rotates counter-clockwise
  * The trains and throw-ups turn at the speed of their controls (`speed2`, `speed3`), the overhead lines at SPEED_1.
  *
- * The rings don't overlap: every layer is a band of its own depth (`depth1` – `depth3`, in % of the radius of layer 2),
- * layer 3 lies outside layer 2 and layer 1 inside it.
+ * The rings don't overlap: every layer is a band of its own fixed depth (DEPTH), layer 3 lies outside layer 2
+ * and layer 1 inside it.
  */
 
 const TAU = Math.PI * 2;
 
 // Smallest circumference of the ring in pixels: trains that are shorter are followed by a gap up to it, also with no trains at all
-const MIN_RING_WIDTH = 800;
+const MIN_RING_WIDTH = 500;
+// How deep every ring is extruded towards the axis, in pixels, the same however many trains there are.
+// 2 %, 30 % and 1 % of the radius of the smallest ring (circumference 400 px).
+const DEPTH_REFERENCE_RADIUS = 400 / TAU;
+const DEPTH: Record<LayerKey, number> = {
+    '1': DEPTH_REFERENCE_RADIUS * 0.02,
+    '2': DEPTH_REFERENCE_RADIUS * 0.3,
+    '3': DEPTH_REFERENCE_RADIUS * 0.01,
+};
+// Distance between the copies of the overhead lines around the ring, in heights of the layer
+const SPACING_1 = 0.75;
 // The 2nd and 3rd quarter of the extrusion of the trains are lifted by this many pixels
 const TOOTH = 2;
 // Speed of the overhead lines in degrees per second, counter-clockwise
@@ -314,7 +324,6 @@ const sketch: DomSketch = ({container, params, actions, uploads, viewInset}) => 
     // Size of the whole scene the camera was fitted to last time
     let fittedSize = 0;
     let dirty = true;
-    let builtWith = '';
 
     const rebuild = () => {
         Object.values(layerGroups).forEach((group) => {
@@ -334,9 +343,8 @@ const sketch: DomSketch = ({container, params, actions, uploads, viewInset}) => 
         const widths = pictures['2'].map((picture) => px(picture.image.naturalWidth));
         const circumference = Math.min(maxWidth, Math.max(px(MIN_RING_WIDTH), widths.reduce((sum, width) => sum + width, 0)));
         const radius = circumference / TAU;
-        // Bands of the rings, layer 1 inside layer 2 and layer 3 outside it, each as deep as its control says.
-        // Layer 1 ends at the axis at the latest.
-        const depth = (layer: LayerKey) => radius * Number(params[`depth${layer}`]) / 100;
+        // Bands of the rings, layer 1 inside layer 2 and layer 3 outside it. Layer 1 ends at the axis at the latest.
+        const depth = (layer: LayerKey) => DEPTH[layer] * scale;
         const innerRadius = Math.max(0, radius - depth('2'));
         const outerRadius = radius + depth('3');
         // The images are as tall as the tallest of the layer, all stand on the bottom of the strip
@@ -370,8 +378,8 @@ const sketch: DomSketch = ({container, params, actions, uploads, viewInset}) => 
         if (pictures['1'].length > 0) {
             const height = stripHeight(pictures['1']);
             const strip = createStrip(circumference, height);
-            // As many copies as fit the ring at the chosen spacing (in heights of the layer), the images take turns
-            const count = Math.max(1, Math.round(circumference / (Number(params.spacing) * height)));
+            // As many copies as fit the ring at SPACING_1, the images take turns
+            const count = Math.max(1, Math.round(circumference / (SPACING_1 * height)));
             for (let index = 0; index < count; index++) {
                 const picture = pictures['1'][index % pictures['1'].length];
                 const width = px(picture.image.naturalWidth);
@@ -496,11 +504,9 @@ const sketch: DomSketch = ({container, params, actions, uploads, viewInset}) => 
         frame = requestAnimationFrame(animate);
         const delta = clock.getDelta();
 
-        // Controls that change the geometry rebuild it, the others are read every frame
-        const buildKey = `${params.depth1}|${params.depth2}|${params.depth3}|${params.spacing}`;
-        if (dirty || buildKey !== builtWith) {
+        // The geometry is rebuilt when the images change, the controls are read every frame
+        if (dirty) {
             dirty = false;
-            builtWith = buildKey;
             rebuild();
         }
 
