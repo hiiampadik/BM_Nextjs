@@ -27,14 +27,14 @@ import {timestampedName} from '../../lib/filename';
 const TAU = Math.PI * 2;
 
 // Smallest circumference of the ring in pixels: trains that are shorter are followed by a gap up to it, also with no trains at all
-const MIN_RING_WIDTH = 500;
+const MIN_RING_WIDTH = 600;
 // How deep every ring is extruded towards the axis, in pixels, the same however many trains there are.
-// 2 %, 30 % and 1 % of the radius of the smallest ring (circumference 400 px).
+// 2 %, 60 % and 2 % of the radius of a ring with a circumference of 400 px.
 const DEPTH_REFERENCE_RADIUS = 400 / TAU;
 const DEPTH: Record<LayerKey, number> = {
     '1': DEPTH_REFERENCE_RADIUS * 0.02,
-    '2': DEPTH_REFERENCE_RADIUS * 0.3,
-    '3': DEPTH_REFERENCE_RADIUS * 0.01,
+    '2': DEPTH_REFERENCE_RADIUS * 0.6,
+    '3': DEPTH_REFERENCE_RADIUS * 0.02,
 };
 // Distance between the copies of the overhead lines around the ring, in heights of the layer
 const SPACING_1 = 0.75;
