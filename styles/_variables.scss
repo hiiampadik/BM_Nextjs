@@ -51,6 +51,19 @@ $breakpoint-4k-min: 3840px;
   user-select: none;
 }
 
+// Number badge inside a box (filter tag counts, About focus categories)
+@mixin countBadgeStyle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: $radius3 * 1.6 - 2;
+  width: 30px;
+  border-radius: 10px;
+  font-family: "PPNeueMontrealMono", monospace;
+  font-weight: 500;
+  font-size: 0.875rem;
+}
+
 @mixin blackBoxStyle {
   @include boxStyle;
   color: white;

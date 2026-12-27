@@ -58,14 +58,17 @@
     transition: opacity 1s cubic-bezier(.1,.6,.4,1), transform 1s cubic-bezier(.1,.6,.4,1);
   }
 
+  $focusFontSize: 3.5vh;
+  $focusGap: 0.8vh;
+
   .aboutFocus{
     display: flex;
     flex-wrap: wrap;
     justify-content: center;
     column-gap: 0.8vh;
     row-gap: 0.5vh;
-    font-size: 3.5vh;
-    line-height: 3.5vh;
+    font-size: $focusFontSize;
+    line-height: $focusFontSize;
     word-break: break-word;
     text-align: center;
     position: relative;
@@ -80,29 +83,40 @@
       flex-wrap: wrap;
       align-items: center;
       justify-content: center;
-      gap: 0.8vh;
+      gap: $focusGap;
 
       div {
-        font-family: "PPNeueMontrealMono", monospace;
-        font-weight: 500;
-        font-size: 1.6vh;
-        text-align: center;
-        height: 3.3vh;
-        width: 3.3vh;
+        @include countBadgeStyle;
+        flex-shrink: 0;
+        // Height of a capital O in Neue Haas Unica (0.74 em), plus 2px on each side
+        height: calc(#{$focusFontSize * 0.74} + 4px);
+        width: 30px + 4px;
+        border-radius: 50%;
         background: black;
         color: white;
-        border-radius: 50%;
-        display: flex;
-        justify-content: center;
-        align-items: center;
-        margin-top: 3px;
+        line-height: normal;
+        // The O sits 0.057 em below the centre of the line box (hhea metrics, line-height 1)
+        position: relative;
+        top: $focusFontSize * 0.057;
       }
 
+      // Body text size, two lines: the caps of React.js top-aligned with the caps of
+      // Front-end, the baseline of TypeScript on the baseline of Front-end.
+      // Neue Haas Unica: cap height 0.712 em, hhea ascent 1.166 / descent 0.34,
+      // so at line-height 1 the large baseline is 0.913 em and its cap top 0.201 em
+      // below the line box top. Solving both for the small text gives:
+      //   line-height = 0.712 (F - s), margin-top = 0.655 s - 0.155 F
+      // and the negative bottom margin keeps the box at F, so it does not grow the row.
       small {
-        font-size: 1.7vh;
-        line-height: 1.7vh;
+        $s: 1rem;
+        font-size: $s;
+        line-height: max(0px, calc(#{$focusFontSize * 0.712} - #{$s * 0.712}));
         align-self: flex-start;
-        margin-top: 0.6vh;
+        text-align: left;
+        margin-top: calc(#{$s * 0.655} - #{$focusFontSize * 0.155});
+        margin-bottom: calc(#{$s * 0.769} - #{$focusFontSize * 0.269});
+        // 2/3 of a word space (0.23 em) of the large text after Front-end, instead of the flex gap
+        margin-left: calc(#{$focusFontSize * 0.23 * 2 / 3} - #{$focusGap});
       }
 
       a {

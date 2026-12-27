@@ -7,6 +7,7 @@ import {useSearchParams} from 'next/navigation';
 import Link from 'next/link';
 import {useLocalizeHref, useTranslations} from '@/utils/locale';
 import {CursorContext, CursorSVG} from '@/components/CustomStyles';
+import BouncingPlayground from './BouncingPlayground';
 
 interface FilterProps {
     readonly projects: Project[];
@@ -52,6 +53,7 @@ const Filter: FunctionComponent<FilterProps> = ({projects}) => {
 
     return (
         <>
+            <BouncingPlayground/>
             <div className={styles.filterButtonContainer}>
                 <Link href={localizeHref('/playground')}
                       className={styles.playgroundButton}

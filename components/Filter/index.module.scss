@@ -20,28 +20,90 @@
   .playgroundButton {
     @include whiteBoxStyle;
 
-    // Each star bobs up and down with sine easing, shifted by a third of the period,
-    // so together they form a travelling sine wave
-    .stars span {
-      display: inline-block;
-      animation: starWave 0.9s cubic-bezier(.37, 0, .63, 1) infinite alternate;
-
-      &:nth-child(2) {
-        animation-delay: -0.3s;
-      }
-
-      &:nth-child(3) {
-        animation-delay: -0.6s;
-      }
-
-      @media (prefers-reduced-motion: reduce) {
-        animation: none;
-      }
+    // In the two-column layout the bouncing circle (.bouncingPlayground) replaces it
+    @media only screen and (min-width: $breakpoint-smallscreen-min) {
+      display: none;
     }
   }
 }
 
-// Always expanded, in the page flow below the Playground / language row
+// Each star bobs up and down with sine easing, shifted by a third of the period,
+// so together they form a travelling sine wave
+.stars span {
+  display: inline-block;
+  animation: starWave 0.9s cubic-bezier(.37, 0, .63, 1) infinite alternate;
+
+  &:nth-child(2) {
+    animation-delay: -0.3s;
+  }
+
+  &:nth-child(3) {
+    animation-delay: -0.6s;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+// Round Playground link bouncing over the left half, moved by BouncingPlayground.tsx.
+// Its size comes from the length of the text running around the circle.
+.bouncingPlayground {
+  display: none;
+
+  @media only screen and (min-width: $breakpoint-smallscreen-min) {
+    display: block;
+    position: fixed;
+    left: 0;
+    top: 0;
+    // Above the About column and its divider line
+    z-index: 150;
+    box-sizing: border-box;
+    border-radius: 50%;
+    border: 1px black solid;
+    background-color: white;
+    color: black;
+    // Same text as the filter tags
+    font-family: "PPNeueMontrealMono", monospace;
+    font-weight: 500;
+    font-size: 0.875rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    user-select: none;
+    will-change: transform;
+    transition: color 0.3s ease, background-color 0.3s ease;
+
+    @media (hover: hover) {
+      &:hover {
+        color: white;
+        background-color: black;
+      }
+    }
+
+    svg {
+      position: absolute;
+      inset: -1px;
+      width: calc(100% + 2px);
+      height: calc(100% + 2px);
+      overflow: visible;
+    }
+
+    text {
+      fill: currentColor;
+      white-space: pre;
+    }
+  }
+}
+
+// Measures the spaced-out ring text, styled like the text on the path
+.ringMeasure {
+  position: absolute;
+  visibility: hidden;
+  white-space: pre;
+  pointer-events: none;
+}
+
+// Always expanded, at the top of the right column (below the Playground / language row on narrow screens)
 .filterContainer{
   display: flex;
   column-gap: 4px;
@@ -49,8 +111,9 @@
   flex-wrap: wrap;
   justify-content: flex-start;
 
+  // Same top offset as the fixed language switch; the right padding keeps the tags clear of it
   @media only screen and (min-width: $breakpoint-smallscreen-min) {
-    padding: $padding * 6 $padding * 2 0;
+    padding: $padding * 2 calc(#{$padding * 2} + 60px) 0 $padding * 2;
   }
 
   @media only screen and (max-width: $breakpoint-largetablet-max) {
@@ -89,12 +152,7 @@
     top: 50%;
     transform: translateY(-50%);
 
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    border-radius: 10px;
-    height: $radius3 * 1.6 - 2;
-    width: 30px;
+    @include countBadgeStyle;
     transition: 0.3s ease;
   }
 
