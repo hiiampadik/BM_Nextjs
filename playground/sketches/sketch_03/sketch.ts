@@ -24,7 +24,8 @@ import {buildBand, buildCap, type Cap, createStrip, disposeGroup, drawWrapped, r
  *
  * Tracks – TRACK_DIRECTIONS.length parallel straight tracks, from the back to the front, every train with the throw-ups
  * pressed on its front. The overhead lines stand only in the gaps of MAST_GAPS, turned across the tracks with the pole
- * in the gap and the arm over the track behind or in front of it; every mast has a random image, side and spot along the tracks.
+ * in the gap and the arm over the track behind or in front of it (half of the masts of a gap each way); every mast has
+ * a random image, side and spot along the tracks.
  * All tracks end at the same two points, a train that runs over one end comes back from the other one and the cut
  * is filled with the colors of the pixels there. The trains run at about `speedTracks` (every track a bit differently,
  * TRACK_SPEED_JITTER) in the direction of their track, the lines and throw-ups stand. A train dragged out of the gallery
@@ -371,13 +372,17 @@ const sketch: DomSketch = ({container, params, actions, uploads, viewInset}) => 
             const height = Math.max(...pictures['1'].map((picture) => px(picture.image.naturalHeight)));
             const count = Math.max(1, Math.round(length / (SPACING_1 * height)));
             MAST_GAPS.forEach((gap) => {
+                // Half of the masts of the gap reach over the track behind it, half over the one in front, in a random order:
+                // the masts with the lower half of the random numbers are turned around
+                const sides = Array.from({length: count}, (_, index) => lineChoice(`${gap}/${index}/side`));
+                const ranks = sides.map((side) => sides.filter((other) => other < side).length);
                 for (let index = 0; index < count; index++) {
                     const key = `${gap}/${index}`;
                     const copy = masts[Math.floor(lineChoice(`${key}/image`) * masts.length)].clone();
                     const shift = (lineChoice(`${key}/spot`) * 2 - 1) * MAST_JITTER;
                     copy.position.x = (index + 0.5 + shift) / count * length - length / 2;
                     copy.position.z = rows[gap].pole;
-                    if (lineChoice(`${key}/side`) < 0.5) {
+                    if (ranks[index] < count / 2) {
                         copy.rotation.y = Math.PI;
                     }
                     content.add(copy);
