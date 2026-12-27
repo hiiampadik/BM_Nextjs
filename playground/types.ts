@@ -25,7 +25,7 @@ export interface Action {
     readonly label: Localized;
     /** Icon before the label, absolute path into /public */
     readonly icon?: string;
-    /** Actions with the same section are shown together under its heading, between two lines. Without it they stay at the very top. */
+    /** Actions with the same section are shown together between two lines, the name is only for screen readers. Without it they stay at the very top. */
     readonly section?: Localized;
     /** The section is shown at the top of the panel, under the top actions, instead of below the controls */
     readonly sectionOnTop?: boolean;
@@ -46,6 +46,8 @@ export interface SliderControl {
     readonly max: number;
     readonly step: number;
     readonly default: number;
+    /** A tick for every step drawn in the track, true by default. Too dense with many steps. */
+    readonly ticks?: boolean;
     /** Shown only while the control `key` has one of `values`, e.g. a select */
     readonly showWhen?: {
         readonly key: string;

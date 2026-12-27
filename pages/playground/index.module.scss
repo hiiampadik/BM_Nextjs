@@ -267,18 +267,25 @@ $panelInsetTablet: $padding;
   // Only a line above, the controls under the top actions and the meta under the last section go without one
   border-top: 1px black solid;
 
-  h2 {
-    font-family: "PPNeueMontrealMono", monospace;
-    font-weight: 500;
-    font-size: 0.875rem;
-    text-transform: uppercase;
-  }
 }
 
+// A section above the controls is closed by a line under it too
+.topSection + .controls {
+  padding-top: $padding * 3;
+  border-top: 1px black solid;
+}
+
+// The buttons share the row, with a smaller side padding so three with icons fit on one line
 .actions {
   display: flex;
   flex-wrap: wrap;
   gap: $padding;
+
+  .actionButton {
+    flex: 1 1 auto;
+    justify-content: center;
+    padding: 0 $padding * 1.25;
+  }
 }
 
 // The top actions and the toggles in two equal columns, the gap between them is the one between the rows of the section
@@ -452,26 +459,25 @@ $panelInsetTablet: $padding;
   text-transform: uppercase;
 }
 
-// Sliders of one group, collapsed at first: the title with an arrow, the sliders under it with the gap of the other controls
+// Sliders of one group, collapsed at first: a line above, the title with a chevron, the sliders under it with the gap of the other controls
 .group {
   font-family: "PPNeueMontrealMono", monospace;
   font-weight: 500;
   font-size: 0.875rem;
+  border-top: 1px black solid;
 
-  &[open] .groupArrow {
+  &[open] .groupChevron {
     transform: rotate(180deg);
   }
 }
 
-// As tall as the selects, light grey like them
+// As tall as the selects under the line, without a background
 .groupSummary {
   display: flex;
   justify-content: space-between;
   align-items: center;
   height: $radius3 * 2;
-  padding: 0 $padding;
-  border-radius: 3px;
-  background-color: $controlGrey;
+  padding-top: $padding;
   cursor: pointer;
   list-style: none;
   user-select: none;
@@ -486,8 +492,14 @@ $panelInsetTablet: $padding;
   }
 }
 
-.groupArrow {
-  display: inline-block;
+.groupChevron {
+  flex-shrink: 0;
+  width: 20px;
+  height: 12px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  transition: transform 0.2s ease;
 }
 
 .groupBody {

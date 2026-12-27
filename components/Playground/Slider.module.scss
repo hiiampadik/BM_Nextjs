@@ -53,6 +53,10 @@
     $controlGrey;
   cursor: pointer;
 
+  &.noTicks {
+    background: $controlGrey;
+  }
+
   &::-webkit-slider-runnable-track {
     height: 18px;
     background: transparent;

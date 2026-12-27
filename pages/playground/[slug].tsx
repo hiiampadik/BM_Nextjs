@@ -236,9 +236,13 @@ export default function PlaygroundSketch({pageProps}: { pageProps: PlaygroundSke
         .map((cs) => actionEntries.filter(([, action]) => action.section?.cs === cs));
     const topSections = sections.filter((list) => list[0][1].sectionOnTop);
     const bottomSections = sections.filter((list) => !list[0][1].sectionOnTop);
-    const renderSection = (list: (readonly [string, Action])[]) => (
-        <div key={list[0][1].section?.cs} className={styles.section}>
-            <h2>{isCs ? list[0][1].section?.cs : list[0][1].section?.en}</h2>
+    // Without a heading, the buttons say what they do with their icons
+    const renderSection = (list: (readonly [string, Action])[], className?: string) => (
+        <div key={list[0][1].section?.cs}
+             className={classNames([styles.section, className])}
+             role={'group'}
+             aria-label={isCs ? list[0][1].section?.cs : list[0][1].section?.en}
+        >
             <div className={styles.actions}>
                 {list.map(([key, action]) => renderAction(key, action))}
             </div>
@@ -320,6 +324,7 @@ export default function PlaygroundSketch({pageProps}: { pageProps: PlaygroundSke
                                min={control.min}
                                max={control.max}
                                step={control.step}
+                               ticks={control.ticks}
                                onChange={(value) => setParam(key, String(value))}
                 />;
             case 'color':
@@ -398,7 +403,7 @@ export default function PlaygroundSketch({pageProps}: { pageProps: PlaygroundSke
                             ))}
                         </div>
                     }
-                    {topSections.map(renderSection)}
+                    {topSections.map((list) => renderSection(list, styles.topSection))}
                     {panelControls.length > 0 &&
                         <div className={styles.controls}>
                             {controlGroups.map((item) => item.group
@@ -406,7 +411,9 @@ export default function PlaygroundSketch({pageProps}: { pageProps: PlaygroundSke
                                     <details key={item.group.cs} className={styles.group}>
                                         <summary className={styles.groupSummary}>
                                             <span>{isCs ? item.group.cs : item.group.en}</span>
-                                            <span className={styles.groupArrow} aria-hidden={true}>↓</span>
+                                            <svg className={styles.groupChevron} viewBox={'0 0 20 12'} aria-hidden={true}>
+                                                <polyline points={'1,1 10,10 19,1'}/>
+                                            </svg>
                                         </summary>
                                         <div className={styles.groupBody}>
                                             {item.controls.map(([key, control]) => renderControl(key, control))}
@@ -416,7 +423,7 @@ export default function PlaygroundSketch({pageProps}: { pageProps: PlaygroundSke
                                 : item.controls.map(([key, control]) => renderControl(key, control)))}
                         </div>
                     }
-                    {bottomSections.map(renderSection)}
+                    {bottomSections.map((list) => renderSection(list))}
                     {/* Not a control of the sketch, the page draws it over any sketch */}
                     <div className={styles.section}>
                         <div className={styles.topActions}>

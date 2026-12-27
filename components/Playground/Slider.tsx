@@ -10,10 +10,12 @@ interface SliderProps {
     readonly max: number;
     /** The thumb snaps to every step between min and max */
     readonly step: number;
+    /** A tick for every step in the track */
+    readonly ticks?: boolean;
     readonly onChange: (value: number) => void;
 }
 
-const Slider: FunctionComponent<SliderProps> = ({label, value, min, max, step, onChange}) => {
+const Slider: FunctionComponent<SliderProps> = ({label, value, min, max, step, ticks = true, onChange}) => {
     // While held the thumb grows over the track. A state rather than :active, which iOS Safari doesn't keep on a range input.
     const [held, setHeld] = useState(false);
     useEffect(() => {
@@ -43,7 +45,7 @@ const Slider: FunctionComponent<SliderProps> = ({label, value, min, max, step, o
                    value={value}
                    onChange={(event) => onChange(Number(event.target.value))}
                    onPointerDown={() => setHeld(true)}
-                   className={classNames([styles.input, held && styles.held])}
+                   className={classNames([styles.input, held && styles.held, !ticks && styles.noTicks])}
                    style={{'--steps': (max - min) / step} as CSSProperties}
             />
         </label>

@@ -12,9 +12,9 @@ export const sketches: PlaygroundEntry[] = [
         cover: '/playground/sketch_01/cover.png',
         actions: {
             clear: {label: {cs: 'Vymazat', en: 'Clear'}, icon: '/trash.svg'},
-            download: {label: {cs: 'SVG', en: 'SVG'}, section: {cs: 'Stažení', en: 'Download'}},
-            copy: {label: {cs: 'Kopírovat SVG', en: 'Copy SVG'}, section: {cs: 'Stažení', en: 'Download'}},
-            downloadPng: {label: {cs: 'PNG', en: 'PNG'}, section: {cs: 'Stažení', en: 'Download'}},
+            download: {label: {cs: 'SVG', en: 'SVG'}, icon: '/download.svg', section: {cs: 'Stažení', en: 'Download'}},
+            copy: {label: {cs: 'Kopírovat SVG', en: 'Copy SVG'}, icon: '/copy.svg', section: {cs: 'Stažení', en: 'Download'}},
+            downloadPng: {label: {cs: 'PNG', en: 'PNG'}, icon: '/download.svg', section: {cs: 'Stažení', en: 'Download'}},
         },
         controls: {
             // Dragging over the canvas moves the whole drawing instead of painting
@@ -58,11 +58,11 @@ export const sketches: PlaygroundEntry[] = [
         actions: {
             // The image added last, whatever layer it's in
             removeLast: {label: {cs: 'Odebrat poslední', en: 'Remove last'}},
-            // One for every layer. Short labels without icons, so the three fit on one line.
-            clear1: {label: {cs: 'Vedení', en: 'Lines'}, section: {cs: 'Vymazat', en: 'Clear'}, sectionOnTop: true},
-            clear2: {label: {cs: 'Vlaky', en: 'Trains'}, section: {cs: 'Vymazat', en: 'Clear'}, sectionOnTop: true},
-            clear3: {label: {cs: 'Throw-upy', en: 'Throw-ups'}, section: {cs: 'Vymazat', en: 'Clear'}, sectionOnTop: true},
-            downloadPng: {label: {cs: 'PNG', en: 'PNG'}, section: {cs: 'Stažení', en: 'Download'}},
+            // One for every layer. Short labels, so the three fit on one line with their icons.
+            clear1: {label: {cs: 'Vedení', en: 'Lines'}, icon: '/trash.svg', section: {cs: 'Vymazat', en: 'Clear'}, sectionOnTop: true},
+            clear2: {label: {cs: 'Vlaky', en: 'Trains'}, icon: '/trash.svg', section: {cs: 'Vymazat', en: 'Clear'}, sectionOnTop: true},
+            clear3: {label: {cs: 'Throw-upy', en: 'Throw-ups'}, icon: '/trash.svg', section: {cs: 'Vymazat', en: 'Clear'}, sectionOnTop: true},
+            downloadPng: {label: {cs: 'PNG', en: 'PNG'}, icon: '/download.svg', section: {cs: 'Stažení', en: 'Download'}},
         },
         controls: {
             images: {
@@ -77,8 +77,8 @@ export const sketches: PlaygroundEntry[] = [
                 ],
             },
             background: {type: 'color', label: {cs: 'Barva pozadí', en: 'Background color'}, default: '#000000'},
-            speed2: {type: 'slider', label: {cs: 'Vlaky', en: 'Trains'}, min: 0, max: 90, step: 1, default: 10, group: {cs: 'Rychlost (°/s)', en: 'Speed (°/s)'}},
-            speed3: {type: 'slider', label: {cs: 'Throw-upy', en: 'Throw-ups'}, min: 0, max: 90, step: 1, default: 6, group: {cs: 'Rychlost (°/s)', en: 'Speed (°/s)'}},
+            speed2: {type: 'slider', label: {cs: 'Vlaky', en: 'Trains'}, min: 0, max: 90, step: 1, default: 10, ticks: false, group: {cs: 'Rychlost (°/s)', en: 'Speed (°/s)'}},
+            speed3: {type: 'slider', label: {cs: 'Throw-upy', en: 'Throw-ups'}, min: 0, max: 90, step: 1, default: 6, ticks: false, group: {cs: 'Rychlost (°/s)', en: 'Speed (°/s)'}},
         },
         load: () => import('./sketches/sketch_03/sketch'),
     },
