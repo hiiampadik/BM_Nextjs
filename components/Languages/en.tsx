@@ -13,7 +13,7 @@ export default {
      VJing: "VJing",
      Web: 'Web',
      Webdesign: "Web Design",
-     WebDEV: "<>Web DEV",
+     WebDEV: "Web DEV",
      Concept: 'Concept',
 
      Client: "Client",
