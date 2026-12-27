@@ -65,6 +65,15 @@ export const sketches: PlaygroundEntry[] = [
             downloadPng: {label: {cs: 'PNG', en: 'PNG'}, icon: '/download.svg', section: {cs: 'Stažení', en: 'Download'}},
         },
         controls: {
+            scene: {
+                type: 'select',
+                label: {cs: 'Scéna', en: 'Scene'},
+                options: {
+                    ring: {cs: 'Kruh', en: 'Ring'},
+                    tracks: {cs: 'Koleje', en: 'Tracks'},
+                },
+                default: 'ring',
+            },
             images: {
                 type: 'upload',
                 label: {cs: 'Obrázky', en: 'Images'},
@@ -77,8 +86,19 @@ export const sketches: PlaygroundEntry[] = [
                 ],
             },
             background: {type: 'color', label: {cs: 'Barva pozadí', en: 'Background color'}, default: '#000000'},
-            speed2: {type: 'slider', label: {cs: 'Vlaky', en: 'Trains'}, min: 0, max: 90, step: 1, default: 10, ticks: false, group: {cs: 'Rychlost (°/s)', en: 'Speed (°/s)'}},
-            speed3: {type: 'slider', label: {cs: 'Throw-upy', en: 'Throw-ups'}, min: 0, max: 90, step: 1, default: 6, ticks: false, group: {cs: 'Rychlost (°/s)', en: 'Speed (°/s)'}},
+            speed2: {
+                type: 'slider', label: {cs: 'Vlaky', en: 'Trains'}, min: 0, max: 90, step: 1, default: 10, ticks: false,
+                group: {cs: 'Rychlost (°/s)', en: 'Speed (°/s)'}, showWhen: {key: 'scene', values: ['ring']},
+            },
+            speed3: {
+                type: 'slider', label: {cs: 'Throw-upy', en: 'Throw-ups'}, min: 0, max: 90, step: 1, default: 6, ticks: false,
+                group: {cs: 'Rychlost (°/s)', en: 'Speed (°/s)'}, showWhen: {key: 'scene', values: ['ring']},
+            },
+            // The trains on the tracks, each in the direction of its track; the overhead lines and throw-ups stand there
+            speedTracks: {
+                type: 'slider', label: {cs: 'Vlaky', en: 'Trains'}, min: 0, max: 300, step: 5, default: 40, ticks: false,
+                group: {cs: 'Rychlost (px/s)', en: 'Speed (px/s)'}, showWhen: {key: 'scene', values: ['tracks']},
+            },
         },
         load: () => import('./sketches/sketch_03/sketch'),
     },

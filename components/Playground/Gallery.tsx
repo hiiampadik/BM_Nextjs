@@ -1,6 +1,6 @@
 'use client'
 import React, {FunctionComponent, useRef, useState} from 'react';
-import {GALLERY_DRAG_TYPE, GALLERY_TARGET_TYPE} from '@/playground/lib/gallery';
+import {GALLERY_DRAG_TYPE, GALLERY_TARGET_TYPE, galleryTargetDragType} from '@/playground/lib/gallery';
 import {classNames} from '@/utils/classNames';
 import FloatingWindow from './FloatingWindow';
 import type {Position} from './useDrag';
@@ -84,6 +84,7 @@ const Gallery: FunctionComponent<GalleryProps> = ({title, closeLabel, tabs, onAd
                                  const target = tabs[active]?.target;
                                  if (target) {
                                      event.dataTransfer.setData(GALLERY_TARGET_TYPE, target);
+                                     event.dataTransfer.setData(galleryTargetDragType(target), '');
                                  }
                              }}
                         />
